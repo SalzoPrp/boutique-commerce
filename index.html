@@ -186,7 +186,20 @@ $('checkout').onclick=()=>{
        row.append(remove);$('cartItems').append(row);
      }
      status.textContent=count?'Sous-total catalogue : '+money(total/100)+'. Livraison calculée à la commande.':selection.length?'Vérifiez la disponibilité des articles du catalogue.':'';
-     button.onclick=count?()=>{saveStore();location.href='checkout.html';}:originalClick;
+     button.onclick=count?()=>{
+       saveStore();
+       const panier=JSON.stringify(selection);
+       if(cart.length||selection.length>100||panier.length>16384||
+          !selection.every(entry=>Array.isArray(entry)&&entry.length===2&&
+            typeof entry[0]==='string'&&entry[0].length>0&&entry[0].length<=100&&
+            Number.isSafeInteger(entry[1])&&entry[1]>=1&&entry[1]<=99)||
+          new Set(selection.map(entry=>entry[0])).size!==selection.length){
+         location.href='checkout.html';
+         return;
+       }
+       location.href='https://corviane-commandes-production.vercel.app/commande-privee.html#'+
+         new URLSearchParams({panier});
+     }:originalClick;
    };
    renderCart();
  }catch{status.textContent='Catalogue indisponible. Rechargez la page pour retrouver ses articles.';}
