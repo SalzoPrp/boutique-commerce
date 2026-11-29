@@ -306,7 +306,14 @@ function changeQty(id,delta){
 }
 function renderCart(){const box=$('cartItems');box.replaceChildren();let total=0,count=0;cart.forEach(entry=>{const p=productBySku.get(entry.id);if(!p)return;total+=p.price*entry.qty;count+=entry.qty;const row=document.createElement('div');row.className='cart-row';const info=document.createElement('div');const title=document.createElement('strong');title.textContent=p.name;const subtotal=document.createElement('p');subtotal.textContent=`${entry.qty} × ${money(p.price)}`;info.append(title,subtotal);const controls=document.createElement('div');const minus=document.createElement('button');minus.textContent='−';minus.onclick=()=>changeQty(entry.id,-1);const plus=document.createElement('button');plus.textContent='+';plus.disabled=entry.qty>=stockLimit(p);plus.onclick=()=>changeQty(entry.id,1);controls.append(minus,plus);row.append(info,controls);box.append(row)});if(!cart.length){const p=document.createElement('p');p.className='empty';p.textContent='Votre panier est vide.';box.append(p)}$('cartCount').textContent=count;$('cartTotal').textContent=money(total)}
 $('checkout').onclick=()=>{
-  if(cart.length && saveStore()) location.href='checkout-aw.html';
+  if(!cart.length || !saveStore()) return;
+  const panier=JSON.stringify(cart.map(({id,qty})=>[id,qty]));
+  if(cart.length>100 || panier.length>16384){
+    location.href='checkout-aw.html';
+    return;
+  }
+  location.href='https://corviane-commandes-production.vercel.app/commande-privee.html#'+
+    new URLSearchParams({panier});
 };
 drawSlide();
 renderCart();
