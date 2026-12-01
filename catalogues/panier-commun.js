@@ -18,6 +18,31 @@
     return data.get(path);
   }
 
+  function restoreLegacyAwBasket() {
+    try {
+      const legacy = localStorage.getItem('corviane_aw_test_basket');
+      if (!legacy || localStorage.getItem('corviane_legacy_aw_imported')) return;
+      const previous = JSON.parse(legacy);
+      const current = JSON.parse(localStorage.getItem(awKey) || '[]');
+      if (!Array.isArray(previous) || !Array.isArray(current)) return;
+
+      const items = new Map(current);
+      for (const entry of previous) {
+        if (!Array.isArray(entry)) continue;
+        const [sku, quantity] = entry;
+        if (typeof sku === 'string' && Number.isSafeInteger(quantity) && quantity > 0 && !items.has(sku)) {
+          items.set(sku, Math.min(quantity, 99));
+        }
+      }
+      localStorage.setItem(awKey, JSON.stringify([...items]));
+      localStorage.setItem('corviane_legacy_aw_imported', '1');
+    } catch {
+      // The cart can still load when browser storage is unavailable or malformed.
+    }
+  }
+
+  restoreLegacyAwBasket();
+
   function matterhornHash() {
     try {
       return localStorage.getItem(matterhornKey)
