@@ -3,6 +3,7 @@ const photosCache = 'corviane-photos-v1';
 const core = [
   '/', '/catalogues/index.html', '/catalogues/Catalogue_CORVIANE_FR.html',
   '/catalogues/catalogue-aw/boutique.html', '/catalogues/checkout.html',
+  '/catalogues/matterhorn-navigation-worker.js', '/catalogues/matterhorn-catalogue.json',
   '/catalogue-aw/boutique.html', '/checkout.html', '/checkout-aw.html',
   '/basket-notice.js', '/catalogues/panier-commun.js', '/catalogues/panier-matterhorn.js',
   '/catalogues/catalogue-matterhorn-index.json', '/catalogues/selection.js',
@@ -30,7 +31,9 @@ const core = [
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(pagesCache);
-    await Promise.allSettled(core.map(path => cache.add(path)));
+    for (let offset = 0; offset < core.length; offset += 3) {
+      await Promise.allSettled(core.slice(offset, offset + 3).map(path => cache.add(path)));
+    }
     await self.skipWaiting();
   })());
 });
@@ -44,26 +47,26 @@ const imagePattern = /\.(?:avif|gif|jpe?g|png|webp)$/i;
 async function remember(cache, key, response) {
   if (response.ok || response.type === 'opaque') {
     try {
-      await cache.put(key, response.clone());
+      await cache.put(key, response);
     } catch { /* The browser may have reached its storage quota. */ }
   }
 }
 
-async function photo(request, key) {
+async function photo(request, key, save) {
   const cache = await caches.open(photosCache);
   const known = await cache.match(key);
   if (known) return known;
   const response = await fetch(request);
-  await remember(cache, key, response);
+  save(cache, key, response.clone());
   return response;
 }
 
-async function storefront(request, key) {
+async function storefront(request, key, save) {
   const cache = await caches.open(pagesCache);
   try {
     const response = await fetch(request);
     if (!response.ok) return response;
-    await remember(cache, key, response);
+    save(cache, key, response.clone());
     return response;
   } catch {
     return await cache.match(key) || Response.error();
@@ -75,11 +78,12 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   const local = url.origin === self.location.origin;
+  const save = (cache, key, response) => event.waitUntil(remember(cache, key, response));
   const image = request.destination === 'image' || (local && imagePattern.test(url.pathname));
   if (image && (local || url.protocol === 'https:')) {
-    event.respondWith(photo(request, url.href));
+    event.respondWith(photo(request, url.href, save));
   } else if (local && (request.mode === 'navigate' || url.pathname.startsWith('/catalogues/') || core.includes(url.pathname))) {
     const path = url.pathname === '/index.html' ? '/' : url.pathname;
-    event.respondWith(storefront(request, request.mode === 'navigate' ? path : url.href));
+    event.respondWith(storefront(request, request.mode === 'navigate' ? path : url.href, save));
   }
 });
