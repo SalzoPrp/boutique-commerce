@@ -455,7 +455,7 @@ get('catalogue-order').addEventListener('click', () => {
  if (!catalogueCart.size && !corvianeBasket.awLines(awProducts).length) return;
  const selection = Array.from(catalogueCart.values(), line => [line.id, line.size, line.quantity]);
  if (selection.length > 250 || selection.some(line => line[2] > 99)) {
-  cartNotice('Le checkout de test accepte 250 lignes et 99 unités par ligne.');
+  cartNotice('Le panier accepte 250 lignes et 99 unités par ligne.');
   return;
  }
  location.assign(selection.length ? 'checkout.html#matterhorn=' + encodeURIComponent(JSON.stringify(selection)) : 'checkout.html');
