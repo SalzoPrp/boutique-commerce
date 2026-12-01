@@ -144,7 +144,7 @@
   window.corvianeBasket = {
     awKey,matterhornKey,matterhornHash,saveMatterhorn,updateMatterhorn,bindChanges,quantityRow,catalogueCartRow,
     matterhorn:()=>load('catalogue-matterhorn-index.json'),
-    aw:()=>load('catalogue-aw/produits.json'),
+    aw:()=>load('catalogue-aw/liste.json'),
     awLines(products){
       const bySku=new Map(products.map(product=>[product.sku,product]));
       try {

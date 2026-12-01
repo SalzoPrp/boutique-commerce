@@ -54,7 +54,9 @@ details img{width:100%;object-fit:contain;aspect-ratio:1}
 .catalogue-nav summary::after{content:" ▾";color:var(--gold)}
 .catalogue-nav summary[data-active="true"],.catalogue-nav summary:hover,.catalogue-nav details[open] summary,.catalogue-nav button[aria-pressed=true],.catalogue-nav button:hover{color:var(--gold)}
 .volet{position:absolute;left:50%;transform:translateX(-50%);z-index:2;width:min(19rem,90vw);max-height:55vh;overflow:auto;background:white;box-shadow:0 4px 14px #0003}
-.volet button{width:100%;text-align:left}
+.volet button,.volet a{width:100%;text-align:left}
+.catalogue-nav .volet a{display:block;padding:.65rem .75rem;color:var(--ink);text-decoration:none}
+.catalogue-nav .volet a:hover,.catalogue-nav .volet a:focus-visible{background:#fff2d7}
 .catalogue-nav .volet button{color:var(--ink)}
 .catalogue-nav .volet button:hover,.catalogue-nav .volet button[aria-pressed=true]{background:#fff2d7}
 @media(max-width:55rem){.catalogue-nav details[open]{flex:0 0 100%}.volet{position:static;transform:none;width:100%}}
@@ -90,8 +92,8 @@ details img{width:100%;object-fit:contain;aspect-ratio:1}
 <p class="offer" id="offer">Livraison offerte en Belgique dès <strong>99 € TVAC</strong></p>
 <main>
 <h1 data-t="title">Catalogue</h1>
-<nav class="catalogue-links" aria-label="Catalogues fournisseurs"><a href="../Catalogue_CORVIANE_FR.html">Mode &amp; chaussures</a><a href="boutique.html" aria-current="page">Maison, bien-être &amp; cadeaux</a></nav>
-<nav class="filters catalogue-nav" aria-label="Catégories">
+<nav class="catalogue-links" aria-label="Catalogues fournisseurs"><a href="../Catalogue_CORVIANE_FR.html#rayons">Mode &amp; chaussures</a><a href="boutique.html#catalogue-filters" aria-current="page">Maison, bien-être &amp; cadeaux</a></nav>
+<nav id="catalogue-filters" class="filters catalogue-nav" aria-label="Catégories">
 <button type="button" data-filter="" aria-pressed="true">Tout voir</button>
 <button type="button" data-filter="Pet Accessories" aria-pressed="false">Accessoires pour animaux</button>
 <button type="button" data-filter="Aromatherapy" aria-pressed="false">Aromathérapie</button>
@@ -111,7 +113,11 @@ details img{width:100%;object-fit:contain;aspect-ratio:1}
 <button type="button" data-group="Pants &amp; Trousers" aria-pressed="false">Pantalons</button>
 <button type="button" data-group="Socks &amp; Legwear" aria-pressed="false">Chaussettes et accessoires pour les jambes</button>
 <button type="button" data-group="Scarves, Sarongs &amp; Wraps" aria-pressed="false">Foulards, paréos et étoles</button>
-<button type="button" data-group="Hats &amp; Headwear" aria-pressed="false">Chapeaux et couvre-chefs</button></div></details>
+<button type="button" data-group="Hats &amp; Headwear" aria-pressed="false">Chapeaux et couvre-chefs</button>
+<a href="../Catalogue_CORVIANE_FR.html?rayon=Femme#rayons">Mode femme</a>
+<a href="../Catalogue_CORVIANE_FR.html?rayon=Homme#rayons">Mode homme</a>
+<a href="../Catalogue_CORVIANE_FR.html?rayon=Grande+taille#rayons">Grande taille</a>
+<a href="../Catalogue_CORVIANE_FR.html?rayon=Grossesse#rayons">Grossesse</a></div></details>
 <details data-style="hippie"><summary>Mode hippie &amp; rasta</summary><div class="volet">
 <button type="button" data-audience="" aria-pressed="false">Tout voir</button>
 <button type="button" data-audience="homme" aria-pressed="false">Mode homme</button>
@@ -333,6 +339,7 @@ const bohemianFamilies = {
   pantalons: /\b(?:pants|trousers)\b/i
 };
 const hippieRanges = new Set(['YFP', 'SWTS', 'NSHP', 'FMH']);
+const unisexHippieRanges = new Set(['YFP', 'SWTS']);
 let style = '';
 let audience = '';
 
@@ -344,13 +351,8 @@ function matchesClothingStyle(product) {
   }
   if (!hippieRanges.has(range)) return false;
   if (!audience) return true;
-  const details = product.name + ' ' + product.description;
-  const isUnisex = /\bunisex\b/i.test(details);
-  if (audience === 'unisex') return isUnisex;
-  if (isUnisex) return false;
-  return audience === 'homme'
-    ? /\b(?:for men|men's)\b/i.test(details)
-    : /\b(?:for women|women's|for ladies)\b/i.test(details);
+  // The supplier descriptions identify these two ranges as unisex.
+  return unisexHippieRanges.has(range);
 }
 
 const detailPages = new Map();
@@ -656,6 +658,11 @@ for (const menu of catalogueMenus) {
     summary.focus();
   });
 }
+document.querySelector('.catalogue-links a[aria-current="page"]').addEventListener('click', event => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  find('search').value = '';
+  categoryButtons[0].click();
+});
 find('category').append(new Option(t('all'), ''));
 find('back-link').disabled = history.length < 2;
 find('back-link').onclick = () => history.back();
