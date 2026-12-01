@@ -10,7 +10,7 @@ const core = [
   '/catalogues/devis-public.js', '/catalogues/tva-panier.js', '/catalogues/prix-matterhorn-pays.json',
   '/catalogues/catalogue-aw/liste.json', '/catalogues/catalogue-aw/produits.json',
   '/catalogue-aw/produits.json',
-  '/boutique-hors-ligne.js',
+  '/boutique-hors-ligne.js', '/defilement-clavier.js',
   '/catalogues/photos-matterhorn/1117947.jpg',
   '/catalogues/photos-matterhorn/1117948.jpg',
   '/catalogues/photos-matterhorn/1117949.jpg',
