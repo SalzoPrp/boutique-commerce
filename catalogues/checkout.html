@@ -4,6 +4,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta http-equiv="Content-Security-Policy" content="form-action 'none'"/>
 <title>Mon panier et mes coordonnées | CORVIANE</title>
 <style>
     :root { --corviane-gold:#f2b845; --corviane-ink:#111; }
@@ -89,14 +90,34 @@ body{background:radial-gradient(ellipse at 85% 0%,#302416 0%,#111 48%,#080808 10
 <body>
 <header class="checkout-header"><nav class="checkout-navigation" aria-label="Navigation"><a class="checkout-nav-link" href="Catalogue_CORVIANE_FR.html">← Page précédente</a><a href="index.html" class="checkout-nav-link"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="vertical-align:-.2em"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg> Accueil</a></nav><a aria-label="CORVIANE, retour à la boutique" class="checkout-brand" href="Catalogue_CORVIANE_FR.html">CORVIANE</a><div class="checkout-brand-sub">VOTRE BOUTIQUE EN LIGNE</div></header>
 <main class="checkout-page">
-<h1>Ma sélection</h1>
-<p class="checkout-intro">Vérifiez les articles et les frais estimés pour votre destination.</p>
+<h1>Finaliser ma commande</h1>
+<p class="checkout-intro">Vérifiez votre panier et vos coordonnées.</p>
 <div class="checkout-layout">
 <section class="checkout-panel">
-<h2>Destination</h2><div class="checkout-field"><label for="pays">Pays de livraison *</label><select id="pays" name="pays" required=""><option value="BE">Belgique</option><option value="FR">France</option><option value="NL">Pays-Bas</option><option value="DE">Allemagne</option><option value="LU">Luxembourg</option></select></div><p class="checkout-note">Catalogue en consultation. Les commandes et paiements ne sont pas ouverts.</p><p aria-live="polite" id="checkoutMessage" role="status"></p>
+<h2>Informations de livraison</h2>
+<form id="checkoutForm">
+<div class="checkout-row">
+<div class="checkout-field"><label for="prenom">Prénom *</label><input autocomplete="given-name" id="prenom" name="prenom" required=""/></div>
+<div class="checkout-field"><label for="nom">Nom *</label><input autocomplete="family-name" id="nom" name="nom" required=""/></div>
+</div>
+<div class="checkout-field"><label for="email">Adresse e-mail *</label><input autocomplete="email" id="email" name="email" required="" type="email"/></div>
+<div class="checkout-field"><label for="telephone">Téléphone *</label><input autocomplete="tel" id="telephone" name="telephone" required="" type="tel"/></div>
+<div class="checkout-field"><label for="adresse">Rue et numéro *</label><input autocomplete="street-address" id="adresse" name="adresse" required=""/></div>
+<div class="checkout-row">
+<div class="checkout-field"><label for="codePostal">Code postal *</label><input autocomplete="postal-code" id="codePostal" name="codePostal" required=""/></div>
+<div class="checkout-field"><label for="ville">Ville *</label><input autocomplete="address-level2" id="ville" name="ville" required=""/></div>
+</div>
+<div class="checkout-field"><label for="pays">Pays de livraison *</label><select id="pays" name="pays" required=""><option value="BE">Belgique</option><option value="FR">France</option><option value="NL">Pays-Bas</option><option value="DE">Allemagne</option><option value="LU">Luxembourg</option></select></div>
+<div class="checkout-field"><label for="livraison">Mode de livraison</label><select id="livraison" name="livraison"><option value="standard">Livraison standard</option></select></div>
+<div class="checkout-payment-info">Aperçu privé. Les coordonnées restent sur cette page.</div>
+<div class="checkout-field"><label class="checkout-consent"><input id="conditions" required="" type="checkbox"/><span>J’ai lu et j’accepte les <a href="#legal-cgv">conditions générales de vente</a> *</span></label></div>
+<button class="checkout-button" disabled="" id="commander" type="submit">Vérifier mon récapitulatif</button>
+<p class="checkout-note" id="paymentNotice">Vous pouvez vérifier vos informations. Les commandes et paiements ne sont pas encore ouverts.</p>
+<p aria-live="polite" id="checkoutMessage" role="status"></p><div class="checkout-preview" hidden="" id="preview"></div>
+</form>
 </section>
 <aside class="checkout-panel">
-<h2>Récapitulatif de la sélection</h2><div id="checkoutArticles"></div>
+<h2>Récapitulatif de commande</h2><div id="checkoutArticles"></div>
 <div class="checkout-summary-line"><span>Sous-total</span><strong id="sousTotal">0,00 €</strong></div>
 
 <p id="tauxTVA" class="checkout-note"></p><div id="livraisons" aria-live="polite"></div>

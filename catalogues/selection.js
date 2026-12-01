@@ -1,6 +1,8 @@
 import {calculate} from './devis-public.js';
 const $ = id => document.getElementById(id);
 const euros = cents => new Intl.NumberFormat('fr-BE', {style: 'currency', currency: 'EUR'}).format(cents / 100);
+const form = $('checkoutForm');
+const confirmation = $('preview');
 let quote;
 
 function selection() {
@@ -68,5 +70,31 @@ function refresh() {
   $('total').textContent = quote.total === null ? 'À confirmer' : euros(quote.total);
 }
 
-$('pays').addEventListener('change', refresh);
+function updateButton() {
+  $('commander').disabled = quote?.total == null || !form.checkValidity()
+    || [...form.querySelectorAll('input[required]:not([type=checkbox])')].some(input => !input.value.trim());
+}
+
+function updateForm() {
+  confirmation.hidden = true;
+  confirmation.textContent = '';
+  updateButton();
+}
+
+form.addEventListener('input', updateForm);
+form.addEventListener('change', event => {
+  if (event.target === $('pays')) refresh();
+  updateForm();
+});
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  updateButton();
+  if ($('commander').disabled) return;
+
+  const name = [$('prenom').value.trim(), $('nom').value.trim()].join(' ');
+  const country = $('pays').selectedOptions[0].textContent;
+  confirmation.textContent = `${name} · ${country} · Total estimé : ${euros(quote.total)}. Récapitulatif vérifié.`;
+  confirmation.hidden = false;
+});
 refresh();
+updateButton();
