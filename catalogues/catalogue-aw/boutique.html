@@ -108,7 +108,7 @@ details img{width:100%;object-fit:contain;aspect-ratio:1}
 <button type="button" data-filter="Fragrance" aria-pressed="false">Parfums</button>
 <button type="button" data-filter="Bags &amp; Accessories" aria-pressed="false">Sacs et accessoires</button>
 <button type="button" data-filter="Artisan Tea" aria-pressed="false">Thés et infusions</button>
-<details id="clothing-menu"><summary id="clothing-toggle">Vêtements</summary><div class="volet"><button type="button" data-group="" aria-pressed="false">Tout voir</button>
+<details id="clothing-menu" hidden><summary id="clothing-toggle">Vêtements</summary><div class="volet"><button type="button" data-group="" aria-pressed="false">Tout voir</button>
 <button type="button" data-group="Tops &amp; T-Shirts" aria-pressed="false">Hauts et t-shirts</button>
 <button type="button" data-group="Pants &amp; Trousers" aria-pressed="false">Pantalons</button>
 <button type="button" data-group="Socks &amp; Legwear" aria-pressed="false">Chaussettes et accessoires pour les jambes</button>
@@ -118,13 +118,13 @@ details img{width:100%;object-fit:contain;aspect-ratio:1}
 <a href="../Catalogue_CORVIANE_FR.html?rayon=Homme#rayons">Mode homme</a>
 <a href="../Catalogue_CORVIANE_FR.html?rayon=Grande+taille#rayons">Grande taille</a>
 <a href="../Catalogue_CORVIANE_FR.html?rayon=Grossesse#rayons">Grossesse</a></div></details>
-<details data-style="hippie"><summary>Mode hippie &amp; rasta</summary><div class="volet">
+<details data-style="hippie" hidden><summary>Mode hippie &amp; rasta</summary><div class="volet">
 <button type="button" data-audience="" aria-pressed="false">Tout voir</button>
 <button type="button" data-audience="homme" aria-pressed="false">Mode homme</button>
 <button type="button" data-audience="femme" aria-pressed="false">Mode femme</button>
 <button type="button" data-audience="unisex" aria-pressed="false">Unisexe</button>
 </div></details>
-<details data-style="boheme"><summary>Style bohème</summary><div class="volet">
+<details data-style="boheme" hidden><summary>Style bohème</summary><div class="volet">
 <button type="button" data-audience="" aria-pressed="false">Tout voir</button>
 <button type="button" data-audience="foulards" aria-pressed="false">Foulards et paréos</button>
 <button type="button" data-audience="chapeaux" aria-pressed="false">Chapeaux</button>
@@ -369,7 +369,7 @@ function render() {
   const query = find('search').value.trim().toLowerCase();
   const category = find('category').value;
   const shown = products.filter(product =>
-    (!category || displayCategory(product) === category) &&
+    (category ? displayCategory(product) === category : displayCategory(product) !== 'Clothing') &&
     (category !== 'Clothing' || ((!clothingGroup || clothingGroups[product.sku] === clothingGroup) && matchesClothingStyle(product))) &&
     `${product.name} ${product.sku}`.toLowerCase().includes(query));
   if (category === 'Fragrance') {
@@ -589,7 +589,12 @@ function saveCategoryLink() {
 }
 
 function syncFilters() {
-  const clothingSelected = find('category').value === 'Clothing' && !style;
+  const fashion = find('category').value === 'Clothing';
+  const clothingSelected = fashion && !style;
+  for (const menu of [clothingMenu, ...styleMenus]) {
+    menu.hidden = !fashion;
+    if (!fashion) menu.open = false;
+  }
   for (const menu of styleMenus) {
     const active = style === menu.dataset.style;
     menu.querySelector('summary').dataset.active = String(active);
@@ -660,8 +665,10 @@ for (const menu of catalogueMenus) {
 }
 document.querySelector('.catalogue-links a[aria-current="page"]').addEventListener('click', event => {
   if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
   find('search').value = '';
   categoryButtons[0].click();
+  find('catalogue-filters').scrollIntoView();
 });
 find('category').append(new Option(t('all'), ''));
 find('back-link').disabled = history.length < 2;

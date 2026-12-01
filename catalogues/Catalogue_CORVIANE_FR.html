@@ -270,30 +270,45 @@ function card(item,position){
  const box=add(article,'div','','photo');
  if(photos.length){
   let view=0;
+  let request=0;
   const controls=photos.length>1?add(article,'div','','photo-controls'):null;
   const label=controls?add(controls,'span',''):null;
   function show(){
-   if(label)label.textContent=(view+1)+' / '+photos.length;
+   const selected=view;
+   const pending=++request;
+   const counter=(selected+1)+' / '+photos.length;
    const img=document.createElement('img');
-   img.loading=position<8||view>0?'eager':'lazy';
-   if(position<4&&view===0)img.fetchPriority='high';
+   img.loading=selected===0&&position>=8&&!box.hasChildNodes()?'lazy':'eager';
+   if(position<4&&selected===0)img.fetchPriority='high';
    img.decoding='async';
-   img.alt=name+' — vue '+(view+1);
+   img.alt=name+' — vue '+(selected+1);
    img.referrerPolicy='no-referrer';
-   const source=photos[view];
-   const urls=[view===0?embedded[id]:null,source.replace('://srv0.','://'),source].filter(Boolean);
+   const source=photos[selected];
+   const urls=[...new Set([selected===0?embedded[id]:null,source,source.replace('://srv0.','://')].filter(Boolean))];
    let attempt=0;
-   img.addEventListener('error',()=>{
-    if(++attempt<urls.length)img.src=urls[attempt];
-    else if(box.contains(img))box.textContent='Photo indisponible';
+   if(label)label.textContent=box.querySelector('img')?counter+'…':counter;
+   img.addEventListener('load',()=>{
+    if(pending!==request)return;
+    box.replaceChildren(img);
+    if(label)label.textContent=counter;
    });
-   box.replaceChildren(img);
+   img.addEventListener('error',()=>{
+    if(pending!==request)return;
+    if(++attempt<urls.length)img.src=urls[attempt];
+    else{
+     if(!box.querySelector('img')||box.contains(img))box.textContent='Photo indisponible';
+     if(label)label.textContent=counter+' · indisponible';
+    }
+   });
+   // The first image must be in the document for native lazy loading.
+   if(!box.hasChildNodes())box.append(img);
    img.src=urls[0];
   }
   if(controls){
    const prev=add(controls,'button','‹');
    const next=add(controls,'button','›');
    controls.prepend(prev);
+   prev.type=next.type='button';
    prev.setAttribute('aria-label','Vue précédente');
    next.setAttribute('aria-label','Vue suivante');
    prev.onclick=()=>{view=(view+photos.length-1)%photos.length;show();};
