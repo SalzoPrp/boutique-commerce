@@ -357,7 +357,7 @@ function renderProducts(list=decorations(),title='Maison & Déco',limit=24){$('p
   else window.alert('Quantité indisponible ou panier inaccessible.');
  };
  buttons.append(add);body.append(name,price,buttons);card.append(picture,body);grid.append(card);return;
-}add.onclick=()=>addCart(p.id);const fav=document.createElement('button');fav.className='heart';fav.textContent=favorites.includes(p.id)?'♥':'♡';fav.setAttribute('aria-label','Ajouter ou retirer des favoris');fav.onclick=()=>{favorites=favorites.includes(p.id)?favorites.filter(x=>x!==p.id):[...favorites,p.id];saveStore();renderProducts(list,title,limit)};buttons.append(add,fav);body.append(name,price,buttons);card.append(picture,body);grid.append(card)});
+}add.onclick=()=>addCart(p.id);const fav=document.createElement('button');fav.className='heart';fav.textContent=favorites.includes(p.id)?'♥':'♡';fav.setAttribute('aria-label','Ajouter ou retirer des favoris');fav.onclick=()=>{favorites=favorites.includes(p.id)?favorites.filter(x=>x!==p.id):[...favorites,p.id];saveStore();renderProducts(title==='Mes favoris'?list.filter(item=>favorites.includes(item.id)):list,title,limit)};buttons.append(add,fav);body.append(name,price,buttons);card.append(picture,body);grid.append(card)});
 if(list.length>limit){
  const more=document.createElement('button');more.className='gold';more.type='button';more.textContent='Afficher plus';
  more.onclick=()=>renderProducts(list,title,limit+24);
