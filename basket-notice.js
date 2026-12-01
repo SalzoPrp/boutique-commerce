@@ -5,6 +5,7 @@
   window.showCorvianeBasketNotice = message => {
     if (!notice) {
       notice = document.createElement('div');
+      notice.id = 'corviane-basket-notice';
       notice.setAttribute('role', 'status');
       notice.setAttribute('aria-atomic', 'true');
       Object.assign(notice.style, {
@@ -17,8 +18,9 @@
         zIndex: '100000',
         padding: '.75rem 1rem',
         borderRadius: '.5rem',
-        background: '#171717',
-        color: '#fff',
+        background: '#080808',
+        color: '#f4c466',
+        border: '1px solid #efb13e',
         boxShadow: '0 4px 16px #0003',
         textAlign: 'center',
         pointerEvents: 'none'

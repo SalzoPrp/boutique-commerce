@@ -79,10 +79,6 @@ details img{width:100%;object-fit:contain;aspect-ratio:1}
   outline-offset: 3px;
 }
 
-body > [role="status"][aria-atomic="true"]{
- background:#090909!important;color:#f4c466!important;border:1px solid var(--gold);
- border-radius:6px!important;padding:.65rem 1rem!important;box-shadow:none!important;
-}
 </style>
 <style>
 .catalogue-links{display:flex;justify-content:center;flex-wrap:wrap;gap:.45rem;margin:0 auto 1rem}
@@ -152,7 +148,7 @@ body > [role="status"][aria-atomic="true"]{
 </div>
 </section>
 </main>
-<script defer src="../basket-notice.js"></script>
+<script defer src="../../basket-notice.js"></script>
 <script src="../panier-matterhorn.js"></script><script src="../panier-commun.js"></script>
 
 
@@ -255,7 +251,7 @@ function node(tag, content) {
 
 function showBasketNotice(added) {
   const labels = {
-    fr: ['Article retiré du panier', 'Article ajouté au panier'],
+    fr: ['Article retiré du panier', 'Ajouté au panier'],
     nl: ['Artikel verwijderd uit winkelmand', 'Artikel toegevoegd aan winkelmand'],
     en: ['Item removed from basket', 'Item added to basket']
   };

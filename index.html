@@ -56,6 +56,7 @@ html,body{max-width:100%;overflow-x:hidden}
 <section class="section" id="categorySection"><div class="section-title"><h2>Nos catégories</h2></div><p class="note"><a class="gold" href="catalogue-aw/boutique.html">Voir tout le catalogue</a></p><div class="categories" id="categoryGrid"></div></section><section class="section" id="productsSection"><div class="section-title"><h2 id="productsTitle">Maison &amp; Déco</h2></div><div class="products" id="productGrid"></div></section></main>
 <div class="backdrop" id="backdrop"></div><aside aria-label="Votre panier" aria-modal="true" class="drawer" id="drawer" role="dialog"><div class="drawer-head"><h2>Votre panier</h2><button aria-label="Fermer" id="closeCart">✕</button></div><div id="cartItems"></div><p class="cart-total">Total : <span id="cartTotal">0,00 €</span></p><button class="gold" id="checkout">Passer ma commande</button><p class="demo">Vérifiez vos articles et poursuivez vers vos coordonnées.</p></aside>
 <footer><strong>CORVIANE</strong><p>Votre univers, vos envies.</p><p>© 2026 CORVIANE — Tous droits réservés.</p><p>Informations légales, confidentialité, livraison, retours et CGV accessibles ci-dessous.</p></footer>
+<script src="basket-notice.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -292,17 +293,22 @@ $('accountBtn').onclick=()=>{const panel=$('corvianeAccountPanel');if(panel){pan
 document.addEventListener('click',event=>{if(event.target?.id==='corvianeAccountClose'||event.target?.id==='corvianeAccountPanel'){$('corvianeAccountPanel').hidden=true;}});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&$('corvianeAccountPanel'))$('corvianeAccountPanel').hidden=true;});
 function openCart(){renderCart();$('drawer').classList.add('show');$('backdrop').classList.add('show')}function closeCart(){$('drawer').classList.remove('show');$('backdrop').classList.remove('show')}$('cartBtn').onclick=openCart;$('closeCart').onclick=closeCart;$('backdrop').onclick=closeCart;document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCart()});
-function addCart(id){changeQty(id,1);openCart()}
+function addCart(id){
+  if(changeQty(id,1))window.showCorvianeBasketNotice?.('Ajouté au panier');
+  openCart();
+}
 function changeQty(id,delta){
   const product=productBySku.get(id);
   if(!product)return;
   const entry=cart.find(x=>x.id===id);
-  const quantity=Math.min(stockLimit(product),(entry?.qty||0)+delta);
+  const previous=entry?.qty||0;
+  const quantity=Math.min(stockLimit(product),previous+delta);
   if(entry) entry.qty=quantity;
   else if(quantity>0) cart.push({id,qty:quantity});
   cart=cart.filter(x=>x.qty>0);
-  saveStore();
+  const stored=saveStore();
   renderCart();
+  return stored&&quantity>previous;
 }
 function renderCart(){const box=$('cartItems');box.replaceChildren();let total=0,count=0;cart.forEach(entry=>{const p=productBySku.get(entry.id);if(!p)return;total+=p.price*entry.qty;count+=entry.qty;const row=document.createElement('div');row.className='cart-row';const info=document.createElement('div');const title=document.createElement('strong');title.textContent=p.name;const subtotal=document.createElement('p');subtotal.textContent=`${entry.qty} × ${money(p.price)}`;info.append(title,subtotal);const controls=document.createElement('div');const minus=document.createElement('button');minus.textContent='−';minus.onclick=()=>changeQty(entry.id,-1);const plus=document.createElement('button');plus.textContent='+';plus.disabled=entry.qty>=stockLimit(p);plus.onclick=()=>changeQty(entry.id,1);controls.append(minus,plus);row.append(info,controls);box.append(row)});if(!cart.length){const p=document.createElement('p');p.className='empty';p.textContent='Votre panier est vide.';box.append(p)}$('cartCount').textContent=count;$('cartTotal').textContent=money(total)}
 $('checkout').onclick=()=>{
