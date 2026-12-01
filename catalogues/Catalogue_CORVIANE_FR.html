@@ -24,6 +24,8 @@ h1::before,h1::after{content:"";display:inline-block;width:clamp(1.5rem,8vw,5rem
 .rayons .volet button:hover,.rayons .volet button[aria-pressed=true]{background:#fff2d7}
 @media(max-width:55rem){.rayons details[open]{flex:0 0 100%}.volet{position:static;transform:none;width:100%}}
 .card{border-color:#e6e6e6}.photo,.photo-controls{background:var(--gray)}
+.photo{position:relative;overflow:hidden}
+.photo img{position:absolute;inset:0}
 .price{color:var(--ink)}.info summary{color:#665024}
 input,select,button{border-color:#d7d7d7}
 .photo-controls button,.nav button:not(:disabled){background:var(--gold);border-color:var(--gold)}
@@ -100,6 +102,7 @@ input,select,button{border-color:#d7d7d7}
 const get=id=>document.getElementById(id);
 const items=JSON.parse(get('catalogue').textContent);
 const embedded=JSON.parse(get('embedded-photos').textContent);
+const offlineViews={"https://srv0.matterhorn-wholesale.com/pics_source/1117947.jpg":"photos-matterhorn/1117947.jpg","https://srv0.matterhorn-wholesale.com/pics_source/1117948.jpg":"photos-matterhorn/1117948.jpg","https://srv0.matterhorn-wholesale.com/pics_source/1117949.jpg":"photos-matterhorn/1117949.jpg","https://srv0.matterhorn-wholesale.com/pics_source/1127911.jpg":"photos-matterhorn/1127911.jpg","https://srv0.matterhorn-wholesale.com/pics_source/1127912.jpg":"photos-matterhorn/1127912.jpg","https://srv0.matterhorn-wholesale.com/pics_source/1127913.jpg":"photos-matterhorn/1127913.jpg","https://srv0.matterhorn-wholesale.com/pics_source/1127917.jpg":"photos-matterhorn/1127917.jpg","https://srv0.matterhorn-wholesale.com/pics_source/1127918.jpg":"photos-matterhorn/1127918.jpg","https://srv0.matterhorn-wholesale.com/pics_source/1127919.jpg":"photos-matterhorn/1127919.jpg","https://srv0.matterhorn-wholesale.com/pics_source/1131144.jpg":"photos-matterhorn/1131144.jpg","https://srv0.matterhorn-wholesale.com/pics_source/1131145.jpg":"photos-matterhorn/1131145.jpg","https://srv0.matterhorn-wholesale.com/pics_source/1131146.jpg":"photos-matterhorn/1131146.jpg","https://srv0.matterhorn-wholesale.com/pics_source/1135226.jpg":"photos-matterhorn/1135226.jpg","https://srv0.matterhorn-wholesale.com/pics_source/1135227.jpg":"photos-matterhorn/1135227.jpg","https://srv0.matterhorn-wholesale.com/pics_source/1135268.jpg":"photos-matterhorn/1135268.jpg"};
 const supplierPages = new Map();
 function supplierInfo(id) {
  const group=id.slice(0,-3);
@@ -116,6 +119,7 @@ const index=items.map(item=>normalize(item.slice(0,6).join(' ')));
 let page=0;
 const perPage=36;
 let searchTimer;
+let renderFrame;
 function options(el, values, label){
  el.replaceChildren(new Option(label,''));
  for(const value of [...new Set(values)].filter(Boolean).sort((a,b)=>a.localeCompare(b,'fr')))el.add(new Option(el.id==='group' && ['Homme','Femme'].includes(value) ? 'Mode '+value.toLowerCase() : value,value));
@@ -284,7 +288,7 @@ function card(item,position){
    img.alt=name+' — vue '+(selected+1);
    img.referrerPolicy='no-referrer';
    const source=photos[selected];
-   const urls=[...new Set([selected===0?embedded[id]:null,source,source.replace('://srv0.','://')].filter(Boolean))];
+   const urls=[...new Set([offlineViews[source],selected===0?embedded[id]:null,source,source.replace('://srv0.','://')].filter(Boolean))];
    let attempt=0;
    if(label)label.textContent=box.querySelector('img')?counter+'…':counter;
    img.addEventListener('load',()=>{
@@ -368,7 +372,18 @@ function render(){
  page=Math.min(page,pages-1);
  get('count').textContent=matches.length.toLocaleString('fr-BE')+' références';
  get('page').textContent=(page+1)+' / '+pages;
- get('grid').replaceChildren(...matches.slice(page*perPage,(page+1)*perPage).map(card));
+ const grid=get('grid');
+ const visible=matches.slice(page*perPage,(page+1)*perPage);
+ cancelAnimationFrame(renderFrame);
+ grid.replaceChildren();
+ let offset=0;
+ function appendCards(){
+  const batch=document.createDocumentFragment();
+  for(const item of visible.slice(offset,offset+6))batch.append(card(item,offset++));
+  grid.append(batch);
+  if(offset<visible.length)renderFrame=requestAnimationFrame(appendCards);
+ }
+ appendCards();
  get('prev').disabled=page===0;get('next').disabled=page>=pages-1;
 }
 get('query').addEventListener('input',()=>{
@@ -461,4 +476,5 @@ get('catalogue-order').addEventListener('click', () => {
 renderCatalogueCart();
 updateRayons();
 render();
-</script></html>
+</script><script src="/boutique-hors-ligne.js" defer></script>
+</html>
