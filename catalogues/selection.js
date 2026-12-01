@@ -4,11 +4,14 @@ const euros = cents => new Intl.NumberFormat('fr-BE', {style: 'currency', curren
 const form = $('checkoutForm');
 const confirmation = $('preview');
 let quote;
+let linkedMatterhorn = location.hash.startsWith('#matterhorn=') ? location.hash : '';
 
 function selection() {
-  const hash = location.hash.startsWith('#matterhorn=') ? location.hash : corvianeBasket.matterhornHash();
+  const savedMatterhorn = localStorage.getItem(corvianeBasket.matterhornKey);
+  if (savedMatterhorn !== null) linkedMatterhorn = '';
+  const hash = savedMatterhorn ?? (linkedMatterhorn || corvianeBasket.matterhornHash());
   return {
-    aw: JSON.parse(localStorage.getItem('corviane_catalogues_aw_selection') || '[]'),
+    aw: JSON.parse(localStorage.getItem(corvianeBasket.awKey) || '[]'),
     matterhorn: hash ? JSON.parse(decodeURIComponent(hash.slice('#matterhorn='.length))) : []
   };
 }
@@ -96,5 +99,17 @@ form.addEventListener('submit', event => {
   confirmation.textContent = `${name} · ${country} · Total estimé : ${euros(quote.total)}. Récapitulatif vérifié.`;
   confirmation.hidden = false;
 });
-refresh();
-updateButton();
+function refreshBasket() {
+  refresh();
+  updateForm();
+}
+
+window.addEventListener('storage', event => {
+  if (event.storageArea !== localStorage) return;
+  if (event.key === corvianeBasket.matterhornKey || event.key === null) linkedMatterhorn = '';
+  if (event.key === corvianeBasket.awKey || event.key === corvianeBasket.matterhornKey || event.key === null) refreshBasket();
+});
+window.addEventListener('pageshow', event => {
+  if (event.persisted) refreshBasket();
+});
+refreshBasket();
