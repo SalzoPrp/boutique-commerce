@@ -64,7 +64,8 @@ async function photo(request, key, save) {
 async function storefront(request, key, save) {
   const cache = await caches.open(pagesCache);
   try {
-    const response = await fetch(request);
+    const home = request.mode === 'navigate' && key === '/';
+    const response = await fetch(request, home ? {cache:'no-cache'} : undefined);
     if (!response.ok) return response;
     save(cache, key, response.clone());
     return response;
