@@ -283,10 +283,25 @@ function render(resetPage = true) {
   products.replaceChildren(...matches.slice(page*pageSize,(page+1)*pageSize).map(card));
 }
 
-function renderBasket() {
+let basketRender = 0;
+
+async function renderBasket() {
+  const request = ++basketRender;
+  const checkout = document.getElementById('checkout-link');
+  const hash = corvianeBasket.matterhornHash();
+  let aw = [], matterhorn = [];
+  try {
+    const savedAw = JSON.parse(localStorage.getItem(corvianeBasket.awKey) || '[]');
+    const savedFashion = hash.startsWith('#matterhorn=') ? JSON.parse(decodeURIComponent(hash.slice('#matterhorn='.length))) : [];
+    if (Array.isArray(savedAw)) aw = savedAw;
+    if (Array.isArray(savedFashion)) matterhorn = savedFashion;
+  } catch { /* The other selections remain available in the checkout for review. */ }
+
   const lines = corvianeClp.lines();
   items.replaceChildren();
-  if (!lines.length) items.append(node('p','Votre panier est vide.'));
+  const mixed = aw.length > 0 || matterhorn.length > 0;
+  checkout.hidden = !lines.length && !mixed;
+  if (!lines.length && !mixed) items.append(node('p','Votre panier est vide.'));
   let subtotal = 0;
   for (const {product,quantity} of lines) {
     const name = [product.name,product.color].filter(Boolean).join(' · ');
@@ -305,15 +320,49 @@ function renderBasket() {
     const rate = subtotal >= 99900 ? 10 : subtotal >= 49900 ? 5 : 0;
     const discount = corvianeClp.discountFor(subtotal);
     if (rate) {
-      items.append(node('p','Remise de '+rate+' % sur les articles : −'+euros.format(discount/100)));
-      items.append(node('p','Articles après remise : '+euros.format((subtotal-discount)/100)));
+      items.append(node('p','Remise de '+rate+' % sur les articles'+(mixed ? ' Jardin, maison & déco' : '')+' : −'+euros.format(discount/100)));
+      items.append(node('p',(mixed ? 'Articles Jardin, maison & déco après remise : ' : 'Articles après remise : ')+euros.format((subtotal-discount)/100)));
     }
     const shipping = corvianeClp.shippingFor(lines,country.value);
-    items.append(node('p','Livraison : '+(shipping === null ? 'À confirmer' : euros.format(shipping/100))));
-    items.append(node('p','Total : '+(shipping === null ? 'À confirmer' : euros.format((subtotal-discount+shipping)/100))));
+    items.append(node('p',(mixed ? 'Livraison Jardin, maison & déco : ' : 'Livraison : ')+(shipping === null ? 'À confirmer' : euros.format(shipping/100))));
+    if (!mixed) items.append(node('p','Total : '+(shipping === null ? 'À confirmer' : euros.format((subtotal-discount+shipping)/100))));
+  }
+  if (!mixed) return;
+  const other = node('div');
+  other.append(node('p','Chargement des autres articles du panier…'));
+  items.append(other);
+  try {
+    const [{calculate}, awProducts, matterhornProducts] = await Promise.all([
+      import('../devis-public.js'),corvianeBasket.aw(),corvianeBasket.matterhorn()
+    ]);
+    if (request !== basketRender) return;
+    const quote = calculate({country:country.value,aw,matterhorn});
+    other.replaceChildren();
+    const awRows = corvianeBasket.awLines(awProducts);
+    const fashionRows = readMatterhornCart(matterhornProducts,hash);
+    quote.aw.forEach(({sku,name,quantity},index)=>{
+      const row = awRows.find(({product})=>product.sku===sku);
+      if (!row) return;
+      corvianeBasket.catalogueCartRow(other,{name,reference:sku,quantity,price:quote.awPrices[index]/quantity,
+        max:Math.min(row.product.stock,99),change:delta=>{
+          corvianeBasket.updateAw(corvianeBasket.awLines(awProducts),sku,delta);
+          renderBasket();
+        }});
+    });
+    quote.matterhorn.forEach(({id,size,name,quantity},index)=>{
+      const row = fashionRows.find(line=>line.id===id && line.size===size);
+      if (!row) return;
+      const used = fashionRows.filter(line=>line.id===id).reduce((sum,line)=>sum+line.quantity,0);
+      corvianeBasket.catalogueCartRow(other,{name,reference:id,size,quantity,price:quote.matterhornPrices[index]/quantity,
+        max:Math.min(99,row.stock-used+quantity),change:delta=>{
+          if (corvianeBasket.updateMatterhorn(matterhornProducts,id,size,delta)) renderBasket();
+        }});
+    });
+    other.append(node('p','Voir les remises et le total des trois catalogues dans le récapitulatif.'));
+  } catch {
+    if (request === basketRender) other.replaceChildren(node('p','Autres articles à vérifier dans le récapitulatif.'));
   }
 }
-
 
 function select(label, button) {
   category = label;
@@ -385,6 +434,8 @@ corvianeClp.onChange(()=>{
     add.disabled = corvianeClp.priceFor(product,country.value)===null || quantity>=Math.min(product.stock,99);
   }
 });
+corvianeBasket.bindChanges(corvianeBasket.awKey,renderBasket);
+corvianeBasket.bindChanges(corvianeBasket.matterhornKey,renderBasket);
 render();
 renderBasket();
 

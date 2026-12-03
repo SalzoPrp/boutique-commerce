@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CORVIANE — Jardin, maison & déco</title>
-<link rel="stylesheet" href="catalogue.css">
+<link rel="stylesheet" href="catalogue.css?v=panier-commun">
 <style>
 .catalogue-links{display:flex;justify-content:center;flex-wrap:wrap;gap:.45rem;margin:0 auto 1rem}.catalogue-links a{padding:.45rem .8rem;border:1px solid #a87a31;border-radius:.3rem;color:#211608;text-decoration:none;font-weight:700}.catalogue-links a:hover,.catalogue-links a[aria-current="page"]{background:#080808;color:#f4c466}header p{margin:.65rem 0 0}.catalogue-return{display:flex;justify-content:center;gap:1rem}
 .delivery-banner{margin:0;padding:1.1rem 1rem;text-align:center;background:var(--gold);color:#080808;font-weight:700}
@@ -14,12 +14,13 @@
 @media(min-width:55.01rem){.catalogue-nav details:last-child .volet{left:auto;right:0;transform:none}}
 .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}.photo-views{display:flex;justify-content:space-between;align-items:center;padding:.3rem .6rem;background:#f5f5f5}.photo-views button{background:var(--gold);cursor:pointer}.tools{margin:1rem 0}.count{margin:1.2rem 0}.basket-links{margin-bottom:.2rem}
 </style>
-<script src="../catalogue-clp.js" defer></script>
-<script src="../panier-clp.js" defer></script>
+<script src="../catalogue-clp.js?v=panier-commun" defer></script>
+<script src="../panier-clp.js?v=panier-commun" defer></script>
+<script src="../panier-matterhorn.js" defer></script>
 <script src="../panier-commun.js" defer></script>
 <script src="../../basket-notice.js" defer></script>
 <script src="../../defilement-clavier.js" defer></script>
-<script src="page.js" defer></script>
+<script src="page.js?v=panier-commun" defer></script>
 </head>
 <body>
 <header>
@@ -48,7 +49,12 @@
 <section id="basket" aria-labelledby="basket-title">
 <h2 id="basket-title">Panier</h2>
 <div id="items"></div>
-<a class="catalogue-cart-action" href="../checkout.html">Vérifier ma commande</a>
+<div class="basket-links">
+<a id="checkout-link" href="../checkout.html" hidden>Vérifier ma commande</a>
+<a id="matterhorn-link" href="../Catalogue_CORVIANE_FR.html">Mode &amp; chaussures</a>
+<a id="aw-link" href="../catalogue-aw/boutique.html">Maison, bien-être &amp; cadeaux</a>
+<a id="shop-link" href="../../">Retour à la boutique</a>
+</div>
 </section>
 </main>
 </body>

@@ -63,7 +63,7 @@ details img{width:100%;object-fit:contain;aspect-ratio:1}
 @media(max-width:55rem){.catalogue-nav details[open]{flex:0 0 100%}.volet{position:static;transform:none;width:100%}}
 .home-link{display:inline-block;margin-bottom:.8rem;color:#f4c466;font-weight:700;text-decoration:underline;text-underline-offset:.2em}
 
-#checkout-link:not([hidden]), #shop-link, #matterhorn-link {
+#checkout-link:not([hidden]), #shop-link, #matterhorn-link, #aw-link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -76,8 +76,8 @@ details img{width:100%;object-fit:contain;aspect-ratio:1}
   font-weight: 700;
   text-decoration: none;
 }
-#checkout-link:hover, #shop-link:hover, #matterhorn-link:hover { background: #232323; }
-#checkout-link:focus-visible, #shop-link:focus-visible, #matterhorn-link:focus-visible {
+#checkout-link:hover, #shop-link:hover, #matterhorn-link:hover, #aw-link:hover { background: #232323; }
+#checkout-link:focus-visible, #shop-link:focus-visible, #matterhorn-link:focus-visible, #aw-link:focus-visible {
   outline: 2px solid #a66c00;
   outline-offset: 3px;
 }
@@ -89,3 +89,13 @@ details img{width:100%;object-fit:contain;aspect-ratio:1}
 
 .photo-zoom{position:relative;overflow:hidden}
 .photo-lens{position:absolute;width:min(6cm,100%);aspect-ratio:1;transform:translate(-50%,-50%);box-sizing:border-box;border:1px solid var(--gold);border-radius:50%;box-shadow:0 2px 8px #0005;background-color:var(--gray);background-repeat:no-repeat;pointer-events:none}
+
+#products article > label{display:block;margin:.55rem 1rem 0}
+#products article > label select{background:#090909;color:#f4c466;border-color:#a66c00;color-scheme:dark}
+#products article > label select:focus-visible{outline:2px solid #a66c00;outline-offset:2px}
+@supports (appearance:base-select){
+  #products article > label select,#products article > label select::picker(select){appearance:base-select}
+  #products article > label select::picker(select){background:#090909;color:#f4c466;border:1px solid #a66c00;border-radius:.45rem}
+  #products article > label select option{padding:.5rem .75rem}
+  #products article > label select option:is(:hover,:focus-visible,:checked){background:#efb13e;color:#090909}
+}
