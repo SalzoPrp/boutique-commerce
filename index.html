@@ -440,6 +440,7 @@ function homeDescription(product) {
     content.textContent = 'Chargement de la description…';
     try {
       let description = product.description;
+      let specifications;
       if (product.matterhorn || product.garden) {
         const path = product.matterhorn
           ? 'catalogues/fiches-matterhorn/'+product.id.slice(0,-3)+'.json'
@@ -456,17 +457,30 @@ function homeDescription(product) {
         }
         const row = (await homeDescriptionFiles.get(path))[product.id];
         description = product.matterhorn ? row?.[0] : row;
+        if (product.matterhorn) specifications = row?.[1];
       }
       content.replaceChildren();
-      if (typeof description==='string' && description.trim()) {
-        for (const line of description.split('\n')) {
-          const paragraph = document.createElement('p');
-          paragraph.textContent = line;
-          content.append(paragraph);
+      const lines = typeof description==='string' && description.trim() ? description.split('\n') : [];
+      if (!lines.length && specifications) {
+        const [composition,properties,measurements] = specifications;
+        const materials = Object.entries(composition || {}).map(([fiber,percent])=>percent+' '+fiber.toLowerCase());
+        if (materials.length) lines.push('Composition : '+materials.join(', '));
+        for (const [label,value] of Object.entries(properties || {})) lines.push(label+' : '+value);
+        for (const [size,values] of Object.entries(measurements || {})) {
+          const measures = Object.entries(values).map(([label,value])=>label+' : '+value);
+          if (measures.length) lines.push(size+' — '+measures.join(' · '));
         }
-      } else {
-        content.textContent = 'Description non fournie.';
       }
+      if (!lines.length && !product.matterhorn && !product.garden) {
+        if (product.materials) lines.push('Matière / ingrédients : '+product.materials);
+        if (product.dimensions) lines.push('Dimensions : '+product.dimensions);
+      }
+      for (const line of lines) {
+        const paragraph = document.createElement('p');
+        paragraph.textContent = line;
+        content.append(paragraph);
+      }
+      if (!lines.length) content.textContent = 'Description non fournie.';
     } catch {
       if (!panel.open) {
         content.replaceChildren();
