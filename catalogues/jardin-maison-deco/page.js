@@ -264,7 +264,7 @@ function render(resetPage = true) {
   const needle = query.value.trim().toLocaleLowerCase('fr');
   const matchingVariants = available.filter(p=>(!category || p.category===category)
     && (!stock.checked || p.stock>0)
-    && (p.id+' '+p.name+' '+(p.supplierName || '')+' '+(p.color || '')).toLocaleLowerCase('fr').includes(needle));
+    && (reference===needle && Object.hasOwn(corvianeClpCatalogue,needle) ? p.id===needle : (p.id+' '+p.name+' '+(p.supplierName || '')+' '+(p.color || '')).toLocaleLowerCase('fr').includes(needle)));
   const byModel = new Map();
   for (const product of matchingVariants) {
     const key = product.colorGroup || product.id;
@@ -418,6 +418,8 @@ for (const [id,delta] of [['prev-page',-1],['next-page',1]]) {
 }
 const savedCountry = corvianeClp.country();
 if (Array.from(country.options).some(option=>option.value===savedCountry)) country.value = savedCountry;
+const reference = new URLSearchParams(location.search).get('reference');
+if (reference && Object.hasOwn(corvianeClpCatalogue,reference)) query.value = reference;
 query.addEventListener('input',render);
 sort.addEventListener('change',render);
 stock.addEventListener('change',render);

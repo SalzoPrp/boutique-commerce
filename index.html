@@ -261,6 +261,42 @@ function homeSelection(category, sub) {
     }
   });
 }
+const homeGardenCategories = new Map([
+  ['Décoration', ['Miroirs de salle de bain']],
+  ['Mobilier', ['Tabourets de bar','Chaises de salle à manger','Chaises de bureau','Chaises visiteurs','Tables','Canapés','Lits','Bureaux','Coiffeuses']],
+  ['Rangement', ['Portants et patères','Étagères et bibliothèques']],
+  ['Cuisine', []],
+]);
+
+const mixedGardenCategories = new Set(['Autres meubles','Accessoires décoratifs']);
+const homeGardenNames = new Map([
+  ['Décoration', /\b(?:miroirs?|statues?|horloges?|vases?)\b/i],
+  ['Mobilier', /^(?:lit|canapé|chaise|fauteuil|tabouret|table|banc|bureau|coiffeuse)\b/i],
+  ['Cuisine', /\b(?:presse[- ](?:à l['’])?oranges?|plaques? de cuisson)\b/i],
+  ['Rangement', /^(?:range-bûches|étagère|bibliothèque|porte-manteaux?)\b/i],
+]);
+
+async function homeGardenSelection(sub) {
+  const categories = homeGardenCategories.get(sub);
+  if (!categories) return [];
+  const catalogue = await corvianeBasket.loadGarden();
+  const country = catalogue.country();
+  const models = new Map();
+  for (const product of Object.values(window.corvianeClpCatalogue)) {
+    if (product.stock < 1) continue;
+    const matches = categories.includes(product.category)
+      || (mixedGardenCategories.has(product.category) && homeGardenNames.get(sub).test(product.name));
+    if (!matches) continue;
+    const price = catalogue.priceFor(product, country);
+    if (price === null) continue;
+    const model = product.colorGroup || product.id;
+    if (!models.has(model)) {
+      models.set(model,{...product,price:price/100,garden:true});
+    }
+  }
+  return [...models.values()];
+}
+
 function closeCategoryMenus(){
   document.querySelectorAll('.nav-item.open').forEach(item=>{
     item.classList.remove('open');
@@ -295,7 +331,29 @@ function filter(cat,sub){
   }
   selectedCategory=[cat,sub];
   pendingCategory=products.length?undefined:[cat,sub];
-  renderProducts(selection,sub||cat);
+  if (cat==='Maison & Déco' && homeGardenCategories.has(sub)) {
+    const current = selectedCategory;
+    if (!selection.length) {
+      $('productsTitle').textContent=sub;
+      $('productGrid').textContent='Chargement des articles…';
+    } else {
+      renderProducts(selection,sub);
+    }
+    homeGardenSelection(sub).then(gardenProducts=>{
+      if (selectedCategory!==current) return;
+      const combined=[];
+      for (let index=0; index<Math.max(selection.length,gardenProducts.length); index++) {
+        if (gardenProducts[index]) combined.push(gardenProducts[index]);
+        if (selection[index]) combined.push(selection[index]);
+      }
+      renderProducts(combined,sub);
+    }).catch(()=>{
+      if (selectedCategory!==current || selection.length) return;
+      $('productGrid').textContent='Les articles sont momentanément indisponibles.';
+    });
+  } else {
+    renderProducts(selection,sub||cat);
+  }
   closeCategoryMenus();
   $('productsSection').scrollIntoView({behavior:'smooth'});
 }
@@ -359,7 +417,11 @@ const fashionLink=document.createElement('a');
 fashionLink.href='catalogues/Catalogue_CORVIANE_FR.html';
 fashionLink.textContent='Catalogue mode';
 $('categoryGrid').after(fashionLink);
-function renderProducts(list=decorations(),title='Maison & Déco',limit=24){$('productsTitle').textContent=title;const grid=$('productGrid');grid.replaceChildren();if(!list.length){const p=document.createElement('p');p.textContent='Aucun article trouvé.';grid.append(p);return}list.slice(0,limit).forEach(p=>{const card=document.createElement('article');card.className='product';const picture=document.createElement('img');if(p.photos[0])picture.src=p.photos[0];else picture.hidden=true;picture.alt=p.name;picture.loading='lazy';let photoIndex=0;picture.onerror=()=>{photoIndex++;if(p.photos[photoIndex])picture.src=p.photos[photoIndex];else picture.remove()};const body=document.createElement('div');body.className='product-body';const name=document.createElement('h3');name.textContent=p.name;const price=document.createElement('p');price.className='price';price.textContent=money(p.price)+' TVAC';const buttons=document.createElement('div');buttons.className='product-actions';const add=document.createElement('button');add.className='gold';add.textContent='Ajouter au panier';if(p.matterhorn){
+function renderProducts(list=decorations(),title='Maison & Déco',limit=24){$('productsTitle').textContent=title;const grid=$('productGrid');grid.replaceChildren();if(!list.length){const p=document.createElement('p');p.textContent='Aucun article trouvé.';grid.append(p);return}list.slice(0,limit).forEach(p=>{const card=document.createElement('article');card.className='product';const picture=document.createElement('img');if(p.photos[0])picture.src=p.photos[0];else picture.hidden=true;picture.alt=p.name;picture.loading='lazy';let photoIndex=0;picture.onerror=()=>{photoIndex++;if(p.photos[photoIndex])picture.src=p.photos[photoIndex];else picture.remove()};const body=document.createElement('div');body.className='product-body';const name=document.createElement('h3');name.textContent=p.name;const price=document.createElement('p');price.className='price';price.textContent=money(p.price)+' TVAC';const buttons=document.createElement('div');buttons.className='product-actions';const add=document.createElement('button');add.className='gold';add.textContent='Ajouter au panier';if(p.garden){
+ add.textContent='Voir le produit';
+ add.onclick=()=>location.assign('catalogues/jardin-maison-deco/?'+new URLSearchParams({reference:p.id})+'#products');
+ buttons.append(add);body.append(name,price,buttons);card.append(picture,body);grid.append(card);return;
+}if(p.matterhorn){
  const select=document.createElement('select');
  select.classList.add('size-selector');
  select.setAttribute('aria-label','Taille · '+p.name);
@@ -453,7 +515,7 @@ async function loadProducts(){
       productBySku.set(item.id,item);
     }
     restoreStore();
-    if(pendingCategory) filter(...pendingCategory);
+    if(pendingCategory && selectedCategory) filter(...pendingCategory);
     else searchProducts();
   } catch {
     $('productGrid').textContent='Les articles sont momentanément indisponibles.';
