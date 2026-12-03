@@ -94,7 +94,7 @@ details img{width:100%;object-fit:contain;aspect-ratio:1}
 <p class="offer" id="offer"><strong>10 % de remise</strong> dès 99 € TVAC d’achat, hors livraison</p>
 <main>
 <h1 data-t="title">Catalogue</h1>
-<nav class="catalogue-links" aria-label="Catalogues fournisseurs"><a href="../Catalogue_CORVIANE_FR.html#rayons">Mode &amp; chaussures</a><a href="boutique.html#catalogue-filters" aria-current="page">Maison, bien-être &amp; cadeaux</a></nav>
+<nav class="catalogue-links" aria-label="Catalogues fournisseurs"><a href="../Catalogue_CORVIANE_FR.html#rayons">Mode &amp; chaussures</a><a href="boutique.html#catalogue-filters" aria-current="page">Maison, bien-être &amp; cadeaux</a><a href="../jardin-maison-deco/">Jardin, maison &amp; déco</a></nav>
 <nav id="catalogue-filters" class="filters catalogue-nav" aria-label="Catégories">
 <button type="button" data-filter="" aria-pressed="true">Tout voir</button>
 <button type="button" data-filter="Pet Accessories" aria-pressed="false">Accessoires pour animaux</button>
@@ -310,12 +310,13 @@ function renderBasket() {
       }
     });
   }
-  const empty=!lines.length&&!mixed.length;
+  const garden = corvianeBasket.gardenCartRows(other,{lang:lang()});
+  const empty=!lines.length&&!mixed.length&&!garden.count;
   find('checkout-link').hidden = empty || openedAsFile;
   find('basket-empty').hidden = !empty;
   find('basket-empty').textContent = {fr:'Votre panier est vide.',nl:'Je winkelmand is leeg.',en:'Your basket is empty.'}[lang()];
-  if(mixed.length){
-    const cents=lines.reduce((sum,line)=>sum+line.product.cents*line.quantity,0)+mixed.reduce((sum,line)=>sum+line.price*line.quantity,0);
+  if(mixed.length || garden.count){
+    const cents=garden.subtotal+lines.reduce((sum,line)=>sum+line.product.cents*line.quantity,0)+mixed.reduce((sum,line)=>sum+line.price*line.quantity,0);
     find('total').textContent=euro(cents)+' · '+({fr:'Articles TTC hors livraison',nl:'Artikelen incl. btw, excl. verzending',en:'Items incl. VAT, excluding delivery'})[lang()];
     return;
   }
@@ -682,6 +683,7 @@ find('back-link').onclick = () => history.back();
 find('language').onchange = localize;
 for (const id of ['search', 'category']) find(id).oninput = () => { limit = pageSize; syncFilters(); render(); };
 corvianeBasket.bindChanges(corvianeBasket.matterhornKey,renderBasket);
+corvianeBasket.bindGarden(renderBasket);
 corvianeBasket.bindChanges(basketKey,()=>{restoreBasket();render();});
 find('checkout-link').onclick = event => {
   if (saveBasket()) return;

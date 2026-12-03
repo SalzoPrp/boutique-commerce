@@ -45,13 +45,25 @@ function parseMatterhorn(selection) {
   });
 }
 
-export function calculate({country, aw, matterhorn}) {
+export function calculate({country, aw, matterhorn, garden = []}) {
   if (!Object.hasOwn(standardVat, country) || !Array.isArray(aw) || !Array.isArray(matterhorn)
-      || aw.length > 250 || matterhorn.length > 250 || !(aw.length || matterhorn.length)) throw Error();
+      || aw.length > 250 || matterhorn.length > 250 || !(aw.length || matterhorn.length || garden.length)) throw Error();
   const awLines = parseAw(aw);
   const matterhornLines = parseMatterhorn(matterhorn);
+  const existing = quoteBasket(country, awLines, matterhornLines);
+  const gardenPrices = garden.map(({product,quantity})=>{
+    const unitPrice = window.corvianeClp.priceFor(product,country);
+    return unitPrice === null ? null : unitPrice * quantity;
+  });
+  const gardenSubtotal = gardenPrices.reduce((sum,cents)=>sum+(cents ?? 0),0);
+  const gardenDiscount = garden.length ? window.corvianeClp.discountFor(gardenSubtotal) : 0;
+  const gardenPort = garden.length ? window.corvianeClp.shippingFor(garden,country) : 0;
   return {
-    ...quoteBasket(country, awLines, matterhornLines),
+    ...existing,
+    garden, gardenPrices, gardenDiscount, gardenPort,
+    subtotal: existing.subtotal + gardenSubtotal,
+    total: existing.total === null || gardenPort === null
+      ? null : existing.total + gardenSubtotal - gardenDiscount + gardenPort,
     aw: awLines.map(({product,quantity})=>({sku:product.sku,name:product.name,quantity})),
     matterhorn: matterhornLines.map(({id,size,name,quantity})=>({id,size,name,quantity}))
   };

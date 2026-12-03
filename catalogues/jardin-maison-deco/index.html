@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CORVIANE — Jardin, maison & déco</title>
+<link rel="stylesheet" href="catalogue.css">
+<style>
+.catalogue-links{display:flex;justify-content:center;flex-wrap:wrap;gap:.45rem;margin:0 auto 1rem}.catalogue-links a{padding:.45rem .8rem;border:1px solid #a87a31;border-radius:.3rem;color:#211608;text-decoration:none;font-weight:700}.catalogue-links a:hover,.catalogue-links a[aria-current="page"]{background:#080808;color:#f4c466}header p{margin:.65rem 0 0}.catalogue-return{display:flex;justify-content:center;gap:1rem}
+.delivery-banner{margin:0;padding:1.1rem 1rem;text-align:center;background:var(--gold);color:#080808;font-weight:700}
+.delivery-banner strong{font-size:1.3em}
+.catalogue-return button{font:inherit;font-weight:700;background:transparent;border:0;padding:0;cursor:pointer}
+.catalogue-nav .volet{margin:0;padding:0;list-style:none}
+@media(min-width:55.01rem){.catalogue-nav details:last-child .volet{left:auto;right:0;transform:none}}
+.grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}.photo-views{display:flex;justify-content:space-between;align-items:center;padding:.3rem .6rem;background:#f5f5f5}.photo-views button{background:var(--gold);cursor:pointer}.tools{margin:1rem 0}.count{margin:1.2rem 0}.basket-links{margin-bottom:.2rem}
+</style>
+<script src="../catalogue-clp.js" defer></script>
+<script src="../panier-clp.js" defer></script>
+<script src="../panier-commun.js" defer></script>
+<script src="../../basket-notice.js" defer></script>
+<script src="../../defilement-clavier.js" defer></script>
+<script src="page.js" defer></script>
+</head>
+<body>
+<header>
+<nav class="catalogue-return" aria-label="Retour">
+<button type="button" class="home-link" id="back">← Page précédente</button>
+<a class="home-link" id="home" href="https://corviane.eu/">← Accueil</a>
+</nav>
+<div class="brand">CORVIANE</div>
+</header>
+<p class="delivery-banner"><strong>−5 %</strong> dès 499 € TVAC · <strong>−10 %</strong> dès 999 € TVAC<br>Sur les articles de ce catalogue, hors livraison. Remises non cumulables.</p>
+<main>
+<h1>Jardin, maison &amp; déco</h1>
+<nav id="categories" class="catalogue-nav" aria-label="Rubriques du catalogue"><button type="button" aria-pressed="true" id="all">Tout voir</button></nav>
+<div class="tools">
+<label>Rechercher <input type="search" id="query" placeholder="Article ou référence"></label>
+<label>Pays de livraison <select id="country"><option value="BE">Belgique</option><option value="DE">Allemagne</option><option value="FR">France</option><option value="LU">Luxembourg</option><option value="NL">Pays-Bas</option></select></label>
+<label>Trier <select id="sort"><option value="">Ordre du catalogue</option><option value="asc">Prix croissant</option><option value="desc">Prix décroissant</option></select></label><label>Disponibilité <span><input id="stock" type="checkbox" style="width:auto"> En stock uniquement</span></label>
+</div>
+<p class="count" id="results" role="status">Aucun article dans le catalogue.</p>
+<div id="products" class="grid"></div>
+<nav id="pagination" class="pagination" aria-label="Pages du catalogue" hidden>
+<button type="button" id="prev-page">Précédent</button>
+<span id="page-number" aria-live="polite"></span>
+<button type="button" id="next-page">Suivant</button>
+</nav>
+<section id="basket" aria-labelledby="basket-title">
+<h2 id="basket-title">Panier</h2>
+<div id="items"></div>
+<a class="catalogue-cart-action" href="../checkout.html">Vérifier ma commande</a>
+</section>
+</main>
+</body>
+</html>

@@ -5,6 +5,62 @@
   const euro = new Intl.NumberFormat('fr-BE', {style:'currency',currency:'EUR'});
   const data = new Map();
 
+  const gardenKey = 'corviane_catalogues_clp_selection';
+  let gardenLoading;
+
+  function hasGardenSelection() {
+    try {
+      const entries = JSON.parse(localStorage.getItem(gardenKey) || '[]');
+      return Array.isArray(entries) && entries.length > 0;
+    } catch { return false; }
+  }
+
+  function loadGarden() {
+    if (window.corvianeClp && window.corvianeClpCatalogue) return Promise.resolve(window.corvianeClp);
+    if (!gardenLoading) {
+      const loadScript = path => new Promise((resolve,reject)=>{
+        const element = document.createElement('script');
+        element.src = new URL(path,script).href;
+        element.onload = resolve;
+        element.onerror = reject;
+        document.head.append(element);
+      });
+      gardenLoading = loadScript('catalogue-clp.js').then(()=>loadScript('panier-clp.js'))
+        .then(()=>window.corvianeClp).catch(error=>{ gardenLoading = undefined; throw error; });
+    }
+    return gardenLoading;
+  }
+
+  function bindGarden(callback) {
+    function refresh() {
+      if (hasGardenSelection() && !window.corvianeClp) loadGarden().then(callback).catch(callback);
+      else callback();
+    }
+    window.addEventListener('corviane-clp-change',refresh);
+    window.addEventListener('storage',event=>{ if (event.key===gardenKey || event.key===null) refresh(); });
+    window.addEventListener('pageshow',event=>{ if (event.persisted) refresh(); });
+    if (hasGardenSelection()) refresh();
+  }
+
+  function gardenCartRows(container, options = {}) {
+    const garden = window.corvianeClp;
+    const lines = garden?.lines() ?? [];
+    let subtotal = 0;
+    let count = 0;
+    for (const {product,quantity} of lines) {
+      const price = garden.priceFor(product,garden.country());
+      if (price === null) continue;
+      const name = [product.name,product.color].filter(Boolean).join(' · ');
+      const max = Math.min(product.stock,99);
+      const change = delta => garden.change(product.id,delta);
+      if (options.drawer) quantityRow(container,name,price,quantity,max,change,true);
+      else catalogueCartRow(container,{name,reference:product.id,price,quantity,max,change,lang:options.lang});
+      subtotal += price*quantity;
+      count += quantity;
+    }
+    return {subtotal,count};
+  }
+
   function load(path) {
     if (!data.has(path)) {
       data.set(path, fetch(new URL(path, script)).then(response => {
@@ -142,7 +198,7 @@
   }
 
   window.corvianeBasket = {
-    awKey,matterhornKey,matterhornHash,saveMatterhorn,updateMatterhorn,bindChanges,quantityRow,catalogueCartRow,
+    gardenKey,hasGardenSelection,loadGarden,bindGarden,gardenCartRows,awKey,matterhornKey,matterhornHash,saveMatterhorn,updateMatterhorn,bindChanges,quantityRow,catalogueCartRow,
     matterhorn:()=>load('catalogue-matterhorn-index.json'),
     aw:()=>load('catalogue-aw/liste.json'),
     awLines(products){

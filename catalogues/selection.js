@@ -42,12 +42,14 @@ function refresh() {
       $('checkoutMessage').textContent = 'Le panier accepte au maximum 250 références AW différentes. Retirez des articles pour continuer.';
       return;
     }
-    if (!basket.aw.length && !basket.matterhorn.length) {
+    if (corvianeBasket.hasGardenSelection() && !window.corvianeClp) return;
+    const garden = window.corvianeClp?.lines() ?? [];
+    if (!basket.aw.length && !basket.matterhorn.length && !garden.length) {
       articles.textContent = 'Votre panier est vide.';
       $('checkoutMessage').textContent = '';
       return;
     }
-    quote = calculate({...basket,country:$('pays').value});
+    quote = calculate({...basket,garden,country:$('pays').value});
   } catch {
     $('checkoutMessage').textContent = 'Vérifiez les références, les tailles et les quantités du panier.';
     return;
@@ -61,6 +63,13 @@ function refresh() {
   aw.forEach(({name, quantity}, index) => {
     addRow(articles, name + ' × ' + quantity, euros(quote.awPrices[index]));
   });
+  quote.garden.forEach(({product,quantity},index)=>{
+    const price = quote.gardenPrices[index];
+    const label = [product.name,product.color,'Réf. '+product.id].filter(Boolean).join(' · ');
+    addRow(articles,label+' × '+quantity,price === null ? 'Indisponible pour ce pays' : euros(price));
+  });
+  if (quote.gardenDiscount) addRow($('livraisons'), 'Remise Jardin, maison & déco', '−'+euros(quote.gardenDiscount));
+  if (quote.garden.length) addRow($('livraisons'), 'Livraison Jardin, maison & déco', quote.gardenPort === null ? 'À confirmer' : euros(quote.gardenPort));
   if (quote.discount) addRow($('livraisons'), 'Remise de 10 % sur les articles', '−'+euros(quote.discount));
   if (aw.length) {
     addRow($('livraisons'), 'Livraison AW', quote.awPort === null ? 'À confirmer' : euros(quote.awPort));
@@ -113,4 +122,18 @@ window.addEventListener('storage', event => {
 window.addEventListener('pageshow', event => {
   if (event.persisted) refreshBasket();
 });
-refreshBasket();
+function loadGardenBasket(initial = false) {
+  if (!corvianeBasket.hasGardenSelection()) return refreshBasket();
+  corvianeBasket.loadGarden().then(garden=>{
+    if (initial && [...$('pays').options].some(option=>option.value===garden.country())) $('pays').value = garden.country();
+    refreshBasket();
+  }).catch(()=>{
+    $('checkoutMessage').textContent = 'Le catalogue Jardin, maison & déco est momentanément indisponible.';
+    $('commander').disabled = true;
+  });
+}
+window.addEventListener('corviane-clp-change',refreshBasket);
+window.addEventListener('storage',event=>{
+  if (event.storageArea===localStorage && (event.key===corvianeBasket.gardenKey || event.key===null)) loadGardenBasket();
+});
+loadGardenBasket(true);
