@@ -28,11 +28,18 @@ function magnifiablePhoto(img, container) {
     const scale = fit(rect.width/img.naturalWidth,rect.height/img.naturalHeight);
     const width = img.naturalWidth*scale;
     const height = img.naturalHeight*scale;
-    const x = event.clientX-rect.left;
-    const y = event.clientY-rect.top;
-    const imageX = x-(rect.width-width)/2;
-    const imageY = y-(rect.height-height)/2;
-    if (imageX<0 || imageX>width || imageY<0 || imageY>height) {
+    const offsetX = (rect.width-width)/2;
+    const offsetY = (rect.height-height)/2;
+    let x = event.clientX-rect.left;
+    let y = event.clientY-rect.top;
+    if (event.pointerType === 'touch') {
+      // A contained photo can leave empty space inside its square frame.
+      x = Math.min(Math.min(rect.width,offsetX+width),Math.max(Math.max(0,offsetX),x));
+      y = Math.min(Math.min(rect.height,offsetY+height),Math.max(Math.max(0,offsetY),y));
+    }
+    const imageX = x-offsetX;
+    const imageY = y-offsetY;
+    if (event.pointerType !== 'touch' && (imageX<0 || imageX>width || imageY<0 || imageY>height)) {
       hide();
       return;
     }
