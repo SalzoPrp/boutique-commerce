@@ -91,11 +91,13 @@ details img{width:100%;object-fit:contain;aspect-ratio:1}
 .photo-lens{position:absolute;width:min(6cm,100%);aspect-ratio:1;transform:translate(-50%,-50%);box-sizing:border-box;border:1px solid var(--gold);border-radius:50%;box-shadow:0 2px 8px #0005;background-color:var(--gray);background-repeat:no-repeat;pointer-events:none}
 
 #products article > label{display:block;margin:.55rem 1rem 0}
-#products article > label select{background:#090909;color:#f4c466;border-color:#a66c00;color-scheme:dark}
-#products article > label select:focus-visible{outline:2px solid #a66c00;outline-offset:2px}
+#products article > label select{background:#fffaf0;color:#332610;border-color:#aa8542;color-scheme:light}
+#products article > label select:focus-visible{outline:2px solid #a87a31;outline-offset:2px}
 @supports (appearance:base-select){
   #products article > label select,#products article > label select::picker(select){appearance:base-select}
-  #products article > label select::picker(select){background:#090909;color:#f4c466;border:1px solid #a66c00;border-radius:.45rem}
+  #products article > label select::picker(select){background:#fffaf0;color:#332610;border:1px solid #aa8542;border-radius:.35rem;box-shadow:0 4px 12px #21160826}
+  #products article > label select::picker-icon{color:#76551e}
   #products article > label select option{padding:.5rem .75rem}
-  #products article > label select option:is(:hover,:focus-visible,:checked){background:#efb13e;color:#090909}
+  #products article > label select option:checked{background:#f4dfaa;color:#332610}
+  #products article > label select option:is(:hover,:focus-visible){background:#edcc83;color:#332610}
 }
