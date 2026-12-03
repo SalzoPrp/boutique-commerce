@@ -7,9 +7,18 @@ function magnifiablePhoto(img, container) {
   lens.hidden = true;
   frame.append(img,lens);
 
+  let touchStart;
+  let touchActive = false;
   const hide = ()=>{ lens.hidden = true; };
-  img.addEventListener('pointermove',event=>{
-    if (event.pointerType !== 'mouse' || !img.complete || !img.naturalWidth) {
+  function closeTouch() {
+    touchActive = false;
+    touchStart = undefined;
+    img.classList.remove('photo-touch-active');
+    hide();
+  }
+
+  function show(event) {
+    if (!img.complete || !img.naturalWidth) {
       hide();
       return;
     }
@@ -36,10 +45,43 @@ function magnifiablePhoto(img, container) {
     lens.style.backgroundImage = 'url('+JSON.stringify(img.currentSrc)+')';
     lens.style.backgroundSize = width*zoom+'px '+height*zoom+'px';
     lens.style.backgroundPosition = (radius-imageX*zoom)+'px '+(radius-imageY*zoom)+'px';
+  }
+
+  img.addEventListener('pointerdown',event=>{
+    if (event.pointerType === 'touch' && event.isPrimary) {
+      touchStart = {id:event.pointerId,x:event.clientX,y:event.clientY,moved:false};
+    }
   });
-  img.addEventListener('pointerleave',hide);
-  img.addEventListener('pointercancel',hide);
-  img.addEventListener('load',hide);
-  img.addEventListener('error',hide);
+  img.addEventListener('pointermove',event=>{
+    if (event.pointerType === 'mouse') {
+      if (!touchActive) show(event);
+      return;
+    }
+    if (touchStart?.id !== event.pointerId) return;
+    if (Math.hypot(event.clientX-touchStart.x,event.clientY-touchStart.y)>8) touchStart.moved = true;
+    if (touchActive) show(event);
+  });
+  img.addEventListener('pointerup',event=>{
+    if (touchStart?.id !== event.pointerId) return;
+    const {moved} = touchStart;
+    touchStart = undefined;
+    if (moved) return;
+    if (touchActive) {
+      closeTouch();
+    } else {
+      show(event);
+      if (lens.hidden) return;
+      touchActive = true;
+      img.classList.add('photo-touch-active');
+    }
+  });
+  img.addEventListener('pointerleave',event=>{
+    if (event.pointerType === 'mouse' && !touchActive) hide();
+  });
+  img.addEventListener('pointercancel',event=>{
+    if (touchStart?.id === event.pointerId) closeTouch();
+  });
+  img.addEventListener('load',closeTouch);
+  img.addEventListener('error',closeTouch);
   return frame;
 }
