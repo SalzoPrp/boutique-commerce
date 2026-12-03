@@ -240,6 +240,7 @@ function homeSelection(category, sub) {
         return audio || accessory || phone || computer;
       }
       case 'Mode & Accessoires':
+        if (sub === 'Vêtements') return group === 'Clothing';
         if (sub === 'Bijoux') return group === 'Jewellery';
         if (sub === 'Sacs') return group === 'Bags & Accessories' && match(bags, product);
         return false;
@@ -314,6 +315,14 @@ function closeCategoryMenus(){
 }
 let pendingCategory;
 let selectedCategory;
+function alternateProducts(first,second) {
+  const combined=[];
+  for (let index=0; index<Math.max(first.length,second.length); index++) {
+    if (first[index]) combined.push(first[index]);
+    if (second[index]) combined.push(second[index]);
+  }
+  return combined;
+}
 function filter(cat,sub){
   if(cat==='Mode & Accessoires'&&!sub){
     location.href='catalogues/Catalogue_CORVIANE_FR.html';
@@ -328,15 +337,18 @@ function filter(cat,sub){
     location.href='catalogues/Catalogue_CORVIANE_FR.html?'+new URLSearchParams({rayon});
     return;
   }
-  if(cat==='Mode & Accessoires'&&['Vêtements','Mode hippie & rasta','Style bohème'].includes(sub)){
-    const filters = new URLSearchParams({categorie:'Clothing'});
-    if (sub !== 'Vêtements') filters.set('style',sub==='Style bohème'?'boheme':'hippie');
+  if(cat==='Mode & Accessoires'&&['Mode hippie & rasta','Style bohème'].includes(sub)){
+    const filters = new URLSearchParams({categorie:'Clothing',style:sub==='Style bohème'?'boheme':'hippie'});
     location.href=catalogueUrl+'?'+filters;
     return;
   }
   let selection=homeSelection(cat,sub);
   if(cat==='Mode & Accessoires'&&sub==='Sacs'){
     selection=[...selection,...matterhornProducts.filter(product=>product.family==='Sacs à main et sacs bandoulière')];
+  }
+  if(cat==='Mode & Accessoires'&&sub==='Vêtements'){
+    selection=alternateProducts(selection,matterhornProducts.filter(product=>
+      product.group==='Vêtements femme' || product.group==='Mode homme'));
   }
   selectedCategory=[cat,sub];
   pendingCategory=products.length?undefined:[cat,sub];
@@ -352,12 +364,7 @@ function filter(cat,sub){
     }
     homeGardenSelection(gardenRules).then(gardenProducts=>{
       if (selectedCategory!==current) return;
-      const combined=[];
-      for (let index=0; index<Math.max(selection.length,gardenProducts.length); index++) {
-        if (gardenProducts[index]) combined.push(gardenProducts[index]);
-        if (selection[index]) combined.push(selection[index]);
-      }
-      renderProducts(combined,sub||cat);
+      renderProducts(alternateProducts(gardenProducts,selection),sub||cat);
     }).catch(()=>{
       if (selectedCategory!==current || selection.length) return;
       $('productGrid').textContent='Les articles sont momentanément indisponibles.';
@@ -627,8 +634,8 @@ corvianeBasket.bindChanges(corvianeBasket.matterhornKey,renderCart);
 corvianeBasket.bindGarden(renderCart);
 corvianeBasket.matterhorn().then(rows=>{
  matterhornRows=rows;
- matterhornProducts=rows.filter(row=>row[3]>0&&Number.isInteger(row[2])).map(([id,name,cents,stock,sizes,group,category,photo,brand])=>({id,name,price:cents/100,sizes,category:group+' '+category,family:category,brand,photos:photo?[photo]:[],matterhorn:true}));
- if(selectedCategory?.[0]==='Mode & Accessoires'&&selectedCategory[1]==='Sacs')filter(...selectedCategory);
+ matterhornProducts=rows.filter(row=>row[3]>0&&Number.isInteger(row[2])).map(([id,name,cents,stock,sizes,group,category,photo,brand])=>({id,name,price:cents/100,sizes,category:group+' '+category,group,family:category,brand,photos:photo?[photo]:[],matterhorn:true}));
+ if(selectedCategory?.[0]==='Mode & Accessoires'&&['Sacs','Vêtements'].includes(selectedCategory[1]))filter(...selectedCategory);
  else if(!selectedCategory&&searchInput.value.trim())searchProducts();
 }).catch(()=>{}).finally(()=>{
  matterhornCartReady=true;
