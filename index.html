@@ -272,8 +272,8 @@ const homeGardenRules = new Map([
     ['Rangement', [['Portants et patères','Étagères et bibliothèques'], /\b(?:range-bûches|étagères?|bibliothèques?|porte-manteaux?|rayonnage|commodes?|\w*regal(?:e|system)?|kommode|kaminholzständer|getränkekistenständer|wäschebox|taschentuchbox|handtuchhalter|handtuchständer)\b/i]],
   ])],
   ['Jardin & Extérieur', new Map([
-    ['Jardinage', [[], /\b(?:étagère de plantation|table florale|\w*(?:pflanzregal|pflanztisch|blumentisch|pflanzkasten)\w*)\b/i]],
-    ['Terrasse', [['Mobilier de jardin','Bains de soleil','Pavillons et tonnelles'], /\b(?:\w*grill\w*|pizzastein|\w*gartenbank|baumbank|gartentisch|gartenstuhl)\b/i]],
+    ['Jardinage', [[], /\b(?:arc de rose|rosenbogen|étagère de plantation|table florale|\w*(?:pflanzregal|pflanztisch|blumentisch|pflanzkasten)\w*)\b/i]],
+    ['Terrasse', [['Mobilier de jardin','Bains de soleil','Pavillons et tonnelles'], /\b(?:\w*grill\w*|pizzastein|\w*gartenbank|baumbank|gartentisch|gartenstuhl|klappstuhl\s+(?:asina|felix))\b/i, new Set(['302499','311066'])]],
     ['Extérieur', [['Arches et structures de jardin','Pavillons et tonnelles','Mobilier de jardin','Bains de soleil'], /\b(?:\w*gartenbank|baumbank|mülltonnenverkleidung|mülltonnenbox|spielzelt)\b/i]],
   ])],
   ['Beauté & Santé', new Map([
@@ -285,15 +285,15 @@ const homeGardenRules = new Map([
     ['Loisirs', [[], /\b(?:spielzelt|fahrradanhänger)\b/i]],
   ])],
 ]);
-const mixedGardenCategories = new Set(['Autres meubles','Accessoires décoratifs','Accessoires de salle de bain']);
+const mixedGardenCategories = new Set(['Autres meubles','Accessoires décoratifs','Accessoires de salle de bain','Arches et structures de jardin']);
 
 async function homeGardenSelection(rules) {
   const catalogue = await corvianeBasket.loadGarden();
   const country = catalogue.country();
   const models = new Map();
   for (const product of Object.values(window.corvianeClpCatalogue)) {
-    const matches = rules.some(([categories, name]) =>
-      categories.includes(product.category) || (name && mixedGardenCategories.has(product.category)
+    const matches = rules.some(([categories, name, references]) =>
+      references?.has(product.id) || categories.includes(product.category) || (name && mixedGardenCategories.has(product.category)
         && (name.test(product.name) || name.test(product.supplierName || ''))));
     if (!matches) continue;
     const price = catalogue.priceFor(product, country);
