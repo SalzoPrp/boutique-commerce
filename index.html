@@ -428,10 +428,62 @@ const fashionLink=document.createElement('a');
 fashionLink.href='catalogues/Catalogue_CORVIANE_FR.html';
 fashionLink.textContent='Catalogue mode';
 $('categoryGrid').after(fashionLink);
+const homeDescriptionFiles = new Map();
+function homeDescription(product) {
+  const panel = document.createElement('details');
+  const summary = document.createElement('summary');
+  summary.textContent = 'Description';
+  const content = document.createElement('div');
+  panel.append(summary,content);
+  panel.addEventListener('toggle',async()=>{
+    if (!panel.open || content.hasChildNodes()) return;
+    content.textContent = 'Chargement de la description…';
+    try {
+      let description = product.description;
+      if (product.matterhorn || product.garden) {
+        const path = product.matterhorn
+          ? 'catalogues/fiches-matterhorn/'+product.id.slice(0,-3)+'.json'
+          : 'catalogues/fiches-clp/'+product.id.slice(0,2)+'.json';
+        if (!homeDescriptionFiles.has(path)) {
+          homeDescriptionFiles.set(path,fetch(path).then(response=>{
+            if (response.status===404) return {};
+            if (!response.ok) throw new Error('Description indisponible');
+            return response.json();
+          }).catch(error=>{
+            homeDescriptionFiles.delete(path);
+            throw error;
+          }));
+        }
+        const row = (await homeDescriptionFiles.get(path))[product.id];
+        description = product.matterhorn ? row?.[0] : row;
+      }
+      content.replaceChildren();
+      if (typeof description==='string' && description.trim()) {
+        for (const line of description.split('\n')) {
+          const paragraph = document.createElement('p');
+          paragraph.textContent = line;
+          content.append(paragraph);
+        }
+      } else {
+        content.textContent = 'Description non fournie.';
+      }
+    } catch {
+      if (!panel.open) {
+        content.replaceChildren();
+      } else {
+        content.textContent = 'Description momentanément indisponible.';
+        panel.addEventListener('toggle',()=>{
+          if (!panel.open) content.replaceChildren();
+        },{once:true});
+      }
+    }
+  });
+  return panel;
+}
 function renderProducts(list=decorations(),title='Maison & Déco',limit=24){$('productsTitle').textContent=title;const grid=$('productGrid');grid.replaceChildren();if(!list.length){const p=document.createElement('p');p.textContent='Aucun article trouvé.';grid.append(p);return}list.slice(0,limit).forEach(p=>{const card=document.createElement('article');card.className='product';const picture=document.createElement('img');if(p.photos[0])picture.src=p.photos[0];else picture.hidden=true;picture.alt=p.name;picture.loading='lazy';let photoIndex=0;picture.onerror=()=>{photoIndex++;if(p.photos[photoIndex])picture.src=p.photos[photoIndex];else picture.remove()};const photo=magnifiablePhoto(picture);const body=document.createElement('div');body.className='product-body';const name=document.createElement('h3');name.textContent=p.name;const price=document.createElement('p');price.className='price';price.textContent=money(p.price)+' TVAC';const buttons=document.createElement('div');buttons.className='product-actions';const add=document.createElement('button');add.className='gold';add.textContent='Ajouter au panier';if(p.garden){
  add.textContent='Voir le produit';
  add.onclick=()=>location.assign('catalogues/jardin-maison-deco/?'+new URLSearchParams({reference:p.id})+'#products');
- buttons.append(add);body.append(name,price,buttons);card.append(photo,body);grid.append(card);return;
+ buttons.append(add);body.append(name,price,homeDescription(p),buttons);card.append(photo,body);grid.append(card);return;
 }if(p.matterhorn){
  const select=document.createElement('select');
  select.classList.add('size-selector');
@@ -446,8 +498,8 @@ function renderProducts(list=decorations(),title='Maison & Déco',limit=24){$('p
   }
   else window.alert('Quantité indisponible ou panier inaccessible.');
  };
- buttons.append(add);body.append(name,price,buttons);card.append(photo,body);grid.append(card);return;
-}add.onclick=()=>addCart(p.id);const fav=document.createElement('button');fav.className='heart';fav.textContent=favorites.includes(p.id)?'♥':'♡';fav.setAttribute('aria-label','Ajouter ou retirer des favoris');fav.onclick=()=>{favorites=favorites.includes(p.id)?favorites.filter(x=>x!==p.id):[...favorites,p.id];saveStore();renderProducts(title==='Mes favoris'?list.filter(item=>favorites.includes(item.id)):list,title,limit)};buttons.append(add,fav);body.append(name,price,buttons);card.append(photo,body);grid.append(card)});
+ buttons.append(add);body.append(name,price,homeDescription(p),buttons);card.append(photo,body);grid.append(card);return;
+}add.onclick=()=>addCart(p.id);const fav=document.createElement('button');fav.className='heart';fav.textContent=favorites.includes(p.id)?'♥':'♡';fav.setAttribute('aria-label','Ajouter ou retirer des favoris');fav.onclick=()=>{favorites=favorites.includes(p.id)?favorites.filter(x=>x!==p.id):[...favorites,p.id];saveStore();renderProducts(title==='Mes favoris'?list.filter(item=>favorites.includes(item.id)):list,title,limit)};buttons.append(add,fav);body.append(name,price,homeDescription(p),buttons);card.append(photo,body);grid.append(card)});
 if(list.length>limit){
  const more=document.createElement('button');more.className='gold';more.type='button';more.textContent='Afficher plus';
  more.onclick=()=>renderProducts(list,title,limit+24);
