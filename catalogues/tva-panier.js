@@ -17,16 +17,16 @@ export function quoteBasket(country, aw, matterhorn) {
   const awPrices = aw.map(({product, quantity}) => product.countryCents[country] * quantity);
   const matterhornPrices = matterhorn.map(({countryCents, quantity}) => countryCents[country] * quantity);
   const subtotal = [...awPrices, ...matterhornPrices].reduce((sum, cents) => sum + cents, 0);
-  const free = country === 'BE' && subtotal >= 9900;
+  const discount = subtotal >= 9900 ? Math.round(subtotal / 10) : 0;
 
   const grams = aw.reduce((sum, {product, quantity}) => sum + product.grams * quantity, 0);
   const awBand = awShipping[country].find(([limit]) => grams <= limit);
   const awPort = !aw.length ? 0
     : !awBand || aw.some(({product}) => !Number.isFinite(product.grams) || product.grams <= 0) ? null
-    : free ? 0 : taxed(awBand[1]);
+    : taxed(awBand[1]);
   const awPurchase = aw.reduce((sum, {product, quantity}) => sum + Math.round((product.cents - 100) / 1.573) * quantity, 0);
   const surcharge = aw.length && awPurchase < 300 ? taxed(100) : 0;
-  const matterhornPort = !matterhorn.length || free ? 0 : taxed(matterhornShipping3Kg[country]);
-  const total = awPort === null ? null : subtotal + awPort + matterhornPort + surcharge;
-  return { rate, awPrices, matterhornPrices, subtotal, awPort, matterhornPort, surcharge, total };
+  const matterhornPort = !matterhorn.length ? 0 : taxed(matterhornShipping3Kg[country]);
+  const total = awPort === null ? null : subtotal - discount + awPort + matterhornPort + surcharge;
+  return { rate, awPrices, matterhornPrices, subtotal, awPort, matterhornPort, surcharge, discount, total };
 }

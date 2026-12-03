@@ -61,6 +61,7 @@ function refresh() {
   aw.forEach(({name, quantity}, index) => {
     addRow(articles, name + ' × ' + quantity, euros(quote.awPrices[index]));
   });
+  if (quote.discount) addRow($('livraisons'), 'Remise de 10 % sur les articles', '−'+euros(quote.discount));
   if (aw.length) {
     addRow($('livraisons'), 'Livraison AW', quote.awPort === null ? 'À confirmer' : euros(quote.awPort));
     if (quote.surcharge) addRow($('livraisons'), 'Supplément AW', euros(quote.surcharge));
