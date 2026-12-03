@@ -15,7 +15,8 @@ function magnifiablePhoto(img, container) {
     }
 
     const rect = img.getBoundingClientRect();
-    const scale = Math.min(rect.width/img.naturalWidth,rect.height/img.naturalHeight);
+    const fit = getComputedStyle(img).objectFit === 'cover' ? Math.max : Math.min;
+    const scale = fit(rect.width/img.naturalWidth,rect.height/img.naturalHeight);
     const width = img.naturalWidth*scale;
     const height = img.naturalHeight*scale;
     const x = event.clientX-rect.left;
