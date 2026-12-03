@@ -1,0 +1,2 @@
+.photo-zoom{position:relative;overflow:hidden}
+.photo-lens{position:absolute;width:min(6cm,100%);aspect-ratio:1;transform:translate(-50%,-50%);box-sizing:border-box;border:1px solid var(--gold);border-radius:50%;box-shadow:0 2px 8px #0005;background-color:var(--gray);background-repeat:no-repeat;pointer-events:none}

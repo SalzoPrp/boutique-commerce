@@ -1,5 +1,7 @@
 <!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Catalogue CORVIANE</title>
-<link rel="preconnect" href="https://srv0.matterhorn-wholesale.com"><style>
+<link rel="preconnect" href="https://srv0.matterhorn-wholesale.com"><link rel="stylesheet" href="loupe-photo.css">
+<script src="loupe-photo.js"></script>
+<style>
 *{box-sizing:border-box}body{margin:0;font:16px system-ui,sans-serif;background:#f7f5f1;color:#211e1b}header{background:#201c19;color:#fff;padding:38px max(5vw,20px)}header p{margin:0;color:#e6bd82;letter-spacing:.17em;font-weight:600}h1{font:44px Georgia;margin:7px 0}main{max-width:1440px;margin:auto;padding:24px max(3vw,16px)}.filters{display:flex;flex-wrap:wrap;gap:12px}label{display:grid;gap:5px;font-size:14px}input,select,button{font:inherit;padding:9px;border:1px solid #a79683;border-radius:5px;background:white;color:#211e1b}input{width:min(320px,82vw)}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:15px}.card{background:white;border:1px solid #e3dbd0;border-radius:8px;overflow:hidden}.photo{aspect-ratio:4/5;background:#eee9e2;display:grid;place-items:center}.photo img{width:100%;height:100%;object-fit:contain;min-height:0}.info{padding:12px}.info p{margin:5px 0;font-size:14px}.info h2{font-size:16px;margin:4px 0;overflow-wrap:anywhere}.price{font-size:18px;font-weight:700;color:#68471e}.nav{display:flex;justify-content:center;align-items:center;gap:12px;margin:22px 0}button:not(:disabled){cursor:pointer}
 .photo-controls{display:flex;align-items:center;justify-content:space-between;padding:4px 10px;background:#f7f5f1}.photo-controls button{padding:2px 12px;font-size:20px}.info details{margin-top:10px}.info summary{cursor:pointer;font-weight:600;color:#68471e}.info details ul{padding-left:20px;margin:6px 0;font-size:13px}
 :root{--black:#080808;--gold:#efb544;--ink:#181818;--gray:#f5f5f5}
@@ -286,7 +288,8 @@ function card(item,position){
    if(label)label.textContent=box.querySelector('img')?counter+'…':counter;
    img.addEventListener('load',()=>{
     if(pending!==request)return;
-    box.replaceChildren(img);
+    box.replaceChildren();
+    magnifiablePhoto(img,box);
     if(label)label.textContent=counter;
    });
    img.addEventListener('error',()=>{
