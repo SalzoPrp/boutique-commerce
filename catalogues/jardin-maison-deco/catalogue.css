@@ -96,6 +96,7 @@ details img{width:100%;object-fit:contain;aspect-ratio:1}
 @supports (appearance:base-select){
   #products article > label select,#products article > label select::picker(select){appearance:base-select}
   #products article > label select::picker(select){background:#fffaf0;color:#332610;border:1px solid #aa8542;border-radius:.35rem;box-shadow:0 4px 12px #21160826}
+  #products article > label select::picker(select){position-try-fallbacks:none;max-height:stretch;overflow-y:auto}
   #products article > label select::picker-icon{color:#76551e}
   #products article > label select option{padding:.5rem .75rem}
   #products article > label select option:checked{background:#f4dfaa;color:#332610}
