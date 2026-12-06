@@ -142,6 +142,7 @@ try {
   const savedCountry = localStorage.getItem(deliveryCountryKey);
   if (Array.from(deliveryCountry.options).some(option => option.value === savedCountry)) {
     deliveryCountry.value = savedCountry;
+    deliveryCountry.dispatchEvent(new Event('corviane-select-sync'));
   }
 } catch { /* Keep the default country if storage is unavailable. */ }
 loadGardenBasket();

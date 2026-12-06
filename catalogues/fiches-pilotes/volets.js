@@ -52,6 +52,7 @@
       sync();
     }
     select.addEventListener('change',sync);
+    select.addEventListener('corviane-select-sync',sync);
     trigger.addEventListener('click',event => {
       if (select.disabled) event.preventDefault();
       else sync();
