@@ -1,0 +1,117 @@
+(() => {
+  const byId = id => document.getElementById(id);
+  const money = new Intl.NumberFormat('fr-BE', {style: 'currency', currency: 'EUR'});
+  const euros = cents => money.format(cents / 100);
+  const basket = window.corvianeBasket;
+  const message = byId('message');
+  const current = new URL(location.href);
+  const sku = current.searchParams.get('reference');
+  const pageSize = 36;
+
+  function showCatalogue(products) {
+    const catalogue = byId('catalogue');
+    const query = byId('q');
+    const results = byId('resultats');
+    let page = 0;
+    query.value = current.searchParams.get('q') ?? '';
+    function render() {
+      const term = query.value.trim().toLocaleLowerCase('fr');
+      const matches = term ? products.filter(product =>
+        [product.sku, product.name].some(value => value.toLocaleLowerCase('fr').includes(term))) : products;
+      const pages = Math.ceil(matches.length / pageSize);
+      const start = page * pageSize;
+      results.replaceChildren();
+      for (const product of matches.slice(start, start + pageSize)) {
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = '?' + new URLSearchParams({reference: product.sku});
+        link.textContent = product.name + ' · ' + product.sku + ' · ' + euros(product.cents);
+        item.append(link);
+        results.append(item);
+      }
+      byId('compte').textContent = matches.length
+        ? matches.length + ' références · Page ' + (page + 1) + ' sur ' + pages
+        : 'Aucune référence trouvée.';
+      byId('precedent').disabled = page === 0;
+      byId('suivant').disabled = page + 1 >= pages;
+    }
+    byId('recherche').addEventListener('submit', event => {event.preventDefault(); page = 0; render();});
+    byId('precedent').addEventListener('click', () => {page--; render();});
+    byId('suivant').addEventListener('click', () => {page++; render();});
+    catalogue.hidden = false;
+    render();
+  }
+
+  function showText(id, value) {
+    if (!value) return;
+    const element = byId(id);
+    element.textContent = value;
+    element.hidden = false;
+  }
+
+  function renderPhotos(product, detail) {
+    const urls = [...new Set([product.cover, ...(product.photos ?? []), ...(detail?.photos ?? [])].filter(Boolean))];
+    const gallery = byId('photos');
+    gallery.replaceChildren();
+    if (!urls.length) {gallery.textContent = 'Photo indisponible.'; return;}
+    for (const [index, url] of urls.entries()) {
+      const image = document.createElement('img');
+      image.src = url;
+      image.alt = product.name + ' — vue ' + (index + 1);
+      image.width = image.height = 500;
+      image.loading = index ? 'lazy' : 'eager';
+      image.referrerPolicy = 'no-referrer';
+      gallery.append(image);
+    }
+  }
+
+  async function showProduct(products, product) {
+    document.title = product.name + ' | CORVIANE';
+    byId('nom').textContent = product.name;
+    byId('reference').textContent = 'Référence ' + product.sku;
+    byId('prix').textContent = euros(product.cents) + ' TTC';
+    showText('description', product.description);
+    renderPhotos(product);
+    const add = byId('ajouter');
+    const stock = byId('stock');
+    const max = product.active ? Math.min(product.stock, 99) : 0;
+    const currentQuantity = () => basket.awLines(products).find(line => line.product.sku === product.sku)?.quantity ?? 0;
+    add.disabled = !max || currentQuantity() >= max;
+    stock.textContent = max ? 'En stock' : 'Article indisponible';
+    add.addEventListener('click', () => {
+      try {
+        const lines = basket.awLines(products);
+        const line = lines.find(item => item.product.sku === product.sku);
+        if (!max || (line?.quantity ?? 0) >= max) return;
+        if (!line) lines.push({product, quantity: 0});
+        basket.updateAw(lines, product.sku, 1);
+        stock.textContent = 'Ajouté au panier.';
+        add.disabled = currentQuantity() >= max;
+      } catch {
+        stock.textContent = 'Le panier n’a pas pu être mis à jour.';
+      }
+    });
+    byId('fiche').hidden = false;
+
+    if (!Number.isInteger(product.detailPage)) return;
+    try {
+      const response = await fetch('../../catalogue-aw/fiches/' + product.detailPage + '.json');
+      if (!response.ok) return;
+      const detail = (await response.json())[product.sku];
+      if (!detail) return;
+      renderPhotos(product, detail);
+      showText('description', detail.description);
+      showText('materiaux', detail.materials && 'Matières : ' + detail.materials);
+      showText('dimensions', detail.dimensions && 'Dimensions : ' + detail.dimensions);
+    } catch { /* The catalogue photos and description remain available. */ }
+  }
+
+  basket.aw().then(products => {
+    message.hidden = true;
+    if (sku === null) return showCatalogue(products);
+    const product = products.find(item => item.sku === sku);
+    if (product) return showProduct(products, product);
+    message.textContent = 'Référence AW introuvable.';
+    message.hidden = false;
+  }).catch(() => {message.textContent = 'Le catalogue AW est momentanément indisponible.'; message.hidden = false;});
+})();
