@@ -12,7 +12,7 @@
     return response.json();
   };
 
-  function showCatalogue(products) {
+  function showCatalogue(products,references) {
     const query = byId('q');
     const results = byId('resultats');
     let page = 0;
@@ -22,9 +22,10 @@
         (id + ' ' + name).toLocaleLowerCase('fr').includes(term)) : products;
       const pages = Math.ceil(matches.length / pageSize);
       results.replaceChildren();
-      for (const [id, name, price, , , , category, cover] of matches.slice(page * pageSize, (page + 1) * pageSize)) {
+      for (const [id, name, price, , , , category, source] of matches.slice(page * pageSize, (page + 1) * pageSize)) {
+        const [cover,...fallbackPhotos] = window.corvianePilotPresentation.matterhornPhotos(id,[source],references)[0] ?? [];
         results.append(window.corvianePilotPresentation.card({
-          id,name,category,cover,price:euros(price) + ' TTC'
+          id,name,category,cover,fallbackPhotos,price:euros(price) + ' TTC'
         }));
       }
       byId('compte').textContent = pages
@@ -47,7 +48,7 @@
     element.hidden = false;
   }
 
-  async function showProduct(products, product) {
+  async function showProduct(products, product, references) {
     const [id, name, price, stock, sizes, , , cover] = product;
     const size = byId('taille');
     const country = byId('pays-fiche');
@@ -85,7 +86,7 @@
 
     const photos = byId('photos');
     function showPhotos(urls) {
-      window.corvianePilotPresentation.gallery(photos, [...new Set(urls.filter(Boolean))], name);
+      window.corvianePilotPresentation.gallery(photos, window.corvianePilotPresentation.matterhornPhotos(id,urls,references), name);
     }
     showPhotos([cover]);
 
@@ -120,11 +121,11 @@
     ]);
   }
 
-  basket.matterhorn().then(products => {
+  Promise.all([basket.matterhorn(),window.corvianePilotPresentation.loadMatterhornPhotoReferences()]).then(([products,references]) => {
     message.hidden = true;
-    if (reference === null) return showCatalogue(products);
+    if (reference === null) return showCatalogue(products,references);
     const product = products.find(([id]) => id === reference);
-    if (product) return showProduct(products, product);
+    if (product) return showProduct(products,product,references);
     message.textContent = 'Référence Matterhorn introuvable.';
     message.hidden = false;
   }).catch(() => {message.textContent = 'Le catalogue Matterhorn est momentanément indisponible.'; message.hidden = false;});

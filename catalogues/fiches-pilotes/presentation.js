@@ -5,6 +5,27 @@
       .filter(Boolean).map(source=>new URL(source,awBase).href))];
   }
 
+  const cataloguesBase = new URL('../',document.currentScript.src);
+  let matterhornReferencePromise;
+  function loadMatterhornPhotoReferences() {
+    matterhornReferencePromise ??= fetch(new URL('photos-matterhorn.json',document.currentScript?.src
+      || new URL('fiches-pilotes/presentation.js',cataloguesBase)))
+      .then(response => {
+        if (!response.ok) throw new Error('Références photo indisponibles');
+        return response.json();
+      }).catch(() => ({covers:{},views:{}}));
+    return matterhornReferencePromise;
+  }
+
+  function matterhornPhotos(id,urls,references) {
+    const views = [...new Set(urls.filter(Boolean))];
+    if (!views.length && references.covers[id]) views.push('');
+    return views.map((source,index)=>[...new Set([
+      references.views[source],index===0 ? references.covers[id] : null,source,
+      source && source.replace('://srv0.','://')
+    ].filter(Boolean).map(url=>new URL(url,cataloguesBase).href))]);
+  }
+
   function photo(url,name) {
     const image = document.createElement('img');
     image.className = 'photo';
@@ -16,42 +37,55 @@
   }
 
   function gallery(container, urls, name) {
+    const views = urls.map(value=>Array.isArray(value)?value.filter(Boolean):[value].filter(Boolean))
+      .filter(sources=>sources.length);
     container.replaceChildren();
+    const stage = document.createElement('div');
     const controls = document.createElement('div');
     controls.className = 'photo-views';
-    if (!urls.length) {
+    container.append(stage,controls);
+    function unavailable(target) {
       const placeholder = document.createElement('p');
       placeholder.className = 'photo photo-placeholder';
       placeholder.textContent = 'Photo indisponible.';
+      target.replaceChildren(placeholder);
+    }
+    if (!views.length) {
+      unavailable(stage);
       controls.classList.add('photo-views--empty');
-      container.append(placeholder,controls);
       return;
     }
-    const image = photo(null,name);
-    container.append(magnifiablePhoto(image));
     const label = document.createElement('span');
     label.setAttribute('aria-live','polite');
     let index = 0;
     function show() {
-      image.alt = name + ' — vue ' + (index + 1);
-      image.src = urls[index];
-      label.textContent = (index + 1) + ' / ' + urls.length;
+      const sources = views[index];
+      const image = photo(null,name + ' — vue ' + (index + 1));
+      const frame = magnifiablePhoto(image);
+      let attempt = 0;
+      image.addEventListener('error', () => {
+        if (frame.parentNode !== stage) return;
+        attempt++;
+        if (attempt < sources.length) image.src = sources[attempt];
+        else unavailable(stage);
+      });
+      stage.replaceChildren(frame);
+      image.src = sources[0];
+      label.textContent = (index + 1) + ' / ' + views.length;
     }
-    function arrow(step, title, symbol) {
+    function arrow(step,title,symbol) {
       const button = document.createElement('button');
       button.type = 'button';
       button.setAttribute('aria-label',title);
       button.textContent = symbol;
       button.addEventListener('click', () => {
-        index = (index + step + urls.length) % urls.length;
+        index = (index + step + views.length) % views.length;
         show();
       });
       return button;
     }
-    if (urls.length > 1) {
-      controls.append(arrow(-1,'Vue précédente','‹'),label,arrow(1,'Vue suivante','›'));
-    } else controls.classList.add('photo-views--empty');
-    container.append(controls);
+    if (views.length > 1) controls.append(arrow(-1,'Vue précédente','‹'),label,arrow(1,'Vue suivante','›'));
+    else controls.classList.add('photo-views--empty');
     show();
   }
 
@@ -107,7 +141,7 @@
     return item;
   }
 
-  window.corvianePilotPresentation = {gallery,card,awPhotos};
+  window.corvianePilotPresentation = {gallery,card,awPhotos,loadMatterhornPhotoReferences,matterhornPhotos};
   for (const container of document.querySelectorAll('.photos[data-gallery]')) {
     const urls = Array.from(container.querySelectorAll('img'), image => image.getAttribute('src'));
     gallery(container, urls, document.querySelector('h1').textContent);

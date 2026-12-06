@@ -21,7 +21,11 @@
         const [cover,...fallbackPhotos] = window.corvianePilotPresentation.awPhotos(p);
         return {id:p.sku,name:p.name,category:p.category,cover,fallbackPhotos,price:euros(p.cents),supplier:'aw'};
       })),
-      basket.matterhorn().then(rows => rows.map(([id,name,cents,,,,category,cover])=>({id,name,category,cover,price:euros(cents),supplier:'matterhorn'}))),
+      Promise.all([basket.matterhorn(),window.corvianePilotPresentation.loadMatterhornPhotoReferences()]).then(([rows,references]) =>
+        rows.map(([id,name,cents,,,,category,source])=>{
+          const [cover,...fallbackPhotos] = window.corvianePilotPresentation.matterhornPhotos(id,[source],references)[0] ?? [];
+          return {id,name,category,cover,fallbackPhotos,price:euros(cents),supplier:'matterhorn'};
+        })),
       basket.loadGarden().then(garden => Object.values(window.corvianeClpCatalogue).map(p=>{
         const cents = garden.priceFor(p,'BE');
         return {id:p.id,name:[p.name,p.color].filter(Boolean).join(' · '),category:p.category,cover:p.photos?.[0],
