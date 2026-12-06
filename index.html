@@ -567,20 +567,101 @@ function changeQty(id,delta){
 }
 let matterhornRows=[];
 let awCartReady=false, matterhornCartReady=false;
-function renderCart(){
-if(!awCartReady || !matterhornCartReady) return;
-const box=$('cartItems');box.replaceChildren();let total=0,count=0;cart.forEach(entry=>{const p=productBySku.get(entry.id);if(!p)return;total+=p.price*entry.qty;count+=entry.qty;const row=document.createElement('div');row.className='cart-row';const info=document.createElement('div');const title=document.createElement('strong');title.textContent=p.name;const subtotal=document.createElement('p');subtotal.textContent=`${entry.qty} × ${money(p.price)}`;info.append(title,subtotal);const controls=document.createElement('div');const minus=document.createElement('button');minus.textContent='−';minus.onclick=()=>changeQty(entry.id,-1);const plus=document.createElement('button');plus.textContent='+';plus.disabled=entry.qty>=stockLimit(p);plus.onclick=()=>changeQty(entry.id,1);controls.append(minus,plus);row.append(info,controls);box.append(row)});const mixedLines=readMatterhornCart(matterhornRows,corvianeBasket.matterhornHash());
-for(const line of mixedLines){
- count+=line.quantity;total+=line.price*line.quantity/100;
- const used=mixedLines.filter(x=>x.id===line.id).reduce((sum,x)=>sum+x.quantity,0);
- corvianeBasket.quantityRow(box,line.name+(line.size?' · '+line.size:''),line.price,line.quantity,Math.min(99,line.stock-used+line.quantity),delta=>{
-  if(corvianeBasket.updateMatterhorn(matterhornRows,line.id,line.size,delta)) renderCart();
- },true);
+let cartRenderVersion=0;
+let cartQuoteModule;
+const cartCountryKey='corviane_clp_country';
+const cartCountries={BE:'Belgique',FR:'France',DE:'Allemagne',NL:'Pays-Bas',LU:'Luxembourg'};
+function cartCountry(){
+  try {
+    const saved=localStorage.getItem(cartCountryKey);
+    return Object.hasOwn(cartCountries,saved)?saved:'BE';
+  } catch { return 'BE'; }
 }
-const garden = corvianeBasket.gardenCartRows(box,{drawer:true});
-count+=garden.count;total+=garden.subtotal/100;
-$('drawer').querySelector('.demo').textContent=cart.length>=250?'Le panier accepte 250 références AW différentes au maximum.':'Retrouvez les articles et les montants de votre sélection.';
-if(!cart.length&&!mixedLines.length&&!garden.count){const p=document.createElement('p');p.className='empty';p.textContent='Votre panier est vide.';box.append(p)}$('cartCount').textContent=count;$('cartTotal').textContent=money(total)}
+async function renderCart(){
+  if(!awCartReady || !matterhornCartReady) return;
+  const version=++cartRenderVersion;
+  const box=$('cartItems');
+  const notice=$('drawer').querySelector('.demo');
+  const awLines=cart.filter(entry=>productBySku.has(entry.id));
+  const mixedLines=readMatterhornCart(matterhornRows,corvianeBasket.matterhornHash());
+  const garden=window.corvianeClp;
+  const gardenLines=garden?.lines()??[];
+  const country=cartCountry();
+  let count=awLines.reduce((sum,line)=>sum+line.qty,0);
+  count+=mixedLines.reduce((sum,line)=>sum+line.quantity,0);
+  count+=gardenLines.reduce((sum,line)=>sum+line.quantity,0);
+  $('cartCount').textContent=count;
+  if(corvianeBasket.hasGardenSelection()&&!garden){
+    $('cartTotal').textContent='Calcul en cours…';
+    return;
+  }
+  if(!count){
+    const empty=document.createElement('p');
+    empty.className='empty';
+    empty.textContent='Votre panier est vide.';
+    box.replaceChildren(empty);
+    $('cartTotal').textContent=money(0);
+    notice.textContent='Retrouvez les articles et les montants de votre sélection.';
+    return;
+  }
+  $('cartTotal').textContent='Calcul en cours…';
+  let quote;
+  try {
+    cartQuoteModule??=import('./catalogues/devis-public.js').catch(error=>{cartQuoteModule=undefined;throw error;});
+    const {calculate}=await cartQuoteModule;
+    quote=calculate({
+      country,
+      aw:awLines.map(({id,qty})=>[id,qty]),
+      matterhorn:mixedLines.map(({id,size,quantity})=>[id,size,quantity]),
+      garden:gardenLines
+    });
+  } catch {
+    if(version!==cartRenderVersion)return;
+    $('cartTotal').textContent='À confirmer';
+    notice.textContent='Le montant du panier est à vérifier dans le récapitulatif.';
+    return;
+  }
+  if(version!==cartRenderVersion)return;
+
+  box.replaceChildren();
+  awLines.forEach((entry,index)=>{
+    const product=productBySku.get(entry.id);
+    const row=document.createElement('div');
+    row.className='cart-row';
+    const info=document.createElement('div');
+    const title=document.createElement('strong');
+    title.textContent=product.name;
+    const subtotal=document.createElement('p');
+    subtotal.textContent=entry.qty+' × '+money(quote.awPrices[index]/entry.qty/100);
+    info.append(title,subtotal);
+    const controls=document.createElement('div');
+    const minus=document.createElement('button');
+    minus.textContent='−';
+    minus.onclick=()=>changeQty(entry.id,-1);
+    const plus=document.createElement('button');
+    plus.textContent='+';
+    plus.disabled=entry.qty>=stockLimit(product);
+    plus.onclick=()=>changeQty(entry.id,1);
+    controls.append(minus,plus);
+    row.append(info,controls);
+    box.append(row);
+  });
+  mixedLines.forEach((line,index)=>{
+    const used=mixedLines.filter(x=>x.id===line.id).reduce((sum,x)=>sum+x.quantity,0);
+    const unitPrice=quote.matterhornPrices[index]/line.quantity;
+    corvianeBasket.quantityRow(box,line.name+(line.size?' · '+line.size:''),unitPrice,line.quantity,
+      Math.min(99,line.stock-used+line.quantity),delta=>{
+        if(corvianeBasket.updateMatterhorn(matterhornRows,line.id,line.size,delta)) renderCart();
+      },true);
+  });
+  corvianeBasket.gardenCartRows(box,{drawer:true});
+  $('cartTotal').textContent=quote.total===null?'À confirmer':money(quote.total/100);
+  notice.textContent=awLines.length>=250?'Le panier accepte 250 références AW différentes au maximum.'
+    :'Pays : '+cartCountries[country]+'. Total TTC avec remises et frais applicables.';
+}
+window.addEventListener('storage',event=>{
+  if(event.key===cartCountryKey)renderCart();
+});
 $('checkout').onclick=()=>{
   if(!awCartReady || !matterhornCartReady) return;
   if((cart.length || readMatterhornCart(matterhornRows,corvianeBasket.matterhornHash()).length || corvianeBasket.hasGardenSelection()) && saveStore()) location.href='catalogues/checkout.html';
