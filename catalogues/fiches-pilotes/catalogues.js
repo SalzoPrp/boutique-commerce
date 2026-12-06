@@ -57,7 +57,7 @@
       card.querySelector('a').href = item.supplier + '/?' + new URLSearchParams({reference:item.id});
       results.append(card);
     }
-    const status = pages ? items.length + ' références · Page ' + (page + 1) + ' sur ' + pages : 'Aucune référence trouvée.';
+    const status = pages ? items.length + (items.length === 1 ? ' référence · Page ' : ' références · Page ') + (page + 1) + ' sur ' + pages : 'Aucune référence trouvée.';
     byId('compte').textContent = status + (unavailable.length ? ' Indisponible : ' + unavailable.join(', ') + '.' : '');
     byId('precedent').disabled = page === 0;
     byId('suivant').disabled = page + 1 >= pages;

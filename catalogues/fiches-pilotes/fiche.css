@@ -62,3 +62,5 @@ input,select{width:100%;min-width:0;background:white;color:var(--ink)}
 }
 .listing a:is(:hover,:focus-visible) .card-product-action{background:#f4c466;border-color:#f4c466}
 .listing a:focus-visible{outline:2px solid #a36a00;outline-offset:-2px}
+
+.listing.grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}

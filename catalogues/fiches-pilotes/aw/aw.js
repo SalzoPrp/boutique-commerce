@@ -60,6 +60,11 @@
     showText('description', product.description);
     renderPhotos(product);
     const add = byId('ajouter');
+    const rememberCountry = () => {
+      const current = byId('pays-fiche').value;
+      try { localStorage.setItem('corviane_clp_country',current); } catch { /* Continue without persistence. */ }
+    };
+    byId('fiche').querySelector('a[href$="checkout.html"]').addEventListener('click',rememberCountry);
     const stock = byId('stock');
     const max = product.active ? Math.min(product.stock, 99) : 0;
     const currentQuantity = () => basket.awLines(products).find(line => line.product.sku === product.sku)?.quantity ?? 0;
@@ -71,6 +76,7 @@
         const line = lines.find(item => item.product.sku === product.sku);
         if (!max || (line?.quantity ?? 0) >= max) return;
         if (!line) lines.push({product, quantity: 0});
+        rememberCountry();
         basket.updateAw(lines, product.sku, 1);
         stock.textContent = 'Ajouté au panier.';
         add.disabled = currentQuantity() >= max;

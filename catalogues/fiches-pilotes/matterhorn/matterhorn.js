@@ -52,6 +52,11 @@
     const size = byId('taille');
     const country = byId('pays-fiche');
     const add = byId('ajouter');
+    const rememberCountry = () => {
+      const current = byId('pays-fiche').value;
+      try { localStorage.setItem('corviane_clp_country',current); } catch { /* Continue without persistence. */ }
+    };
+    byId('fiche').querySelector('a[href$="checkout.html"]').addEventListener('click',rememberCountry);
     const status = byId('stock');
     document.title = name + ' | CORVIANE';
     byId('nom').textContent = name;
@@ -69,6 +74,7 @@
     status.textContent = stock > 0 ? 'En stock' : 'Article indisponible';
     add.addEventListener('click', () => {
       try {
+        rememberCountry();
         status.textContent = basket.updateMatterhorn(products, id, size.value, 1)
           ? 'Ajouté au panier.' : 'Quantité indisponible ou limite du panier atteinte.';
       } catch {

@@ -60,6 +60,7 @@
     country.value = garden.country();
     if (!country.value) country.value = 'BE';
     country.disabled = false;
+    byId('fiche').querySelector('a[href$="checkout.html"]').addEventListener('click', () => garden.saveCountry(country.value));
     window.corvianePilotPresentation.gallery(byId('photos'), [...new Set(product.photos)], title);
 
     const size = dimension(product);
