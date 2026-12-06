@@ -3,6 +3,8 @@ const $ = id => document.getElementById(id);
 const euros = cents => new Intl.NumberFormat('fr-BE', {style: 'currency', currency: 'EUR'}).format(cents / 100);
 const form = $('checkoutForm');
 const confirmation = $('preview');
+const deliveryCountry = $('pays');
+const deliveryCountryKey = 'corviane_clp_country';
 let quote;
 let linkedMatterhorn = location.hash.startsWith('#matterhorn=') ? location.hash : '';
 
@@ -96,7 +98,10 @@ function updateForm() {
 
 form.addEventListener('input', updateForm);
 form.addEventListener('change', event => {
-  if (event.target === $('pays')) refresh();
+  if (event.target === deliveryCountry) {
+    try { localStorage.setItem(deliveryCountryKey, deliveryCountry.value); } catch { /* Continue without persistence. */ }
+    refresh();
+  }
   updateForm();
 });
 form.addEventListener('submit', event => {
@@ -122,12 +127,9 @@ window.addEventListener('storage', event => {
 window.addEventListener('pageshow', event => {
   if (event.persisted) refreshBasket();
 });
-function loadGardenBasket(initial = false) {
+function loadGardenBasket() {
   if (!corvianeBasket.hasGardenSelection()) return refreshBasket();
-  corvianeBasket.loadGarden().then(garden=>{
-    if (initial && [...$('pays').options].some(option=>option.value===garden.country())) $('pays').value = garden.country();
-    refreshBasket();
-  }).catch(()=>{
+  corvianeBasket.loadGarden().then(refreshBasket).catch(()=>{
     $('checkoutMessage').textContent = 'Le catalogue Jardin, maison & déco est momentanément indisponible.';
     $('commander').disabled = true;
   });
@@ -136,4 +138,10 @@ window.addEventListener('corviane-clp-change',refreshBasket);
 window.addEventListener('storage',event=>{
   if (event.storageArea===localStorage && (event.key===corvianeBasket.gardenKey || event.key===null)) loadGardenBasket();
 });
-loadGardenBasket(true);
+try {
+  const savedCountry = localStorage.getItem(deliveryCountryKey);
+  if (Array.from(deliveryCountry.options).some(option => option.value === savedCountry)) {
+    deliveryCountry.value = savedCountry;
+  }
+} catch { /* Keep the default country if storage is unavailable. */ }
+loadGardenBasket();
