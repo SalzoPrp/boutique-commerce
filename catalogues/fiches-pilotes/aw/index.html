@@ -11,7 +11,10 @@
 </section>
 <div class="fiche" id="fiche" hidden><section aria-label="Photos du produit" class="photos" id="photos"></section>
 <section class="info"><h1 id="nom"></h1><p id="reference"></p><p id="prix" class="prix"></p>
-<p>Prix belge TTC, hors livraison. Le panier recalcule le total selon le pays choisi.</p>
+<div class="filters"><label for="pays-fiche">Pays de livraison</label><select id="pays-fiche" disabled>
+<option value="BE">Belgique</option><option value="FR">France</option><option value="DE">Allemagne</option>
+<option value="NL">Pays-Bas</option><option value="LU">Luxembourg</option></select></div>
+<p>Prix TTC, hors livraison. Sélectionne le même pays dans le récapitulatif du panier.</p>
 <p id="description" hidden></p><p id="materiaux" hidden></p><p id="dimensions" hidden></p>
 <div class="actions"><button id="ajouter" disabled>Ajouter au panier</button><a href="../../checkout.html">Vérifier ma commande</a></div>
 <p role="status" id="stock"></p></section></div>

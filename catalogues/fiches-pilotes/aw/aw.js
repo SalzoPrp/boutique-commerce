@@ -93,6 +93,25 @@
     });
     byId('fiche').hidden = false;
 
+    const country = byId('pays-fiche');
+    try {
+      const response = await fetch('../../catalogue-aw/produits.json');
+      if (!response.ok) throw new Error('Tarifs indisponibles');
+      const prices = (await response.json()).find(item => item.sku === product.sku)?.countryCents;
+      const options = Array.from(country.options);
+      if (!prices || options.some(option => !Number.isSafeInteger(prices[option.value]))) {
+        throw new Error('Tarif manquant');
+      }
+      const showPrice = () => {byId('prix').textContent = euros(prices[country.value]) + ' TTC';};
+      country.addEventListener('change', showPrice);
+      country.disabled = false;
+      showPrice();
+    } catch {
+      const note = document.createElement('p');
+      note.textContent = 'Seul le prix belge du catalogue est disponible pour le moment.';
+      country.parentElement.after(note);
+    }
+
     if (!Number.isInteger(product.detailPage)) return;
     try {
       const response = await fetch('../../catalogue-aw/fiches/' + product.detailPage + '.json');
