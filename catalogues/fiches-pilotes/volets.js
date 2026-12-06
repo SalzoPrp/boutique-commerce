@@ -1,0 +1,103 @@
+(() => {
+  function replaceSelect(select) {
+    if (select.multiple || select.size > 1 || select.classList.contains('corviane-native-control')) return;
+    const label = select.labels?.[0];
+    const labelText = label?.textContent.trim() || select.getAttribute('aria-label') || 'Choisir une option';
+    const control = document.createElement('details');
+    control.className = 'corviane-select';
+    const trigger = document.createElement('summary');
+    const choices = document.createElement('div');
+    choices.className = 'corviane-select__options';
+    choices.setAttribute('role','group');
+    choices.setAttribute('aria-label',labelText);
+    control.append(trigger,choices);
+    select.after(control);
+    select.classList.add('corviane-native-control');
+
+    function close(focusTrigger = false) {
+      control.open = false;
+      if (focusTrigger) trigger.focus();
+    }
+    function sync() {
+      const current = select.selectedOptions[0];
+      trigger.textContent = current?.label || labelText;
+      trigger.setAttribute('aria-label',labelText + ' : ' + (current?.label || ''));
+      trigger.setAttribute('aria-disabled',String(select.disabled));
+      trigger.tabIndex = select.disabled ? -1 : 0;
+      control.hidden = select.hidden;
+      if (select.disabled || select.hidden) close();
+      [...choices.children].forEach((choice,index) => {
+        choice.setAttribute('aria-pressed',String(index === select.selectedIndex));
+      });
+    }
+    function render() {
+      const buttons = Array.from(select.options,(option,index) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'corviane-select__option';
+        button.textContent = option.label;
+        button.disabled = option.disabled || Boolean(option.closest('optgroup')?.disabled);
+        button.addEventListener('click',() => {
+          if (select.selectedIndex !== index) {
+            select.selectedIndex = index;
+            select.dispatchEvent(new Event('input',{bubbles:true}));
+            select.dispatchEvent(new Event('change',{bubbles:true}));
+          }
+          sync();
+          close(true);
+        });
+        return button;
+      });
+      choices.replaceChildren(...buttons);
+      sync();
+    }
+    select.addEventListener('change',sync);
+    trigger.addEventListener('click',event => {
+      if (select.disabled) event.preventDefault();
+      else sync();
+    });
+    control.addEventListener('keydown',event => {
+      if (event.key === 'Escape' && control.open) {
+        event.preventDefault();
+        close(true);
+        return;
+      }
+      if (select.disabled || !['ArrowDown','ArrowUp','Home','End'].includes(event.key)) return;
+      const available = Array.from(choices.querySelectorAll('button:not(:disabled)'));
+      if (!available.length) return;
+      event.preventDefault();
+      control.open = true;
+      const currentIndex = available.indexOf(document.activeElement);
+      const next = event.key === 'Home' ? 0
+        : event.key === 'End' ? available.length - 1
+        : event.key === 'ArrowDown' ? Math.min(currentIndex + 1,available.length - 1)
+        : currentIndex < 0 ? available.length - 1 : Math.max(currentIndex - 1,0);
+      available[next].focus();
+    });
+    document.addEventListener('pointerdown',event => {
+      if (control.open && !control.contains(event.target)) close();
+    });
+    control.addEventListener('focusout',event => {
+      if (event.relatedTarget && !control.contains(event.relatedTarget)) close();
+    });
+    label?.addEventListener('click',event => {
+      if (event.target !== label && event.target.closest('a,button,input')) return;
+      if (!select.disabled && !select.hidden) {
+        event.preventDefault();
+        trigger.focus();
+      }
+    });
+    new MutationObserver(render).observe(select,{
+      subtree:true,childList:true,characterData:true,attributes:true,
+      attributeFilter:['disabled','hidden','label','selected']
+    });
+    window.addEventListener('pageshow',sync);
+    render();
+  }
+
+  function init() {
+    document.querySelectorAll('main select, #checkoutForm select').forEach(replaceSelect);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',init,{once:true});
+  else init();
+})();

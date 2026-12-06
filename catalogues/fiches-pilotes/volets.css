@@ -1,0 +1,38 @@
+/* Présentation des volets de l’aperçu CORVIANE. */
+::selection{background:#efb13e;color:#080808}
+:where(a:link,a:visited){color:inherit}
+:where(a,button,input,summary,[tabindex]):focus-visible{outline:2px solid #a36a00;outline-offset:3px}
+.corviane-native-control{display:none!important}
+.corviane-select{
+  --volet-bg:#fff;--volet-text:#181818;--volet-border:#a87a31;--volet-gold:#efb13e;
+  position:relative;display:block;width:100%;min-width:0;color:var(--volet-text);font:inherit
+}
+[data-corviane-dark] .corviane-select{--volet-bg:#282520;--volet-text:#f6f0e5;--volet-border:#c58d20}
+.corviane-select[hidden]{display:none}
+.corviane-select summary{
+  display:flex;align-items:center;justify-content:space-between;gap:.65rem;list-style:none;
+  min-height:2.6rem;padding:.5rem .7rem;border:1px solid var(--volet-border);border-radius:.3rem;
+  background:var(--volet-bg);color:var(--volet-text);font:inherit;cursor:pointer
+}
+[data-corviane-dark] .corviane-select summary{padding:13px 14px;border-radius:8px}
+.corviane-select summary::-webkit-details-marker{display:none}
+.corviane-select summary::marker{content:""}
+.corviane-select summary::after{content:"▾";flex:none;color:#a87924}
+[data-corviane-dark] .corviane-select summary::after{color:var(--volet-gold)}
+.corviane-select[open] summary{border-color:var(--volet-gold)}
+.corviane-select summary[aria-disabled=true]{opacity:.55;cursor:default}
+.corviane-select__options{
+  position:absolute;z-index:20;inset:auto 0 auto;margin-top:.18rem;padding:.2rem;
+  max-height:16rem;overflow:auto;border:1px solid var(--volet-border);border-radius:.3rem;
+  background:var(--volet-bg);color:var(--volet-text);box-shadow:0 6px 15px #1a130933
+}
+.corviane-select__options .corviane-select__option{
+  display:block;width:100%;margin:0;padding:.52rem .6rem;border:0;border-radius:.2rem;
+  background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer
+}
+.corviane-select__options .corviane-select__option:is(:hover,:focus-visible,[aria-pressed=true]){
+  outline:0;background:var(--volet-gold);color:#080808
+}
+.corviane-select__options .corviane-select__option:disabled{
+  opacity:.55;background:transparent;color:var(--volet-text);cursor:default
+}
