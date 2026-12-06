@@ -17,7 +17,10 @@
 
   async function load() {
     const data = await Promise.allSettled([
-      basket.aw().then(rows => rows.map(p=>({id:p.sku,name:p.name,category:p.category,cover:p.cover || p.photos?.[0],price:euros(p.cents),supplier:'aw'}))),
+      basket.aw().then(rows => rows.map(p=>{
+        const [cover,...fallbackPhotos] = window.corvianePilotPresentation.awPhotos(p);
+        return {id:p.sku,name:p.name,category:p.category,cover,fallbackPhotos,price:euros(p.cents),supplier:'aw'};
+      })),
       basket.matterhorn().then(rows => rows.map(([id,name,cents,,,,category,cover])=>({id,name,category,cover,price:euros(cents),supplier:'matterhorn'}))),
       basket.loadGarden().then(garden => Object.values(window.corvianeClpCatalogue).map(p=>{
         const cents = garden.priceFor(p,'BE');

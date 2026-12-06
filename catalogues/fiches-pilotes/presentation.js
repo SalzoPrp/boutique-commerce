@@ -1,4 +1,10 @@
 (() => {
+  const awBase = new URL('../catalogue-aw/', document.currentScript.src);
+  function awPhotos(product,detail) {
+    return [...new Set([product.cover,...(product.photos ?? []),...(detail?.photos ?? [])]
+      .filter(Boolean).map(source=>new URL(source,awBase).href))];
+  }
+
   function photo(url,name) {
     const image = document.createElement('img');
     image.className = 'photo';
@@ -49,7 +55,7 @@
     show();
   }
 
-  function card({id,name,category,cover,price}) {
+  function card({id,name,category,cover,price,fallbackPhotos=[]}) {
     const item = document.createElement('li');
     const article = document.createElement('article');
     const link = document.createElement('a');
@@ -63,7 +69,18 @@
         if (touch) event.preventDefault();
         touch = false;
       });
-      link.append(magnifiablePhoto(image));
+      const frame = magnifiablePhoto(image);
+      const alternatives = [...new Set(fallbackPhotos)].filter(url=>url!==cover);
+      image.addEventListener('error', () => {
+        if (alternatives.length) image.src = alternatives.shift();
+        else {
+          const note = document.createElement('span');
+          note.className = 'photo photo-placeholder';
+          note.textContent = 'Photo indisponible';
+          frame.replaceWith(note);
+        }
+      });
+      link.append(frame);
     } else {
       const placeholder = document.createElement('span');
       placeholder.className = 'photo photo-placeholder';
@@ -90,7 +107,7 @@
     return item;
   }
 
-  window.corvianePilotPresentation = {gallery,card};
+  window.corvianePilotPresentation = {gallery,card,awPhotos};
   for (const container of document.querySelectorAll('.photos[data-gallery]')) {
     const urls = Array.from(container.querySelectorAll('img'), image => image.getAttribute('src'));
     gallery(container, urls, document.querySelector('h1').textContent);

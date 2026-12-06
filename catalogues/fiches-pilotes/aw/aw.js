@@ -22,9 +22,10 @@
       const start = page * pageSize;
       results.replaceChildren();
       for (const product of matches.slice(start, start + pageSize)) {
+        const [cover,...fallbackPhotos] = window.corvianePilotPresentation.awPhotos(product);
         results.append(window.corvianePilotPresentation.card({
           id:product.sku, name:product.name, category:product.category,
-          cover:product.cover || product.photos?.[0], price:euros(product.cents) + ' TTC'
+          cover, fallbackPhotos, price:euros(product.cents) + ' TTC'
         }));
       }
       byId('compte').textContent = matches.length
@@ -48,7 +49,7 @@
   }
 
   function renderPhotos(product, detail) {
-    const urls = [...new Set([product.cover, ...(product.photos ?? []), ...(detail?.photos ?? [])].filter(Boolean))];
+    const urls = window.corvianePilotPresentation.awPhotos(product,detail);
     window.corvianePilotPresentation.gallery(byId('photos'), urls, product.name);
   }
 
