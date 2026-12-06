@@ -17,7 +17,7 @@
 
   async function load() {
     const data = await Promise.allSettled([
-      basket.aw().then(rows => rows.map(p=>{
+      basket.aw().then(rows => window.corvianePilotPresentation.orderAw(rows).map(p=>{
         const [cover,...fallbackPhotos] = window.corvianePilotPresentation.awPhotos(p);
         return {id:p.sku,name:p.name,category:p.category,cover,fallbackPhotos,price:euros(p.cents),supplier:'aw'};
       })),

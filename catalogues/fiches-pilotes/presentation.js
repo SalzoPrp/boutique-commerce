@@ -26,6 +26,30 @@
     ].filter(Boolean).map(url=>new URL(url,cataloguesBase).href))]);
   }
 
+  // Références mises en avant dans le catalogue AW de CORVIANE.
+  const awFeatured = ["SoyP-01","RDS-151","RDS-153","AWHBL-01","AWHBL-02","Clay-01","Clay-02"];
+  function orderAw(products) {
+    const bySku = new Map(products.map(product=>[product.sku,product]));
+    const pinned = awFeatured.map(sku=>bySku.get(sku)).filter(Boolean);
+    const featuredSkus = new Set(pinned.map(product=>product.sku));
+    const categories = new Map();
+    for (const product of products) {
+      if (featuredSkus.has(product.sku)) continue;
+      const name = product.category || '';
+      if (!categories.has(name)) categories.set(name,[]);
+      categories.get(name).push(product);
+    }
+    const groups = [...categories.entries()]
+      .sort(([a],[b])=>Number(a === 'Fragrance')-Number(b === 'Fragrance'))
+      .map(([,rows])=>rows);
+    const ordered = [...pinned];
+    const maxLength = groups.reduce((max,group)=>Math.max(max,group.length),0);
+    for (let index=0;index<maxLength;index++) {
+      for (const group of groups) if (group[index]) ordered.push(group[index]);
+    }
+    return ordered;
+  }
+
   function photo(url,name) {
     const image = document.createElement('img');
     image.className = 'photo';
@@ -141,7 +165,7 @@
     return item;
   }
 
-  window.corvianePilotPresentation = {gallery,card,awPhotos,loadMatterhornPhotoReferences,matterhornPhotos};
+  window.corvianePilotPresentation = {gallery,card,awPhotos,loadMatterhornPhotoReferences,matterhornPhotos,orderAw};
   for (const container of document.querySelectorAll('.photos[data-gallery]')) {
     const urls = Array.from(container.querySelectorAll('img'), image => image.getAttribute('src'));
     gallery(container, urls, document.querySelector('h1').textContent);

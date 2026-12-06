@@ -128,7 +128,7 @@
 
   basket.aw().then(products => {
     message.hidden = true;
-    if (sku === null) return showCatalogue(products);
+    if (sku === null) return showCatalogue(window.corvianePilotPresentation.orderAw(products));
     const product = products.find(item => item.sku === sku);
     if (product) return showProduct(products, product);
     message.textContent = 'Référence AW introuvable.';
