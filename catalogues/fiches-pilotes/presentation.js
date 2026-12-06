@@ -11,7 +11,16 @@
 
   function gallery(container, urls, name) {
     container.replaceChildren();
-    if (!urls.length) {container.textContent = 'Photo indisponible.'; return;}
+    const controls = document.createElement('div');
+    controls.className = 'photo-views';
+    if (!urls.length) {
+      const placeholder = document.createElement('p');
+      placeholder.className = 'photo photo-placeholder';
+      placeholder.textContent = 'Photo indisponible.';
+      controls.classList.add('photo-views--empty');
+      container.append(placeholder,controls);
+      return;
+    }
     const image = photo(null,name);
     container.append(magnifiablePhoto(image));
     const label = document.createElement('span');
@@ -34,11 +43,9 @@
       return button;
     }
     if (urls.length > 1) {
-      const controls = document.createElement('div');
-      controls.className = 'photo-views';
       controls.append(arrow(-1,'Vue précédente','‹'),label,arrow(1,'Vue suivante','›'));
-      container.append(controls);
-    }
+    } else controls.classList.add('photo-views--empty');
+    container.append(controls);
     show();
   }
 

@@ -50,3 +50,7 @@ input,select{width:100%;min-width:0;background:white;color:var(--ink)}
 .listing a:hover h2{text-decoration:underline}
 .photo-placeholder{display:grid;place-items:center}
 @media(max-width:55rem){.fiche{grid-template-columns:1fr}}
+
+.photos .photo-views{min-height:3.25rem}
+.photos .photo-views--empty{visibility:hidden}
+.photos .photo-placeholder{margin:0}
