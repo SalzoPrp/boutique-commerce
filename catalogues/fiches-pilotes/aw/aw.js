@@ -90,7 +90,14 @@
         throw new Error('Tarif manquant');
       }
       const showPrice = () => {byId('prix').textContent = euros(prices[country.value]) + ' TTC';};
-      country.addEventListener('change', showPrice);
+      try {
+        const saved = localStorage.getItem('corviane_clp_country');
+        if (Array.from(country.options).some(option => option.value === saved)) country.value = saved;
+      } catch { /* Keep the default country. */ }
+      country.addEventListener('change', () => {
+        try { localStorage.setItem('corviane_clp_country', country.value); } catch { /* Keep the current selection. */ }
+        showPrice();
+      });
       country.disabled = false;
       showPrice();
     } catch {

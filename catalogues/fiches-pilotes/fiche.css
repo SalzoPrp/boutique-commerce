@@ -54,3 +54,11 @@ input,select{width:100%;min-width:0;background:white;color:var(--ink)}
 .photos .photo-views{min-height:3.25rem}
 .photos .photo-views--empty{visibility:hidden}
 .photos .photo-placeholder{margin:0}
+
+.listing .photo-zoom{width:100%}
+.listing .card-product-action{
+  display:block;margin-top:.7rem;padding:9px;border:1px solid #efb13e;border-radius:5px;
+  background:#efb13e;color:var(--black);font-weight:700;text-align:center
+}
+.listing a:is(:hover,:focus-visible) .card-product-action{background:#f4c466;border-color:#f4c466}
+.listing a:focus-visible{outline:2px solid #a36a00;outline-offset:-2px}

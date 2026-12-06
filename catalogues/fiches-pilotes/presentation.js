@@ -57,7 +57,13 @@
     if (cover) {
       const image = photo(cover,name);
       image.loading = 'lazy';
-      link.append(image);
+      let touch = false;
+      image.addEventListener('pointerdown', event => { touch = event.pointerType === 'touch'; });
+      image.addEventListener('click', event => {
+        if (touch) event.preventDefault();
+        touch = false;
+      });
+      link.append(magnifiablePhoto(image));
     } else {
       const placeholder = document.createElement('span');
       placeholder.className = 'photo photo-placeholder';
@@ -74,7 +80,10 @@
     const value = document.createElement('p');
     value.className = 'price';
     value.textContent = price;
-    info.append(group,title,value);
+    const action = document.createElement('span');
+    action.className = 'card-product-action';
+    action.textContent = 'Voir le produit';
+    info.append(group,title,value,action);
     link.append(info);
     article.append(link);
     item.append(article);
