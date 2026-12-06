@@ -22,12 +22,10 @@
       const start = page * pageSize;
       results.replaceChildren();
       for (const product of matches.slice(start, start + pageSize)) {
-        const item = document.createElement('li');
-        const link = document.createElement('a');
-        link.href = '?' + new URLSearchParams({reference: product.sku});
-        link.textContent = product.name + ' · ' + product.sku + ' · ' + euros(product.cents);
-        item.append(link);
-        results.append(item);
+        results.append(window.corvianePilotPresentation.card({
+          id:product.sku, name:product.name, category:product.category,
+          cover:product.cover || product.photos?.[0], price:euros(product.cents) + ' TTC'
+        }));
       }
       byId('compte').textContent = matches.length
         ? matches.length + ' références · Page ' + (page + 1) + ' sur ' + pages
@@ -51,18 +49,7 @@
 
   function renderPhotos(product, detail) {
     const urls = [...new Set([product.cover, ...(product.photos ?? []), ...(detail?.photos ?? [])].filter(Boolean))];
-    const gallery = byId('photos');
-    gallery.replaceChildren();
-    if (!urls.length) {gallery.textContent = 'Photo indisponible.'; return;}
-    for (const [index, url] of urls.entries()) {
-      const image = document.createElement('img');
-      image.src = url;
-      image.alt = product.name + ' — vue ' + (index + 1);
-      image.width = image.height = 500;
-      image.loading = index ? 'lazy' : 'eager';
-      image.referrerPolicy = 'no-referrer';
-      gallery.append(image);
-    }
+    window.corvianePilotPresentation.gallery(byId('photos'), urls, product.name);
   }
 
   async function showProduct(products, product) {

@@ -28,11 +28,11 @@
       const pages = Math.ceil(matches.length / pageSize);
       results.replaceChildren();
       for (const product of matches.slice(page * pageSize, (page + 1) * pageSize)) {
-        const item = document.createElement('li');
         const price = garden.priceFor(product, country);
-        item.append(productLink(product, product.name + ' · ' + product.id + ' · ' +
-          (price === null ? 'Indisponible pour ce pays' : euros(price))));
-        results.append(item);
+        results.append(window.corvianePilotPresentation.card({
+          id:product.id,name:product.name,category:product.category,cover:product.photos[0],
+          price:price === null ? 'Indisponible pour ce pays' : euros(price) + ' TTC'
+        }));
       }
       byId('compte').textContent = pages
         ? matches.length + ' références · Page ' + (page + 1) + ' sur ' + pages
@@ -60,17 +60,7 @@
     country.value = garden.country();
     if (!country.value) country.value = 'BE';
     country.disabled = false;
-    const photos = byId('photos');
-    for (const [index, url] of [...new Set(product.photos)].entries()) {
-      const image = document.createElement('img');
-      image.src = url;
-      image.alt = title + ' — vue ' + (index + 1);
-      image.width = image.height = 500;
-      image.loading = index ? 'lazy' : 'eager';
-      image.referrerPolicy = 'no-referrer';
-      photos.append(image);
-    }
-    if (!photos.children.length) photos.textContent = 'Photo indisponible.';
+    window.corvianePilotPresentation.gallery(byId('photos'), [...new Set(product.photos)], title);
 
     const size = dimension(product);
     const frameIds = [['320975','320978'],['320976','320979']].find(ids => ids.includes(id)) ?? [];

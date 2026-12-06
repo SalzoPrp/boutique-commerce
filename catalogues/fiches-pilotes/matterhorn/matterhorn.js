@@ -22,13 +22,10 @@
         (id + ' ' + name).toLocaleLowerCase('fr').includes(term)) : products;
       const pages = Math.ceil(matches.length / pageSize);
       results.replaceChildren();
-      for (const [id, name, price] of matches.slice(page * pageSize, (page + 1) * pageSize)) {
-        const item = document.createElement('li');
-        const link = document.createElement('a');
-        link.href = '?' + new URLSearchParams({reference: id});
-        link.textContent = name + ' · ' + id + ' · ' + euros(price);
-        item.append(link);
-        results.append(item);
+      for (const [id, name, price, , , , category, cover] of matches.slice(page * pageSize, (page + 1) * pageSize)) {
+        results.append(window.corvianePilotPresentation.card({
+          id,name,category,cover,price:euros(price) + ' TTC'
+        }));
       }
       byId('compte').textContent = pages
         ? matches.length + ' références · Page ' + (page + 1) + ' sur ' + pages
@@ -82,17 +79,7 @@
 
     const photos = byId('photos');
     function showPhotos(urls) {
-      photos.replaceChildren();
-      for (const [index, url] of [...new Set(urls.filter(Boolean))].entries()) {
-        const image = document.createElement('img');
-        image.src = url;
-        image.alt = name + ' — vue ' + (index + 1);
-        image.width = image.height = 500;
-        image.loading = index ? 'lazy' : 'eager';
-        image.referrerPolicy = 'no-referrer';
-        photos.append(image);
-      }
-      if (!photos.children.length) photos.textContent = 'Photo indisponible.';
+      window.corvianePilotPresentation.gallery(photos, [...new Set(urls.filter(Boolean))], name);
     }
     showPhotos([cover]);
 
