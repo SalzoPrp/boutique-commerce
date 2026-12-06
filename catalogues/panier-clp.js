@@ -23,10 +23,9 @@
   function shippingFor(lines, code) {
     if (lines.some(({product})=>priceFor(product,code)===null)) return null;
     if (!lines.length) return 0;
-    const [{product,quantity}] = lines;
-    if (lines.length !== 1 || quantity !== 1) return null;
+    const maxFreight = lines.reduce((max, {product}) => Math.max(max, product.freight[code]), 0);
     const vatMultiplier = {BE:121,DE:119,FR:120,LU:117,NL:121}[code];
-    return vatMultiplier === undefined ? null : Math.ceil(product.freight[code]*vatMultiplier/119);
+    return vatMultiplier === undefined ? null : Math.ceil(maxFreight*vatMultiplier/119);
   }
   function discountFor(subtotal) {
     return Math.round(subtotal * (subtotal >= 99900 ? 10 : subtotal >= 49900 ? 5 : 0) / 100);
