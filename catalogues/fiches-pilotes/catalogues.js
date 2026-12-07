@@ -17,6 +17,7 @@
     clp:presentation.clpDepartment,lean:category=>category.split(' / ')[0]};
   const params = new URLSearchParams(location.search);
   const toyDepartment = 'Jeux et jouets';
+  let requestedDepartment = params.get('rayon');
   let catalogue = params.get('catalogue') === 'lean' ? 'lean' : 'all';
   let page = 0;
   let loaded = false;
@@ -48,7 +49,7 @@
     lists = Object.fromEntries(data.map((result,index)=>[suppliers[index],result.status === 'fulfilled' ? result.value : []]));
     unavailable = data.flatMap((result,index)=>result.status === 'rejected' ? [names[suppliers[index]]] : []);
     loaded = true;
-    updateDepartments(params.get('rayon'));
+    updateDepartments(requestedDepartment);
     render();
   }
 
@@ -119,7 +120,8 @@
   for (const button of filters) button.addEventListener('click',() => {
     catalogue = button.dataset.catalogue;
     page = 0;
-    if (loaded) updateDepartments(button.dataset.rayon);
+    requestedDepartment = button.dataset.rayon;
+    if (loaded) updateDepartments(requestedDepartment);
     render();
   });
   department.addEventListener('change',() => {page = 0; if (loaded) updateLeanSubdepartments(); render();});
