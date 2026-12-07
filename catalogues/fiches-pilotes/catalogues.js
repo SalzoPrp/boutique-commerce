@@ -8,11 +8,27 @@
   const query = byId('q');
   const department = byId('rayon-aw');
   const results = byId('resultats');
-  const suppliers = ['aw','matterhorn','clp'];
-  const names = {aw:'AW',matterhorn:'Matterhorn',clp:'CLP'};
+  const suppliers = ['aw','matterhorn','clp','lean'];
+  const names = {aw:'AW',matterhorn:'Matterhorn',clp:'CLP',lean:'Jeux & jouets'};
   const presentation = window.corvianePilotPresentation;
-  const departments = {aw:presentation.awDepartment,matterhorn:presentation.matterhornDepartment,clp:presentation.clpDepartment};
-  let catalogue = 'all';
+  const leanRayons = {
+    'Remote Control Toys':'Jouets télécommandés', 'Play Vehicles':'Véhicules miniatures',
+    'Riding Toys':'Porteurs et véhicules électriques', 'Games':'Jeux', 'Puzzles':'Puzzles',
+    'Dolls, Playsets & Toy Figures':'Poupées, figurines et univers de jeu',
+    'Art & Drawing Toys':'Loisirs créatifs', 'Educational Toys':'Jouets éducatifs',
+    'Pretend Play':'Jeux d’imitation', 'Baby & Toddler':'Bébé et petite enfance',
+    'Office Supplies':'Papeterie et fournitures', 'Vehicles & Parts':'Pièces et accessoires',
+    'Home & Garden':'Maison et jardin', 'Sporting Goods':'Sports et plein air'
+  };
+  function leanDepartment(category) {
+    const [main,...subcategories] = category.split('>').map(part=>part.trim()).filter(Boolean);
+    if (main !== 'Toys & Games') return leanRayons[main] || main || 'Autres références';
+    const section = subcategories.find(part=>part !== 'Toys');
+    return leanRayons[section] || section || 'Autres jeux et jouets';
+  }
+  const departments = {aw:presentation.awDepartment,matterhorn:presentation.matterhornDepartment,
+    clp:presentation.clpDepartment,lean:leanDepartment};
+  let catalogue = new URLSearchParams(location.search).get('catalogue') === 'lean' ? 'lean' : 'all';
   let page = 0;
   let loaded = false;
   let lists = {};
@@ -33,7 +49,12 @@
         const cents = garden.priceFor(p,'BE');
         return {id:p.id,name:[p.name,p.color].filter(Boolean).join(' · '),category:p.category,cover:p.photos?.[0],
           price:cents === null ? 'Indisponible en Belgique' : euros(cents),supplier:'clp'};
-      }))
+      })),
+      fetch('lean/data/index.json').then(response=>{
+        if (!response.ok) throw new Error('Catalogue LEAN indisponible');
+        return response.json();
+      }).then(rows=>rows.map(([id,sku,name,category,[cover,...fallbackPhotos]])=>
+        ({id,sku,name,category,cover,fallbackPhotos,price:'Prix à vérifier',supplier:'lean'})))
     ]);
     lists = Object.fromEntries(data.map((result,index)=>[suppliers[index],result.status === 'fulfilled' ? result.value : []]));
     unavailable = data.flatMap((result,index)=>result.status === 'rejected' ? [names[suppliers[index]]] : []);
@@ -46,10 +67,11 @@
     if (!loaded) return;
     const term = query.value.trim().toLocaleLowerCase('fr');
     byId('rayons-aw').hidden = catalogue === 'all';
+    byId('mention-prix').hidden = catalogue === 'lean';
     const included = catalogue === 'all' ? suppliers : [catalogue];
     const matching = included.map(supplier => lists[supplier].filter(p=>
       (catalogue === 'all' || !department.value || departments[supplier](p.category) === department.value) &&
-      (!term || [p.id,p.name,names[p.supplier]].some(value=>String(value).toLocaleLowerCase('fr').includes(term)))));
+      (!term || [p.id,p.sku || p.id,p.name,names[p.supplier]].some(value=>String(value).toLocaleLowerCase('fr').includes(term)))));
     const items = [];
     if (matching.length === 1) {
       items.push(...matching[0]);
@@ -65,7 +87,8 @@
     results.replaceChildren();
     for (const item of items.slice(start,start + pageSize)) {
       const card = window.corvianePilotPresentation.card({
-        ...item, category:[names[item.supplier],departments[item.supplier](item.category)].filter(Boolean).join(' · ')
+        ...item, category:item.supplier === 'lean' ? leanDepartment(item.category) :
+          [names[item.supplier],departments[item.supplier](item.category)].filter(Boolean).join(' · ')
       });
       card.querySelector('a').href = item.supplier + '/?' + new URLSearchParams({reference:item.id});
       results.append(card);

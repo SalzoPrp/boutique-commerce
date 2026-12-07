@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Les trois catalogues | CORVIANE</title>
+<title>Les catalogues | CORVIANE</title>
 <link rel="stylesheet" href="fiche.css"><link rel="stylesheet" href="../loupe-photo.css"><link rel="stylesheet" href="volets.css">
 <style>.catalogue-filters{margin-bottom:1rem;align-items:stretch}.catalogue-filters button[aria-pressed=true]{background:#080808;color:#f4c466;border-color:#080808}.catalogue-header{margin-bottom:1rem}.catalogue-header label{flex:none}.catalogue-header input{flex:1 1 15rem;width:auto}
 @media (min-width: 640px){.catalogue-header{display:grid;grid-template-columns:minmax(0,1fr) auto;max-width:42rem}.catalogue-header label{grid-column:1 / -1}.catalogue-header input{width:100%}}
@@ -15,16 +15,17 @@
 <header><div class="catalogue-return"><a class="home-link" href="../../index.html">← Accueil</a></div><div class="brand"><a href="../../index.html">CORVIANE</a></div></header>
 <main>
 <nav class="catalogue-links" aria-label="Panier"><a class="order-review" href="../checkout.html">Vérifier ma commande</a></nav>
-<h1>Les trois catalogues CORVIANE</h1>
+<h1>Les catalogues CORVIANE</h1>
 <div class="tools catalogue-filters" role="group" aria-label="Catalogues">
 <button type="button" data-catalogue="all" aria-pressed="true">Tous</button>
 <button type="button" data-catalogue="aw" aria-pressed="false">Maison, bien-être &amp; cadeaux</button>
 <button type="button" data-catalogue="matterhorn" aria-pressed="false">Mode &amp; chaussures</button>
 <button type="button" data-catalogue="clp" aria-pressed="false">Jardin, maison &amp; déco</button>
+<button type="button" data-catalogue="lean" aria-pressed="false">Jeux &amp; jouets</button>
 </div>
 <div id="rayons-aw" class="tools" hidden><label for="rayon-aw">Rayon</label><select id="rayon-aw"><option value="">Tous les rayons</option></select></div>
 <form id="recherche" class="tools catalogue-header"><label for="q">Nom ou référence</label><input id="q" name="q" type="search"><button>Rechercher</button></form>
-<p>Prix TTC, hors frais de livraison.</p>
+<p id="mention-prix">Prix TTC, hors frais de livraison.</p>
 <p id="compte" role="status" style="color:#754f16">Chargement des catalogues…</p>
 <ul class="listing grid" id="resultats"></ul>
 <div class="actions liste-nav"><button id="precedent" type="button" disabled>Page précédente</button><button id="suivant" type="button" disabled>Page suivante</button></div>
