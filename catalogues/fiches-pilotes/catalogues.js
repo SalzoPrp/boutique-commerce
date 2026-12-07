@@ -108,13 +108,18 @@
     byId('compte').textContent = status + (unavailable.length ? ' Indisponible : ' + unavailable.join(', ') + '.' : '');
     byId('precedent').disabled = page === 0;
     byId('suivant').disabled = page + 1 >= pages;
-    filters.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.catalogue === catalogue)));
+    const directDepartment = filters.some(button=>button.dataset.catalogue === catalogue && button.dataset.rayon === selected);
+    filters.forEach(button => {
+      const active = button.dataset.catalogue === catalogue &&
+        (directDepartment ? button.dataset.rayon === selected : !button.dataset.rayon);
+      button.setAttribute('aria-pressed',String(active));
+    });
   }
 
   for (const button of filters) button.addEventListener('click',() => {
     catalogue = button.dataset.catalogue;
     page = 0;
-    if (loaded) updateDepartments();
+    if (loaded) updateDepartments(button.dataset.rayon);
     render();
   });
   department.addEventListener('change',() => {page = 0; if (loaded) updateLeanSubdepartments(); render();});
