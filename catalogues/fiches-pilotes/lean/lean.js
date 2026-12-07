@@ -32,14 +32,17 @@
     const description = byId('description');
     description.lang = {fre:'fr',eng:'en',ger:'de',pol:'pl'}[product.language] || 'fr';
     description.textContent = product.description || 'Description indisponible chez le fournisseur.';
-    for (const [label,value] of product.specs) {
+    const specs = product.age
+      ? [['Âge recommandé', product.age[1]], ...product.specs.filter(([label])=>!['wiek','wiek dziecka','age','âge'].includes(label.toLowerCase()))]
+      : product.specs;
+    for (const [label,value] of specs) {
       const term = document.createElement('dt');
       const detail = document.createElement('dd');
       term.textContent = label;
       detail.textContent = value;
       byId('caracteristiques').append(term,detail);
     }
-    byId('specifications').hidden = !product.specs.length;
+    byId('specifications').hidden = !specs.length;
     window.corvianePilotPresentation.gallery(byId('photos'),product.photos,product.name);
     byId('message').hidden = true;
     byId('fiche').hidden = false;

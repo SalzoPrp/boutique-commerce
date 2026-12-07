@@ -177,7 +177,7 @@
     show();
   }
 
-  function card({id,name,category,cover,price,fallbackPhotos=[]}) {
+  function card({id,name,category,cover,price,ageLabel,fallbackPhotos=[]}) {
     const item = document.createElement('li');
     const article = document.createElement('article');
     const link = document.createElement('a');
@@ -222,7 +222,14 @@
     const action = document.createElement('span');
     action.className = 'card-product-action';
     action.textContent = 'Voir le produit';
-    info.append(group,title,value,action);
+    info.append(group,title);
+    if (ageLabel) {
+      const age = document.createElement('p');
+      age.className = 'category';
+      age.textContent = ageLabel;
+      info.append(age);
+    }
+    info.append(value,action);
     link.append(info);
     article.append(link);
     item.append(article);

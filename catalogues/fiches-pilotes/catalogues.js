@@ -6,6 +6,7 @@
   const basket = window.corvianeBasket;
   const filters = Array.from(document.querySelectorAll('[data-catalogue]'));
   const query = byId('q');
+  const ageFilter = byId('age-jouet');
   const department = byId('rayon-aw');
   const subdepartment = byId('sous-rayon-lean');
   const leanSubdepartment = category=>category.split(' / ')[1];
@@ -43,8 +44,8 @@
       fetch('lean/data/index.json').then(response=>{
         if (!response.ok) throw new Error('Catalogue indisponible');
         return response.json();
-      }).then(rows=>rows.map(([id,sku,name,category,[cover,...fallbackPhotos]])=>
-        ({id,sku,name,category,cover,fallbackPhotos,price:'Prix à vérifier',supplier:'lean'})))
+      }).then(rows=>rows.map(([id,sku,name,category,[cover,...fallbackPhotos],age])=>
+        ({id,sku,name,category,cover,fallbackPhotos,age,price:'Prix à vérifier',supplier:'lean'})))
     ]);
     lists = Object.fromEntries(data.map((result,index)=>[suppliers[index],result.status === 'fulfilled' ? result.value : []]));
     unavailable = data.flatMap((result,index)=>result.status === 'rejected' ? [names[suppliers[index]]] : []);
@@ -73,15 +74,26 @@
     subdepartment.value = '';
   }
 
+  function matchesAge(age) {
+    if (!ageFilter.value) return true;
+    if (ageFilter.value === 'unknown') return !age;
+    const minimum = Number(ageFilter.value);
+    const maximum = Number(ageFilter.options[ageFilter.selectedIndex + 1].value);
+    return age && age[0] >= minimum && (Number.isNaN(maximum) || age[0] < maximum);
+  }
+
   function render() {
     if (!loaded) return;
     const term = query.value.trim().toLocaleLowerCase('fr');
     byId('rayons-aw').hidden = catalogue === 'lean';
     const selected = catalogue === 'lean' ? toyDepartment : department.value;
+    byId('ages-jouets').hidden = selected !== toyDepartment;
+    if (selected !== toyDepartment) ageFilter.value = '';
     const included = catalogue === 'all' ? (selected ? ['lean'] : suppliers) : [catalogue];
     byId('mention-prix').hidden = included.length === 1 && included[0] === 'lean';
     const matching = included.map(supplier => lists[supplier].filter(p=>
       (!selected || departments[supplier](p.category) === selected) &&
+      (selected !== toyDepartment || matchesAge(p.age)) &&
       (supplier !== 'lean' || !subdepartment.value || leanSubdepartment(p.category) === subdepartment.value) &&
       (!term || [p.id,p.sku || p.id,p.name,names[p.supplier],p.supplier === 'lean' ? p.category : ''].some(value=>String(value).toLocaleLowerCase('fr').includes(term)))));
     const items = [];
@@ -99,7 +111,7 @@
     results.replaceChildren();
     for (const item of items.slice(start,start + pageSize)) {
       const card = window.corvianePilotPresentation.card({
-        ...item, category:item.supplier === 'lean' ? item.category :
+        ...item, ageLabel:item.age?.[1], category:item.supplier === 'lean' ? item.category :
           [names[item.supplier],departments[item.supplier](item.category)].filter(Boolean).join(' · ')
       });
       card.querySelector('a').href = item.supplier + '/?' + new URLSearchParams({reference:item.id});
@@ -125,6 +137,7 @@
     render();
   });
   department.addEventListener('change',() => {page = 0; if (loaded) updateLeanSubdepartments(); render();});
+  ageFilter.addEventListener('change',() => {page = 0; render();});
   subdepartment.addEventListener('change',() => {page = 0; render();});
   byId('recherche').addEventListener('submit',event => {event.preventDefault(); page = 0; render();});
   function changePage(step) {

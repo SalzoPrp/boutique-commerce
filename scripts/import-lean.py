@@ -217,6 +217,40 @@ def record(product):
                 language=language, specs=specs, variants=variants)
 
 
+def recommended_age(product):
+    if not product['category'].startswith('Jeux et jouets / '):
+        return None
+    recommendations = set()
+    for label, value in product['specs']:
+        if label.casefold() not in {'wiek', 'wiek dziecka', 'age', 'âge'}:
+            continue
+        for option in value.casefold().split(','):
+            option = option.strip()
+            plus = re.fullmatch(r'(?:od\s+|\+\s*)?(\d+)\s*(m|miesięcy|miesiąca|lat|lata)?\s*\+?', option)
+            bounds = re.fullmatch(r'(\d+)\s*[-–]\s*(\d+)\s*(m|miesięcy|miesiąca|lat|lata)', option)
+            if plus:
+                age, unit = plus.groups()
+                recommendations.add((int(age), None, 'mois' if unit and unit.startswith('m') else 'ans'))
+            elif bounds:
+                low, high, unit = bounds.groups()
+                recommendations.add((int(low), int(high), 'mois' if unit.startswith('m') else 'ans'))
+    normalized = {(a * 12 if u == 'ans' else a, b * 12 if b is not None and u == 'ans' else b)
+                  for a, b, u in recommendations}
+    if len(normalized) != 1:
+        return None
+    low, high = normalized.pop()
+    if low == 0 and high is None:
+        return [0, 'Dès la naissance']
+    if high is not None:
+        unit = 'ans' if low >= 12 and low % 12 == 0 and high % 12 == 0 else 'mois'
+        scale = 12 if unit == 'ans' else 1
+        return [low, f'De {low // scale} à {high // scale} {unit}']
+    if low >= 12 and low % 12 == 0:
+        years = low // 12
+        return [low, f'Dès {years} ' + ('an' if years == 1 else 'ans')]
+    return [low, f'Dès {low} mois']
+
+
 def write_json(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
 
@@ -241,9 +275,12 @@ def main():
     for ref, product in products.items():
         bucket = str(int(ref) // 200)
         chunks[bucket][ref] = product
+        age = recommended_age(product)
+        if age:
+            product['age'] = age
         views = product['photos']
         index.append([ref, product['sku'], product['name'], product['category'],
-                      (views[0][1:] + views[0][:1]) if views else []])
+                      (views[0][1:] + views[0][:1]) if views else [], age])
     for key, chunk in chunks.items():
         write_json(args.output / (key + '.json'), chunk)
     write_json(args.output / 'index.json', index)
