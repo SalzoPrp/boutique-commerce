@@ -84,7 +84,8 @@
         if (!line) lines.push({product, quantity: 0});
         rememberCountry();
         basket.updateAw(lines, product.sku, 1);
-        stock.textContent = 'Ajouté au panier.';
+        stock.textContent = 'En stock';
+        window.showCorvianeBasketNotice('Ajouté au panier');
         add.disabled = currentQuantity() >= max;
       } catch {
         stock.textContent = 'Le panier n’a pas pu être mis à jour.';

@@ -82,8 +82,12 @@
     add.addEventListener('click', () => {
       try {
         rememberCountry();
-        status.textContent = basket.updateMatterhorn(products, id, size.value, 1)
-          ? 'Ajouté au panier.' : 'Quantité indisponible ou limite du panier atteinte.';
+        if (!basket.updateMatterhorn(products, id, size.value, 1)) {
+          status.textContent = 'Quantité indisponible ou limite du panier atteinte.';
+          return;
+        }
+        status.textContent = 'En stock';
+        window.showCorvianeBasketNotice('Ajouté au panier');
       } catch {
         status.textContent = 'Le panier n’a pas pu être mis à jour.';
       }

@@ -99,7 +99,7 @@
       }
       garden.saveCountry(country.value);
       update();
-      status.textContent = 'Ajouté au panier.';
+      window.showCorvianeBasketNotice('Ajouté au panier');
     });
     update();
     byId('fiche').hidden = false;
