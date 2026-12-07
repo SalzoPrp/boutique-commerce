@@ -64,3 +64,9 @@ input,select{width:100%;min-width:0;background:white;color:var(--ink)}
 .listing a:focus-visible{outline:2px solid #a36a00;outline-offset:-2px}
 
 .listing.grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}
+
+.product-navigation{display:flex;flex-wrap:wrap;gap:.65rem;margin-bottom:1.15rem}
+.product-navigation a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.55rem .95rem;border:1px solid #aa8542;border-radius:6px;background:#fffaf0;color:#332610;font-weight:600;text-decoration:none}
+.product-navigation a:last-child{background:#efb13e;color:#211c17}
+.product-navigation a:hover{background:#f4dfaa}
+.product-navigation a:last-child:hover{background:#f4c466}
