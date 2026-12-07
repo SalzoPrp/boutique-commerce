@@ -29,6 +29,55 @@ def load_departments():
 
 DEPARTMENTS = load_departments()
 
+# The supplier's household and office categories mix several kinds of products.
+HOUSEHOLD_TYPES = [
+    (r'water playground|inflatable garden game|inflatable water chair', 'Piscines et activités aquatiques / Jeux et sièges gonflables'),
+    (r'karaoke set|bluetooth (?:led )?speaker', 'Électronique / Audio'),
+    (r'selfie stick|phone holder', 'Électronique / Téléphones'),
+    (r'keyboard.*pad|mouse pad|wireless mouse|monitor.*cloth|cloth.*monitor|screen cleaner|dust blower', 'Électronique / Ordinateurs'),
+    (r'gaming chair|office chair|dressing table|banquet.*table|coffee table|folding stool|chair wheel|wheel for chair|inflate a chair|inflatable chair|mobile shelf|display shelf', 'Maison & Déco / Mobilier'),
+    (r'kitchen scissors|serving tray|bamboo board|coffee machine|knife and scissor sharpener', 'Maison & Déco / Cuisine'),
+    (r'organizer|shoe rack|shoe cabinet|jewelry box|container cup', 'Maison & Déco / Rangement'),
+    (r'massag(?:er|e pillow|e cushion)|bathroom scale|hand warmer', 'Beauté & Santé / Bien-être'),
+    (r'\bslippers\b', 'Mode & Accessoires / Chaussures'),
+    (r'umbrella', 'Mode & Accessoires / Accessoires'),
+    (r'grow(?:ing)? (?:crops|and illuminating plants)|grow light', 'Jardin & Extérieur / Jardinage'),
+    (r'lamp|night light|light.*aquarium|sleep trainer|lampka nocna|\brug\b|carpet|blanket|decorative cushion', 'Maison & Déco / Décoration'),
+    (r'humidifier|digital clock|fabric shaver|sewing machine|column fan', 'Électronique / Accessoires'),
+]
+
+
+TEMPORARY_TYPES = [
+    (r'wooden tea set', 'Jeux et jouets / Cuisines et appareils d’imitation'),
+    (r'farm tractor', 'Jeux et jouets / Tracteurs miniatures'),
+    (r'^puzzle', 'Jeux et jouets / Puzzles'),
+    (r'carnival costume', 'Jeux et jouets / Déguisements et accessoires'),
+    (r'remote controlled stunt car', 'Jeux et jouets / Modèles radiocommandés'),
+    (r'^samolot', 'Jeux et jouets / Avions et hélicoptères'),
+    (r'inflatable mattress', 'Piscines et activités aquatiques / Matelas et accessoires gonflables'),
+    (r'inflatable garden pool', 'Piscines et activités aquatiques / Piscines gonflables'),
+    (r'foam mat for swimming pool', 'Piscines et activités aquatiques / Accessoires de piscine'),
+    (r'frozen memories game', 'Jeux et jouets / Jeux de société et d’adresse'),
+    (r'folding camping table', 'Sport & Loisirs / Camping et randonnée'),
+    (r"sand shovel", 'Jeux et jouets / Jeux de sable'),
+    (r'anti-stress.*(?:fidget toy|squishy)', 'Jeux et jouets / Jeux sensoriels'),
+    (r'plush octopus', 'Jeux et jouets / Peluches'),
+]
+
+
+def product_department(source, name):
+    if source in {'Akcesoria domowe', 'Fotele', 'Akcesoria komputerowe', 'Wiatraczki'}:
+        for pattern, category in HOUSEHOLD_TYPES:
+            if re.search(pattern, name, re.IGNORECASE):
+                return category
+    if source == '*Kategoria tymczasowa':
+        for pattern, category in TEMPORARY_TYPES:
+            if re.search(pattern, name, re.IGNORECASE):
+                return category
+        return 'À vérifier / Informations fournisseur insuffisantes'
+    return DEPARTMENTS.get(source, 'À vérifier / Sans rubrique fournisseur')
+
+
 
 class Description(HTMLParser):
     def __init__(self):
@@ -91,7 +140,7 @@ def record(product):
     source_category = category.get('name') if category is not None else None
     if source_category and source_category not in DEPARTMENTS:
         raise ValueError(f'Rubrique LEAN à classer : {source_category}')
-    path = DEPARTMENTS.get(source_category, 'Autres références / Sans rubrique fournisseur')
+    path = product_department(source_category, name)
     specs = []
     for parameter in product.findall('parameters/parameter'):
         label = DIMENSIONS.get(parameter.get('context_id'))

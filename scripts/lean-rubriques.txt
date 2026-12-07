@@ -20,7 +20,6 @@ Kosmos|Espace
 Maty do tańczenia|Tapis de danse
 Motorbikes|Motos miniatures
 Motory|Motos miniatures
-Musical Instruments|Instruments de musique
 Piłki do suchych basenów|Balles pour piscines à balles
 Plush Toys|Peluches
 Projectors|Projecteurs pour enfants
@@ -43,16 +42,9 @@ Wooden Toys|Jouets en bois
 Zabawki R/C|Modèles radiocommandés
 Zabawki do kąpieli|Jouets de bain
 Zabawki drewniane|Jouets en bois
-[Loisirs créatifs et éducatifs]
-Beads, Rubber Bands, Ornaments|Perles et accessoires créatifs
-Creative Toys|Loisirs créatifs
-DIY|Kits de création
-Educational Toys|Jouets éducatifs
-Mikroskopy, teleskopy|Microscopes et télescopes
-[Véhicules électriques et pièces]
-Electric Ride On Vehicles|Véhicules électriques pour enfants
-Spare Parts for Ride Ons|Pièces pour véhicules électriques
-[Sport et plein air]
+Wiatraczki|Moulins à vent et ventilateurs pour enfants
+[Sport & Loisirs]
+Musical Instruments|Instruments de musique
 Baskets|Paniers de basket
 Bicycles|Vélos
 Goals|Buts de football
@@ -67,6 +59,15 @@ Sport|Articles de sport
 Touristic|Camping et randonnée
 Trampolines|Trampolines
 Tricycles|Tricycles
+[Loisirs créatifs et éducatifs]
+Beads, Rubber Bands, Ornaments|Perles et accessoires créatifs
+Creative Toys|Loisirs créatifs
+DIY|Kits de création
+Educational Toys|Jouets éducatifs
+Mikroskopy, teleskopy|Microscopes et télescopes
+[Véhicules électriques et pièces]
+Electric Ride On Vehicles|Véhicules électriques pour enfants
+Spare Parts for Ride Ons|Pièces pour véhicules électriques
 [Piscines et activités aquatiques]
 Akcesoria basenowe|Accessoires de piscine
 Akcesoria do nurkowania|Accessoires de plongée
@@ -78,27 +79,32 @@ Materace|Matelas et accessoires gonflables
 Swimming Pools|Piscines
 [École et bureau]
 Biurowe i szkolne|Fournitures scolaires et de bureau
-Akcesoria komputerowe|Accessoires informatiques
-[Maison, jardin et animaux]
+[Électronique]
+Akcesoria komputerowe|Ordinateurs
+[Maison & Déco]
 Akcesoria domowe|Accessoires pour la maison
+Fotele|Mobilier
+Sejfy i kasetki|Rangement
+Ozdoby|Décoration
+[Animaux]
 Akcesoria dla zwierząt|Accessoires pour animaux
-Fotele|Fauteuils
-Garden|Jardin
-Narzędzia|Outils
-Ogród|Jardin
-Sejfy i kasetki|Coffres et cassettes de sécurité
-Wiatraczki|Ventilateurs
+[Jardin & Extérieur]
+Garden|Extérieur
+Narzędzia|Outillage
+Ogród|Jardinage
 [Fêtes, décoration et emballage]
 Akcesoria do pakowania|Accessoires d’emballage
 Christmas Trees|Sapins de Noël
 Dekoracje świątecznie|Décorations de fête
-Ozdoby|Ornements
 Torebki prezentowe|Sacs cadeaux
 Wielkanoc|Pâques
 [Accessoires divers]
 *Kategoria tymczasowa|Rubrique fournisseur provisoire
-Akcesoria Kosmetyczne|Accessoires cosmétiques
 Akcesoria militarne|Accessoires militaires
-Akcesoria samochodowe|Accessoires automobiles
-Breloki|Porte-clés
 Skarbonki|Tirelires
+[Beauté & Santé]
+Akcesoria Kosmetyczne|Accessoires de beauté
+[Auto & Moto]
+Akcesoria samochodowe|Accessoires auto
+[Mode & Accessoires]
+Breloki|Porte-clés
