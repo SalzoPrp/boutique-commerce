@@ -1,0 +1,4 @@
+/* Action vers la fiche individuelle dans l’aperçu privé. */
+.private-product-link{display:block;box-sizing:border-box;margin:.35rem 0;padding:.6rem .75rem;border:1px solid #aa8542;border-radius:6px;background:#fffaf0;color:#332610;text-align:center;text-decoration:none;font-weight:600}
+.private-product-link:hover{background:#f4dfaa;color:#332610}
+.private-product-link:focus-visible{outline:2px solid #a87a31;outline-offset:2px}
