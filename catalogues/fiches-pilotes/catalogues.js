@@ -10,6 +10,8 @@
   const results = byId('resultats');
   const suppliers = ['aw','matterhorn','clp'];
   const names = {aw:'AW',matterhorn:'Matterhorn',clp:'CLP'};
+  const presentation = window.corvianePilotPresentation;
+  const departments = {aw:presentation.awDepartment,matterhorn:presentation.matterhornDepartment,clp:presentation.clpDepartment};
   let catalogue = 'all';
   let page = 0;
   let loaded = false;
@@ -23,11 +25,11 @@
         return {id:p.sku,name:p.name,category:p.category,cover,fallbackPhotos,price:euros(p.cents),supplier:'aw'};
       })),
       Promise.all([basket.matterhorn(),window.corvianePilotPresentation.loadMatterhornPhotoReferences()]).then(([rows,references]) =>
-        rows.map(([id,name,cents,,,,category,source])=>{
+        presentation.spreadProducts(rows, row=>departments.matterhorn(row[6]), row=>row[3]>0).map(([id,name,cents,,,,category,source])=>{
           const [cover,...fallbackPhotos] = window.corvianePilotPresentation.matterhornPhotos(id,[source],references)[0] ?? [];
           return {id,name,category,cover,fallbackPhotos,price:euros(cents),supplier:'matterhorn'};
         })),
-      basket.loadGarden().then(garden => Object.values(window.corvianeClpCatalogue).map(p=>{
+      basket.loadGarden().then(garden => presentation.spreadProducts(Object.values(window.corvianeClpCatalogue), p=>departments.clp(p.category), p=>p.stock>0 && garden.priceFor(p,'BE') !== null).map(p=>{
         const cents = garden.priceFor(p,'BE');
         return {id:p.id,name:[p.name,p.color].filter(Boolean).join(' · '),category:p.category,cover:p.photos?.[0],
           price:cents === null ? 'Indisponible en Belgique' : euros(cents),supplier:'clp'};
@@ -35,18 +37,18 @@
     ]);
     lists = Object.fromEntries(data.map((result,index)=>[suppliers[index],result.status === 'fulfilled' ? result.value : []]));
     unavailable = data.flatMap((result,index)=>result.status === 'rejected' ? [names[suppliers[index]]] : []);
-    window.corvianePilotPresentation.populateAwDepartments(department, lists.aw);
     loaded = true;
+    if (catalogue !== 'all') presentation.populateDepartments(department,lists[catalogue].map(p=>departments[catalogue](p.category)));
     render();
   }
 
   function render() {
     if (!loaded) return;
     const term = query.value.trim().toLocaleLowerCase('fr');
-    byId('rayons-aw').hidden = catalogue !== 'aw';
+    byId('rayons-aw').hidden = catalogue === 'all';
     const included = catalogue === 'all' ? suppliers : [catalogue];
     const matching = included.map(supplier => lists[supplier].filter(p=>
-      (catalogue !== 'aw' || !department.value || window.corvianePilotPresentation.awDepartment(p.category) === department.value) &&
+      (catalogue === 'all' || !department.value || departments[supplier](p.category) === department.value) &&
       (!term || [p.id,p.name,names[p.supplier]].some(value=>String(value).toLocaleLowerCase('fr').includes(term)))));
     const items = [];
     if (matching.length === 1) {
@@ -63,7 +65,7 @@
     results.replaceChildren();
     for (const item of items.slice(start,start + pageSize)) {
       const card = window.corvianePilotPresentation.card({
-        ...item, category:[names[item.supplier],item.supplier === 'aw' ? window.corvianePilotPresentation.awDepartment(item.category) : item.category].filter(Boolean).join(' · ')
+        ...item, category:[names[item.supplier],departments[item.supplier](item.category)].filter(Boolean).join(' · ')
       });
       card.querySelector('a').href = item.supplier + '/?' + new URLSearchParams({reference:item.id});
       results.append(card);
@@ -78,6 +80,7 @@
   for (const button of filters) button.addEventListener('click',() => {
     catalogue = button.dataset.catalogue;
     page = 0;
+    if (loaded && catalogue !== 'all') presentation.populateDepartments(department,lists[catalogue].map(p=>departments[catalogue](p.category)));
     render();
   });
   department.addEventListener('change',() => {page = 0; render();});

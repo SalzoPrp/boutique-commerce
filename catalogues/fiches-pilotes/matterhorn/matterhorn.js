@@ -14,12 +14,17 @@
 
   function showCatalogue(products,references) {
     const query = byId('q');
+    const department = byId('rayon');
+    const {matterhornDepartment,populateDepartments,spreadProducts} = window.corvianePilotPresentation;
+    const ordered = spreadProducts(products,item=>matterhornDepartment(item[6]),item=>item[3] > 0);
+    populateDepartments(department,ordered.map(item=>matterhornDepartment(item[6])));
     const results = byId('resultats');
     let page = 0;
     function render() {
       const term = query.value.trim().toLocaleLowerCase('fr');
-      const matches = term ? products.filter(([id, name]) =>
-        (id + ' ' + name).toLocaleLowerCase('fr').includes(term)) : products;
+      const matches = ordered.filter(([id,name,,,,,category]) =>
+        (!department.value || matterhornDepartment(category) === department.value) &&
+        (!term || (id + ' ' + name).toLocaleLowerCase('fr').includes(term)));
       const pages = Math.ceil(matches.length / pageSize);
       results.replaceChildren();
       for (const [id, name, price, , , , category, source] of matches.slice(page * pageSize, (page + 1) * pageSize)) {
@@ -34,6 +39,7 @@
       byId('precedent').disabled = page === 0;
       byId('suivant').disabled = page + 1 >= pages;
     }
+    department.addEventListener('change', () => {page = 0; render();});
     byId('recherche').addEventListener('submit', event => {event.preventDefault(); page = 0; render();});
     byId('precedent').addEventListener('click', () => {page--; render();});
     byId('suivant').addEventListener('click', () => {page++; render();});

@@ -11,13 +11,18 @@
 
   function showCatalogue(products, garden) {
     const query = byId('q');
+    const department = byId('rayon');
+    const {clpDepartment,populateDepartments,spreadProducts} = window.corvianePilotPresentation;
+    const ordered = spreadProducts(products,item=>clpDepartment(item.category),item=>item.stock > 0 && garden.priceFor(item,garden.country()) !== null);
+    populateDepartments(department,ordered.map(item=>clpDepartment(item.category)));
     const results = byId('resultats');
     const country = garden.country();
     let page = 0;
     function render() {
       const term = query.value.trim().toLocaleLowerCase('fr');
-      const matches = term ? products.filter(product =>
-        (product.id + ' ' + product.name + ' ' + (product.color || '')).toLocaleLowerCase('fr').includes(term)) : products;
+      const matches = ordered.filter(product =>
+        (!department.value || clpDepartment(product.category) === department.value) &&
+        (!term || (product.id + ' ' + product.name + ' ' + (product.color || '')).toLocaleLowerCase('fr').includes(term)));
       const pages = Math.ceil(matches.length / pageSize);
       results.replaceChildren();
       for (const product of matches.slice(page * pageSize, (page + 1) * pageSize)) {
@@ -33,6 +38,7 @@
       byId('precedent').disabled = page === 0;
       byId('suivant').disabled = page + 1 >= pages;
     }
+    department.addEventListener('change', () => {page = 0; render();});
     byId('recherche').addEventListener('submit', event => {event.preventDefault(); page = 0; render();});
     byId('precedent').addEventListener('click', () => {page--; render();});
     byId('suivant').addEventListener('click', () => {page++; render();});

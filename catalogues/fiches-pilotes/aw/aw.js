@@ -12,8 +12,8 @@
     const catalogue = byId('catalogue');
     const query = byId('q');
     const department = byId('rayon-aw');
-    const {awDepartment,populateAwDepartments} = window.corvianePilotPresentation;
-    populateAwDepartments(department,products);
+    const {awDepartment,populateDepartments} = window.corvianePilotPresentation;
+    populateDepartments(department,products.map(product=>awDepartment(product.category)));
     const results = byId('resultats');
     let page = 0;
     query.value = current.searchParams.get('q') ?? '';

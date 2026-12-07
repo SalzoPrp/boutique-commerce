@@ -37,11 +37,57 @@
   };
   const awDepartment = category => awDepartments[category] ?? category ?? 'Autres articles';
 
-  function populateAwDepartments(select, products) {
-    const labels = new Set(products.map(product=>awDepartment(product.category)));
+  function populateDepartments(select, departments) {
+    select.length = 1;
+    const labels = new Set(departments);
     for (const label of [...labels].sort((a,b)=>a.localeCompare(b,'fr'))) {
       select.add(new Option(label,label));
     }
+  }
+
+  const clpDepartments = {
+    'Tabourets de bar':'Chaises et tabourets', 'Chaises de salle à manger':'Chaises et tabourets',
+    'Chaises de bureau':'Bureau', 'Chaises visiteurs':'Bureau', 'Bureaux':'Bureau',
+    'Mobilier de jardin':'Mobilier de jardin', 'Bains de soleil':'Mobilier de jardin',
+    'Arches et structures de jardin':'Structures de jardin', 'Pavillons et tonnelles':'Structures de jardin',
+    'Autres meubles':'Mobilier intérieur', 'Tables':'Mobilier intérieur',
+    'Étagères et bibliothèques':'Mobilier intérieur', 'Canapés':'Mobilier intérieur',
+    'Lits':'Chambre', 'Coiffeuses':'Chambre', 'Portants et patères':'Rangement',
+    'Accessoires décoratifs':'Décoration', 'Miroirs de salle de bain':'Salle de bain',
+    'Accessoires de salle de bain':'Salle de bain', 'Équipement esthétique':'Équipement esthétique',
+    'Boxe & sports de combat':'Sport'
+  };
+  const clpDepartment = category => clpDepartments[category] ?? category ?? 'Autres articles';
+
+  function matterhornDepartment(category = '') {
+    if (/homme$/i.test(category)) return 'Mode homme';
+    if (/grossesse/i.test(category)) return 'Maternité';
+    if (/grandes tailles/i.test(category)) return 'Grandes tailles';
+    if (/sandales|bottes|bottines|baskets|chaussures|mocassins|cuissardes|ballerines|chaussons|escarpins/i.test(category)) return 'Chaussures';
+    if (/sacs|écharpes|foulards|gants|casquettes|chapeaux|bonnets/i.test(category)) return 'Sacs et accessoires';
+    if (/robes|jupes|combishorts/i.test(category)) return 'Robes, jupes et combinaisons';
+    if (/pantalons|shorts|leggings|pantacourts/i.test(category)) return 'Pantalons et shorts';
+    if (/manteaux|vestes|gilets|ponchos/i.test(category)) return 'Vestes, manteaux et gilets';
+    if (/blouses|tuniques|sweats|pulls|chemises|tops/i.test(category)) return 'Hauts et pulls';
+    return category || 'Autres articles';
+  }
+
+  function spreadProducts(products, department, available) {
+    const groups = new Map();
+    for (const product of products) {
+      const label = department(product);
+      if (!groups.has(label)) groups.set(label, []);
+      groups.get(label).push(product);
+    }
+    const queues = [...groups.values()].map(queue =>
+      queue.sort((a,b)=>Number(available(b))-Number(available(a))));
+    const result = [];
+    // Show one article from each rayon per pass, with available items first.
+    const maxLength = queues.reduce((max,queue)=>Math.max(max,queue.length),0);
+    for (let index=0;index<maxLength;index++) {
+      for (const queue of queues) if (queue[index]) result.push(queue[index]);
+    }
+    return result;
   }
 
   const awFeatured = ['RDS-151','SoyP-01','CandyJ-04','Vinstics-01','AWHBL-01',
@@ -183,7 +229,7 @@
     return item;
   }
 
-  window.corvianePilotPresentation = {gallery,card,awPhotos,awDepartment,populateAwDepartments,loadMatterhornPhotoReferences,matterhornPhotos,orderAw};
+  window.corvianePilotPresentation = {gallery,card,awPhotos,awDepartment,clpDepartment,matterhornDepartment,populateDepartments,spreadProducts,loadMatterhornPhotoReferences,matterhornPhotos,orderAw};
   for (const container of document.querySelectorAll('.photos[data-gallery]')) {
     const urls = Array.from(container.querySelectorAll('img'), image => image.getAttribute('src'));
     gallery(container, urls, document.querySelector('h1').textContent);
