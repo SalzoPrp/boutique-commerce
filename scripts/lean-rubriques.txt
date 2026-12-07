@@ -1,4 +1,5 @@
 [Jeux et jouets]
+Breloki|Gadgets et petits jeux
 Aircrafts|Avions et hélicoptères
 Baby Doll Strollers|Poussettes pour poupées
 Bathing Tools|Jouets de bain
@@ -107,4 +108,3 @@ Akcesoria Kosmetyczne|Accessoires de beauté
 [Auto & Moto]
 Akcesoria samochodowe|Accessoires auto
 [Mode & Accessoires]
-Breloki|Porte-clés

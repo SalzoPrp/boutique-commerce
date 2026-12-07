@@ -65,7 +65,44 @@ TEMPORARY_TYPES = [
 ]
 
 
+# Match the item's use before classifying it by the supplier's sales department.
+TOY_TYPES = [
+    (r'\bdoll(?:s|house)?\b.*\b(?:chair|table|bed|wardrobe|furniture)\b|\b(?:furniture|chair|table|bed|wardrobe)\b.*\b(?:for dolls?|dollhouse)\b',
+     'Mobilier pour poupées'),
+    (r'\bdressing table\b.*(?:beauty (?:kit|set)|(?:for|children.s|girl.s).*\b(?:children|kids|girl)\b|sounds? and lights?)|'
+     r"(?:children.s|kids.|toy|miniature) dressing table|pretend play.*(?:table|kitchen|furniture)",
+     'Meubles et jeux d’imitation'),
+    (r'sandbox|sand (?:toy|set|mold|rake|shovel|bucket|castle)|(?:beach bucket|water gun|water toy|water table playground)|'
+     r'playground.*tent|playhouse|garden slide|garden (?:lawn mower|toy)|plate swing|bucket swing|plastic.*swing|'
+     r'princess.*tent|tent.*(?:for kids|for children)|pogo stick|snowball machine|snow maker|'
+     r'(?:castle|ladybug|rocket|water flowers).*sprinkler|sprinkler.*(?:ladybug|fountain)|\b(?:dragon|bird.shaped) kite\b',
+     'Jeux de plein air'),
+    (r'\b(?:toy|toddler|toddlers|educational toy|children.s toy)\b|'
+     r'(?:interactive|baby|kids|for children).*(?:drum|piano|guitar|keyboard|accordion)|'
+     r'(?:drum|piano|guitar|keyboard|accordion).*(?:for kids|for children|for toddlers)',
+     'Jeux et instruments musicaux'),
+
+]
+
+
 def product_department(source, name):
+    current = DEPARTMENTS.get(source, '')
+    if source in {'Garden', 'Ogród'} and re.search(r'garden table and bench set', name, re.IGNORECASE):
+        return 'Jardin & Extérieur / Mobilier de jardin'
+    if source in {'Push Along Ride Ons', 'Place zabaw'}:
+        return 'Jeux et jouets / Jeux de plein air'
+    if source == 'Beauty Sets' and re.search(r'dressing table', name, re.IGNORECASE):
+        return 'Jeux et jouets / Meubles et jeux d’imitation'
+    if source in {'Baby Doll Strollers', 'Dolls, Houses, Strollers', 'Beauty Sets', 'Kitchens & Appliances'}:
+        for pattern, subcategory in TOY_TYPES[:2]:
+            if re.search(pattern, name, re.IGNORECASE):
+                return 'Jeux et jouets / ' + subcategory
+    if current.startswith(('Maison & Déco / ', 'Jardin & Extérieur / ', 'Sport & Loisirs / ', 'Mode & Accessoires / ')):
+        for pattern, subcategory in TOY_TYPES[:3]:
+            if re.search(pattern, name, re.IGNORECASE):
+                return 'Jeux et jouets / ' + subcategory
+    if source == 'Musical Instruments' and re.search(TOY_TYPES[3][0], name, re.IGNORECASE):
+        return 'Jeux et jouets / ' + TOY_TYPES[3][1]
     if source == 'Musical Instruments' and re.search(r'bluetooth.*speaker|speaker.*bluetooth', name, re.IGNORECASE):
         return 'Électronique / Audio'
     if source in {'Akcesoria domowe', 'Fotele', 'Akcesoria komputerowe', 'Wiatraczki'}:
