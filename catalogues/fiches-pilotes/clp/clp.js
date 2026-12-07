@@ -55,7 +55,6 @@
     document.title = title + ' | CORVIANE';
     byId('nom').textContent = title;
     byId('reference').textContent = 'Référence ' + id;
-    byId('variante').textContent = dimension(product);
     country.value = garden.country();
     if (!country.value) country.value = 'BE';
     country.disabled = false;
@@ -63,6 +62,12 @@
     window.corvianePilotPresentation.gallery(byId('photos'), [...new Set(product.photos)], title);
 
     const size = dimension(product);
+    const dimensions = byId('dimensions');
+    dimensions.textContent = size ? 'Dimensions : ' + size : '';
+    dimensions.hidden = !size;
+    const coloris = byId('coloris');
+    coloris.textContent = color ? 'Coloris : ' + color : '';
+    coloris.hidden = !color;
     const frameIds = [['320975','320978'],['320976','320979']].find(ids => ids.includes(id)) ?? [];
     const variants = products.filter(other => other.id !== id && (frameIds.includes(other.id) ||
       (product.colorGroup && product.colorGroup === other.colorGroup && dimension(other) === size)));
