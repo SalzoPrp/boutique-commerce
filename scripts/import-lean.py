@@ -66,6 +66,8 @@ TEMPORARY_TYPES = [
 
 
 def product_department(source, name):
+    if source == 'Musical Instruments' and re.search(r'bluetooth.*speaker|speaker.*bluetooth', name, re.IGNORECASE):
+        return 'Électronique / Audio'
     if source in {'Akcesoria domowe', 'Fotele', 'Akcesoria komputerowe', 'Wiatraczki'}:
         for pattern, category in HOUSEHOLD_TYPES:
             if re.search(pattern, name, re.IGNORECASE):
