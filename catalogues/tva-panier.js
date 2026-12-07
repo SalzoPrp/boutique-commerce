@@ -24,7 +24,7 @@ export function quoteBasket(country, aw, matterhorn) {
   const awPort = !aw.length ? 0
     : !awBand || aw.some(({product}) => !Number.isFinite(product.grams) || product.grams <= 0) ? null
     : taxed(awBand[1]);
-  const awPurchase = aw.reduce((sum, {product, quantity}) => sum + Math.round((product.cents - 100) / 1.573) * quantity, 0);
+  const awPurchase = aw.reduce((sum, {product, quantity}) => sum + Math.round(((product.shippingReferenceCents ?? product.cents) - 100) / 1.573) * quantity, 0);
   const surcharge = aw.length && awPurchase < 300 ? taxed(100) : 0;
   const matterhornPort = !matterhorn.length ? 0 : taxed(matterhornShipping3Kg[country]);
   const total = awPort === null ? null : subtotal - discount + awPort + matterhornPort + surcharge;
