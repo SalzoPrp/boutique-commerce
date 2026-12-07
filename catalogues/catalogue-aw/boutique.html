@@ -503,12 +503,10 @@ function render() {
     const price = node('p', euro(product.cents));
     price.className = 'price';
     price.append(' ', node('small', lang() === 'en' ? 'incl. VAT' : lang() === 'nl' ? 'incl. btw' : 'TVAC'));
-    if (new URLSearchParams(location.search).get('fiches') === '1') {
-      const link = node('a', 'Voir le produit');
-      link.className = 'private-product-link';
-      link.href = '../fiches-pilotes/aw/?' + new URLSearchParams({reference:product.sku});
-      content.append(link);
-    }
+    const link = node('a', 'Voir le produit');
+    link.className = 'private-product-link';
+    link.href = '../fiches-pilotes/aw/?' + new URLSearchParams({reference:product.sku});
+    content.append(link);
     content.append(caption, name, price, node('p', product.sku), details, add);
     if (product.units > 1) price.append(' ', node('small', '× ' + product.units));
     card.append(content);

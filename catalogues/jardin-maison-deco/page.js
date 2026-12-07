@@ -201,11 +201,9 @@ function showVariant(product,gallery,info) {
   else info.append(node('p',euros.format(price/100),'price'),node('small','TVAC hors livraison'));
   info.append(description(product));
   if (!product.stock) info.append(node('p','Rupture de stock','stock-status'));
-  if (new URLSearchParams(location.search).get('fiches') === '1') {
-    const link = node('a','Voir le produit','private-product-link');
-    link.href = '../fiches-pilotes/clp/?' + new URLSearchParams({reference:product.id});
-    info.append(link);
-  }
+  const link = node('a','Voir le produit','private-product-link');
+  link.href = '../fiches-pilotes/clp/?' + new URLSearchParams({reference:product.id});
+  info.append(link);
   info.append(add);
 }
 

@@ -359,10 +359,8 @@ function card(item,position){
    }
   }else add(section,'p','Mesures par taille non renseignées.');
  });
- if (linkedFilters.get('fiches') === '1') {
-  const link = add(info,'a','Voir le produit','private-product-link');
-  link.href = 'fiches-pilotes/matterhorn/?' + new URLSearchParams({reference:id});
- }
+const link = add(info,'a','Voir le produit','private-product-link');
+link.href = 'fiches-pilotes/matterhorn/?' + new URLSearchParams({reference:id});
  addCartControls(info,id,name,price,stock,sizes);
  return article;
 }
