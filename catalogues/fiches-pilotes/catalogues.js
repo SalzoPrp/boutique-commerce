@@ -6,6 +6,7 @@
   const basket = window.corvianeBasket;
   const filters = Array.from(document.querySelectorAll('[data-catalogue]'));
   const query = byId('q');
+  const department = byId('rayon-aw');
   const results = byId('resultats');
   const suppliers = ['aw','matterhorn','clp'];
   const names = {aw:'AW',matterhorn:'Matterhorn',clp:'CLP'};
@@ -34,6 +35,7 @@
     ]);
     lists = Object.fromEntries(data.map((result,index)=>[suppliers[index],result.status === 'fulfilled' ? result.value : []]));
     unavailable = data.flatMap((result,index)=>result.status === 'rejected' ? [names[suppliers[index]]] : []);
+    window.corvianePilotPresentation.populateAwDepartments(department, lists.aw);
     loaded = true;
     render();
   }
@@ -41,9 +43,11 @@
   function render() {
     if (!loaded) return;
     const term = query.value.trim().toLocaleLowerCase('fr');
+    byId('rayons-aw').hidden = catalogue !== 'aw';
     const included = catalogue === 'all' ? suppliers : [catalogue];
-    const matching = included.map(supplier => lists[supplier].filter(p=>!term ||
-      [p.id,p.name,names[p.supplier]].some(value=>String(value).toLocaleLowerCase('fr').includes(term))));
+    const matching = included.map(supplier => lists[supplier].filter(p=>
+      (catalogue !== 'aw' || !department.value || window.corvianePilotPresentation.awDepartment(p.category) === department.value) &&
+      (!term || [p.id,p.name,names[p.supplier]].some(value=>String(value).toLocaleLowerCase('fr').includes(term)))));
     const items = [];
     if (matching.length === 1) {
       items.push(...matching[0]);
@@ -59,7 +63,7 @@
     results.replaceChildren();
     for (const item of items.slice(start,start + pageSize)) {
       const card = window.corvianePilotPresentation.card({
-        ...item, category:[names[item.supplier],item.category].filter(Boolean).join(' · ')
+        ...item, category:[names[item.supplier],item.supplier === 'aw' ? window.corvianePilotPresentation.awDepartment(item.category) : item.category].filter(Boolean).join(' · ')
       });
       card.querySelector('a').href = item.supplier + '/?' + new URLSearchParams({reference:item.id});
       results.append(card);
@@ -76,6 +80,7 @@
     page = 0;
     render();
   });
+  department.addEventListener('change',() => {page = 0; render();});
   byId('recherche').addEventListener('submit',event => {event.preventDefault(); page = 0; render();});
   byId('precedent').addEventListener('click',() => {if (page > 0) page--; render();});
   byId('suivant').addEventListener('click',() => {page++; render();});

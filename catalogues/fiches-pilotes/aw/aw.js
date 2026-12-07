@@ -11,20 +11,24 @@
   function showCatalogue(products) {
     const catalogue = byId('catalogue');
     const query = byId('q');
+    const department = byId('rayon-aw');
+    const {awDepartment,populateAwDepartments} = window.corvianePilotPresentation;
+    populateAwDepartments(department,products);
     const results = byId('resultats');
     let page = 0;
     query.value = current.searchParams.get('q') ?? '';
     function render() {
       const term = query.value.trim().toLocaleLowerCase('fr');
-      const matches = term ? products.filter(product =>
-        [product.sku, product.name].some(value => value.toLocaleLowerCase('fr').includes(term))) : products;
+      const matches = products.filter(product =>
+        (!department.value || awDepartment(product.category) === department.value) &&
+        (!term || [product.sku, product.name].some(value => value.toLocaleLowerCase('fr').includes(term))));
       const pages = Math.ceil(matches.length / pageSize);
       const start = page * pageSize;
       results.replaceChildren();
       for (const product of matches.slice(start, start + pageSize)) {
         const [cover,...fallbackPhotos] = window.corvianePilotPresentation.awPhotos(product);
         results.append(window.corvianePilotPresentation.card({
-          id:product.sku, name:product.name, category:product.category,
+          id:product.sku, name:product.name, category:awDepartment(product.category),
           cover, fallbackPhotos, price:euros(product.cents) + ' TTC'
         }));
       }
@@ -34,6 +38,7 @@
       byId('precedent').disabled = page === 0;
       byId('suivant').disabled = page + 1 >= pages;
     }
+    department.addEventListener('change', () => {page = 0; render();});
     byId('recherche').addEventListener('submit', event => {event.preventDefault(); page = 0; render();});
     byId('precedent').addEventListener('click', () => {page--; render();});
     byId('suivant').addEventListener('click', () => {page++; render();});

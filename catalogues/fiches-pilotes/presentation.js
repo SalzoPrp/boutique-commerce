@@ -26,11 +26,29 @@
     ].filter(Boolean).map(url=>new URL(url,cataloguesBase).href))]);
   }
 
-  // Références mises en avant dans le catalogue AW de CORVIANE.
-  const awFeatured = ["SoyP-01","RDS-151","RDS-153","AWHBL-01","AWHBL-02","Clay-01","Clay-02"];
+  const awDepartments = {
+    'Home & Garden':'Maison et déco', 'Candles & Holders':'Bougies et bougeoirs',
+    'Fragrance':'Parfums et huiles parfumées', 'Aromatherapy':'Bien-être et aromathérapie',
+    'Incense and Burners':'Encens et brûleurs', 'Bath & Body':'Bain et soins du corps',
+    'Crystals & Esoterics':'Cristaux et ésotérisme', 'Jewellery':'Bijoux',
+    'Bags & Accessories':'Sacs et accessoires', 'Clothing':'Vêtements',
+    'Packaging':'Emballages cadeaux', 'Artisan Tea':'Thés artisanaux',
+    'Musical Instruments':'Instruments de musique', 'Pet Accessories':'Accessoires pour animaux'
+  };
+  const awDepartment = category => awDepartments[category] ?? category ?? 'Autres articles';
+
+  function populateAwDepartments(select, products) {
+    const labels = new Set(products.map(product=>awDepartment(product.category)));
+    for (const label of [...labels].sort((a,b)=>a.localeCompare(b,'fr'))) {
+      select.add(new Option(label,label));
+    }
+  }
+
+  const awFeatured = ['RDS-151','SoyP-01','CandyJ-04','Vinstics-01','AWHBL-01',
+    'JNS-01','CocoD-02','CWC-05','BIB-10'];
   function orderAw(products) {
     const bySku = new Map(products.map(product=>[product.sku,product]));
-    const pinned = awFeatured.map(sku=>bySku.get(sku)).filter(Boolean);
+    const pinned = awFeatured.map(sku=>bySku.get(sku)).filter(product=>product?.active && product.stock > 0);
     const featuredSkus = new Set(pinned.map(product=>product.sku));
     const categories = new Map();
     for (const product of products) {
@@ -41,7 +59,7 @@
     }
     const groups = [...categories.entries()]
       .sort(([a],[b])=>Number(a === 'Fragrance')-Number(b === 'Fragrance'))
-      .map(([,rows])=>rows);
+      .map(([,rows])=>rows.sort((a,b)=>Number(b.active && b.stock > 0)-Number(a.active && a.stock > 0)));
     const ordered = [...pinned];
     const maxLength = groups.reduce((max,group)=>Math.max(max,group.length),0);
     for (let index=0;index<maxLength;index++) {
@@ -165,7 +183,7 @@
     return item;
   }
 
-  window.corvianePilotPresentation = {gallery,card,awPhotos,loadMatterhornPhotoReferences,matterhornPhotos,orderAw};
+  window.corvianePilotPresentation = {gallery,card,awPhotos,awDepartment,populateAwDepartments,loadMatterhornPhotoReferences,matterhornPhotos,orderAw};
   for (const container of document.querySelectorAll('.photos[data-gallery]')) {
     const urls = Array.from(container.querySelectorAll('img'), image => image.getAttribute('src'));
     gallery(container, urls, document.querySelector('h1').textContent);

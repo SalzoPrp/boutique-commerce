@@ -11,14 +11,15 @@
 <h1>Les trois catalogues CORVIANE</h1>
 <div class="tools catalogue-filters" role="group" aria-label="Catalogues">
 <button type="button" data-catalogue="all" aria-pressed="true">Tous</button>
-<button type="button" data-catalogue="aw" aria-pressed="false">AW · Maison, bien-être et cadeaux</button>
+<button type="button" data-catalogue="aw" aria-pressed="false">AW · Tous les rayons</button>
 <button type="button" data-catalogue="matterhorn" aria-pressed="false">Matterhorn · Mode et chaussures</button>
 <button type="button" data-catalogue="clp" aria-pressed="false">CLP · Jardin, maison et déco</button>
 </div>
+<div id="rayons-aw" class="tools" hidden><label for="rayon-aw">Rayon AW</label><select id="rayon-aw"><option value="">Tous les rayons</option></select></div>
 <form id="recherche" class="tools catalogue-header"><label for="q">Nom ou référence</label><input id="q" name="q" type="search"><button>Rechercher</button></form>
 <p>Prix belges TTC, hors livraison et fret.</p>
 <p id="compte" role="status">Chargement des catalogues…</p>
 <ul class="listing grid" id="resultats"></ul>
 <div class="actions liste-nav"><button id="precedent" type="button" disabled>Page précédente</button><button id="suivant" type="button" disabled>Page suivante</button></div>
 </main><script src="../panier-matterhorn.js" defer></script><script src="../panier-commun.js" defer></script>
-<script src="../loupe-photo.js" defer></script><script src="presentation.js" defer></script><script src="catalogues.js" defer></script></body></html>
+<script src="../loupe-photo.js" defer></script><script src="presentation.js" defer></script><script src="catalogues.js" defer></script><script src="volets.js" defer></script></body></html>
