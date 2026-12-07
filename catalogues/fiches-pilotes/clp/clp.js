@@ -9,13 +9,6 @@
   const dimension = product => product.dimensions || (product.storeWidth
     ? product.storeWidth + ' × ' + (product.storeHeight ?? 150) + ' cm' : '');
 
-  function productLink(product, label) {
-    const link = document.createElement('a');
-    link.href = '?' + new URLSearchParams({reference: product.id});
-    link.textContent = label;
-    return link;
-  }
-
   function showCatalogue(products, garden) {
     const query = byId('q');
     const results = byId('resultats');
@@ -78,16 +71,20 @@
       status.textContent = price === null ? 'Article indisponible pour ce pays' : stock > 0 ? 'En stock' : 'Rupture de stock';
       add.disabled = price === null || quantity >= Math.min(stock,99);
       options.replaceChildren();
-      for (const variant of variants) {
-        const item = document.createElement('li');
-        const variantLabel = [variant.color, dimension(variant), variant.id].filter(Boolean).join(' · ');
+      for (const variant of [product, ...variants]) {
+        const label = [variant.color, dimension(variant), variant.id].filter(Boolean).join(' · ');
         const availability = garden.priceFor(variant,code) === null ? ' · Indisponible pour ce pays'
           : variant.stock ? '' : ' · Rupture de stock';
-        item.append(productLink(variant, variantLabel + availability));
-        options.append(item);
+        options.add(new Option(label + availability, variant.id, false, variant.id === id));
       }
-      byId('variantes').hidden = variants.length === 0;
     }
+    byId('variantes').hidden = variants.length === 0;
+    options.addEventListener('change', () => {
+      garden.saveCountry(country.value);
+      const target = new URL(location.href);
+      target.searchParams.set('reference', options.value);
+      location.assign(target);
+    });
     country.addEventListener('change', () => {garden.saveCountry(country.value); update();});
     add.addEventListener('click', () => {
       if (!garden.change(id, 1, country.value)) {
