@@ -18,6 +18,8 @@
     clp:presentation.clpDepartment,lean:category=>category.split(' / ')[0]};
   const params = new URLSearchParams(location.search);
   const toyDepartment = 'Jeux et jouets';
+  const rideOnDepartment = 'Véhicules électriques et pièces';
+  const rideOnParts = 'Pièces pour véhicules électriques';
   let requestedDepartment = params.get('rayon');
   let catalogue = params.get('catalogue') === 'lean' ? 'lean' : 'all';
   let page = 0;
@@ -87,13 +89,16 @@
     const term = query.value.trim().toLocaleLowerCase('fr');
     byId('rayons-aw').hidden = catalogue === 'lean';
     const selected = catalogue === 'lean' ? toyDepartment : department.value;
-    byId('ages-jouets').hidden = selected !== toyDepartment;
-    if (selected !== toyDepartment) ageFilter.value = '';
+    const showAge = selected === toyDepartment ||
+      (selected === rideOnDepartment && subdepartment.value !== rideOnParts);
+    byId('ages-jouets').hidden = !showAge;
+    if (!showAge) ageFilter.value = '';
+    results.dataset.rayon = selected;
     const included = catalogue === 'all' ? (selected ? ['lean'] : suppliers) : [catalogue];
     byId('mention-prix').hidden = included.length === 1 && included[0] === 'lean';
     const matching = included.map(supplier => lists[supplier].filter(p=>
       (!selected || departments[supplier](p.category) === selected) &&
-      (selected !== toyDepartment || matchesAge(p.age)) &&
+      (!showAge || !ageFilter.value || (leanSubdepartment(p.category) !== rideOnParts && matchesAge(p.age))) &&
       (supplier !== 'lean' || !subdepartment.value || leanSubdepartment(p.category) === subdepartment.value) &&
       (!term || [p.id,p.sku || p.id,p.name,names[p.supplier],p.supplier === 'lean' ? p.category : ''].some(value=>String(value).toLocaleLowerCase('fr').includes(term)))));
     const items = [];

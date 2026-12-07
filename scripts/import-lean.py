@@ -98,7 +98,22 @@ SCHOOL_AND_STATIONERY = [
 ]
 
 
+RIDE_ON_TYPES = [
+    (r'\b(?:quad|atv)\b', 'Quads'),
+    (r'\b(?:motorcycle|motorbike|motor bike|scooter|chopper)\b', 'Motos et scooters'),
+    (r'\b(?:tractor|excavator|forklift|digger)\b', 'Tracteurs et engins'),
+    (r'\b(?:go[ -]?kart|gokart|kart)\b', 'Karts'),
+    (r'\b(?:car|jeep|buggy|truck|4x4|suv)\b', 'Voitures et 4×4'),
+]
+
+
 def product_department(source, name):
+    if source == 'Electric Ride On Vehicles':
+        for pattern, category in RIDE_ON_TYPES:
+            if re.search(pattern, name, re.IGNORECASE):
+                return 'Véhicules électriques et pièces / ' + category
+        return 'Véhicules électriques et pièces / Autres véhicules électriques'
+
     if source == 'Biurowe i szkolne':
         for pattern, category in SCHOOL_AND_STATIONERY:
             if re.search(pattern, name, re.IGNORECASE):
@@ -218,7 +233,10 @@ def record(product):
 
 
 def recommended_age(product):
-    if not product['category'].startswith('Jeux et jouets / '):
+    category = product['category']
+    if not category.startswith(('Jeux et jouets / ', 'Véhicules électriques et pièces / ')):
+        return None
+    if category.endswith(' / Pièces pour véhicules électriques'):
         return None
     recommendations = set()
     for label, value in product['specs']:
