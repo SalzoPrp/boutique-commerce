@@ -11,11 +11,13 @@
   const leanSubdepartment = category=>category.split(' / ')[1];
   const results = byId('resultats');
   const suppliers = ['aw','matterhorn','clp','lean'];
-  const names = {aw:'AW',matterhorn:'Matterhorn',clp:'CLP',lean:'Jeux, loisirs et maison'};
+  const names = {aw:'AW',matterhorn:'Matterhorn',clp:'CLP',lean:'Jeux et jouets'};
   const presentation = window.corvianePilotPresentation;
   const departments = {aw:presentation.awDepartment,matterhorn:presentation.matterhornDepartment,
     clp:presentation.clpDepartment,lean:category=>category.split(' / ')[0]};
-  let catalogue = new URLSearchParams(location.search).get('catalogue') === 'lean' ? 'lean' : 'all';
+  const params = new URLSearchParams(location.search);
+  const toyDepartment = 'Jeux et jouets';
+  let catalogue = params.get('catalogue') === 'lean' ? 'lean' : 'all';
   let page = 0;
   let loaded = false;
   let lists = {};
@@ -46,16 +48,24 @@
     lists = Object.fromEntries(data.map((result,index)=>[suppliers[index],result.status === 'fulfilled' ? result.value : []]));
     unavailable = data.flatMap((result,index)=>result.status === 'rejected' ? [names[suppliers[index]]] : []);
     loaded = true;
-    if (catalogue !== 'all') presentation.populateDepartments(department,lists[catalogue].map(p=>departments[catalogue](p.category)));
-    updateLeanSubdepartments();
+    updateDepartments(params.get('rayon'));
     render();
   }
 
+  function updateDepartments(initialDepartment) {
+    const source = catalogue === 'all' ? 'lean' : catalogue;
+    const categories = catalogue === 'lean' ? [] : lists[source].map(p=>departments[source](p.category));
+    presentation.populateDepartments(department,categories);
+    if (categories.includes(initialDepartment)) department.value = initialDepartment;
+    updateLeanSubdepartments();
+  }
+
   function updateLeanSubdepartments() {
-    const active = catalogue === 'lean' && Boolean(department.value);
+    const selected = catalogue === 'lean' ? toyDepartment : department.value;
+    const active = (catalogue === 'lean' || catalogue === 'all') && Boolean(selected);
     byId('sous-rayons-lean').hidden = !active;
     if (active) {
-      const categories = lists.lean.filter(p=>departments.lean(p.category) === department.value)
+      const categories = lists.lean.filter(p=>departments.lean(p.category) === selected)
         .map(p=>leanSubdepartment(p.category)).filter(Boolean);
       presentation.populateDepartments(subdepartment,categories);
     }
@@ -65,12 +75,13 @@
   function render() {
     if (!loaded) return;
     const term = query.value.trim().toLocaleLowerCase('fr');
-    byId('rayons-aw').hidden = catalogue === 'all';
-    byId('mention-prix').hidden = catalogue === 'lean';
-    const included = catalogue === 'all' ? suppliers : [catalogue];
+    byId('rayons-aw').hidden = catalogue === 'lean';
+    const selected = catalogue === 'lean' ? toyDepartment : department.value;
+    const included = catalogue === 'all' ? (selected ? ['lean'] : suppliers) : [catalogue];
+    byId('mention-prix').hidden = included.length === 1 && included[0] === 'lean';
     const matching = included.map(supplier => lists[supplier].filter(p=>
-      (catalogue === 'all' || !department.value || departments[supplier](p.category) === department.value) &&
-      (catalogue !== 'lean' || !department.value || !subdepartment.value || leanSubdepartment(p.category) === subdepartment.value) &&
+      (!selected || departments[supplier](p.category) === selected) &&
+      (supplier !== 'lean' || !subdepartment.value || leanSubdepartment(p.category) === subdepartment.value) &&
       (!term || [p.id,p.sku || p.id,p.name,names[p.supplier],p.supplier === 'lean' ? p.category : ''].some(value=>String(value).toLocaleLowerCase('fr').includes(term)))));
     const items = [];
     if (matching.length === 1) {
@@ -103,8 +114,7 @@
   for (const button of filters) button.addEventListener('click',() => {
     catalogue = button.dataset.catalogue;
     page = 0;
-    if (loaded && catalogue !== 'all') presentation.populateDepartments(department,lists[catalogue].map(p=>departments[catalogue](p.category)));
-    if (loaded) updateLeanSubdepartments();
+    if (loaded) updateDepartments();
     render();
   });
   department.addEventListener('change',() => {page = 0; if (loaded) updateLeanSubdepartments(); render();});

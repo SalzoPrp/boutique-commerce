@@ -85,7 +85,25 @@ TOY_TYPES = [
 ]
 
 
+SCHOOL_AND_STATIONERY = [
+    (r'backpack|school bag|rucksack|plecak|satchel|tornister|shoe bag', 'Articles scolaires / Cartables et sacs'),
+    (r'pencil case|piórnik|federmäppchen', 'Articles scolaires / Trousses'),
+    (r'lunch bag|lunch box|breakfast bag|śniadaniówka', 'Articles scolaires / Sacs et boîtes repas'),
+    (r'calculator|kalkulator|geometry set|set square|protractor|math compass', 'Articles scolaires / Calcul et géométrie'),
+    (r'notebook|notatnik|zeszyt|notizbuch|sketchbook|planner|sticker book|paper pad', 'Papeterie / Cahiers, carnets et papier'),
+    (r'pen\b|pencils?\b|highlighter|marker\b|fineliner|crayons?\b|długopis|ołówek|filzstift', 'Papeterie / Écriture et dessin'),
+    (r'eraser|sharpener|correction tape|correction fluid|gumka|temperówka|korektor', 'Papeterie / Correction et taille-crayons'),
+    (r'folder|binder|document organizer|paper clips|teczka|segregator', 'Papeterie / Classement'),
+    (r'glue|scissors|paper cutter|brush set|paint set|klej|nożyczki', 'Papeterie / Découpage et loisirs créatifs'),
+]
+
+
 def product_department(source, name):
+    if source == 'Biurowe i szkolne':
+        for pattern, category in SCHOOL_AND_STATIONERY:
+            if re.search(pattern, name, re.IGNORECASE):
+                return category
+        return 'Fournitures de bureau / Accessoires'
     current = DEPARTMENTS.get(source, '')
     if source in {'Garden', 'Ogród'} and re.search(r'garden table and bench set', name, re.IGNORECASE):
         return 'Jardin & Extérieur / Mobilier de jardin'

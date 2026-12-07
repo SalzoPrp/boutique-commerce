@@ -21,6 +21,11 @@
     byId('nom').textContent = product.name;
     byId('reference').textContent = 'Réf. ' + product.sku;
     byId('categorie').textContent = product.category;
+    const rayon = product.category.split(' / ')[0];
+    const query = rayon === 'Jeux et jouets' ? {catalogue:'lean'} : {rayon};
+    for (const link of document.querySelectorAll('[data-return-catalogue]')) {
+      link.href = '../?' + new URLSearchParams(query);
+    }
     const stock = product.variants.map(variant=>variant.stock).filter(quantity=>quantity !== null);
     byId('stock').textContent = !stock.length ? 'Disponibilité à confirmer' :
       stock.some(quantity=>quantity>0) ? 'En stock selon le dernier relevé fournisseur' : 'Épuisé selon le dernier relevé fournisseur';
