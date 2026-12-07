@@ -110,7 +110,14 @@
   department.addEventListener('change',() => {page = 0; if (loaded) updateLeanSubdepartments(); render();});
   subdepartment.addEventListener('change',() => {page = 0; render();});
   byId('recherche').addEventListener('submit',event => {event.preventDefault(); page = 0; render();});
-  byId('precedent').addEventListener('click',() => {if (page > 0) page--; render();});
-  byId('suivant').addEventListener('click',() => {page++; render();});
+  function changePage(step) {
+    page += step;
+    render();
+    byId('titre-catalogues').focus({preventScroll:true});
+    window.scrollTo({top:0,behavior:'instant'});
+  }
+
+  byId('precedent').addEventListener('click',() => changePage(-1));
+  byId('suivant').addEventListener('click',() => changePage(1));
   load();
 })();
