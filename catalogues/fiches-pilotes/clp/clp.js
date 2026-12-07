@@ -73,7 +73,7 @@
       const shipping = garden.shippingFor([{product,quantity:1}],code);
       const quantity = garden.lines().find(line => line.product.id === id)?.quantity ?? 0;
       byId('prix').textContent = price === null ? 'Indisponible pour ce pays' : euros(price) + ' TTC';
-      byId('fret').textContent = shipping === null ? 'Fret à confirmer' : 'Fret TTC pour cet article : ' + euros(shipping);
+      byId('fret').textContent = shipping === null ? 'Frais de livraison à confirmer' : 'Frais de livraison TTC pour cet article : ' + euros(shipping);
       status.textContent = price === null ? 'Article indisponible pour ce pays' : stock > 0 ? 'En stock' : 'Rupture de stock';
       add.disabled = price === null || quantity >= Math.min(stock,99);
       options.replaceChildren();
