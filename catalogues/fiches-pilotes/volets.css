@@ -36,3 +36,15 @@
 .corviane-select__options .corviane-select__option:disabled{
   opacity:.55;background:transparent;color:var(--volet-text);cursor:default
 }
+
+/* Couleurs des sélecteurs de variantes des catalogues publics. */
+:is(#options,#taille) + .corviane-select{
+  --volet-bg:#fffaf0;--volet-text:#332610;--volet-border:#aa8542
+}
+:is(#options,#taille) + .corviane-select summary::after{color:#76551e}
+:is(#options,#taille) + .corviane-select .corviane-select__option[aria-pressed=true]{
+  background:#f4dfaa;color:var(--volet-text)
+}
+:is(#options,#taille) + .corviane-select .corviane-select__option:enabled:is(:hover,:focus-visible){
+  background:#edcc83;color:var(--volet-text)
+}
