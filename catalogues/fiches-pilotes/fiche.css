@@ -70,3 +70,33 @@ input,select{width:100%;min-width:0;background:white;color:var(--ink)}
 .product-navigation a:last-child{background:#efb13e;color:#211c17}
 .product-navigation a:hover{background:#f4dfaa}
 .product-navigation a:last-child:hover{background:#f4c466}
+
+.description-panel {
+  margin-block: 1.35rem 0;
+  padding: clamp(1rem, 3vw, 1.65rem);
+  border: 1px solid #a87a31;
+  border-top: 3px solid #a87a31;
+  border-radius: .55rem;
+  background: #fcf8ef;
+  overflow-wrap: anywhere;
+}
+.description-panel:not(:has(> p:not([hidden]))) {
+  display: none;
+}
+.description-panel h2 {
+  margin: 0;
+  padding-bottom: .65rem;
+  border-bottom: 1px solid #dbc297;
+  color: #754f16;
+  font: 600 clamp(1.25rem, 3vw, 1.5rem)/1.25 Georgia, serif;
+}
+.description-panel > p {
+  margin: .85rem 0 0;
+  line-height: 1.65;
+}
+.description-panel > section:not([hidden]) {
+  margin-top: 1.3rem;
+}
+.description-panel dl {
+  margin-bottom: 0;
+}
