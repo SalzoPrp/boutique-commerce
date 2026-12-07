@@ -16,6 +16,20 @@ DIMENSIONS = {
 }
 
 
+def load_departments():
+    departments = {}
+    for line in Path(__file__).with_name('lean-rubriques.txt').read_text(encoding='utf-8').splitlines():
+        if line.startswith('['):
+            department = line[1:-1]
+        elif line:
+            source, label = line.split('|', 1)
+            departments[source] = f'{department} / {label}'
+    return departments
+
+
+DEPARTMENTS = load_departments()
+
+
 class Description(HTMLParser):
     def __init__(self):
         super().__init__()
@@ -73,10 +87,11 @@ def record(product):
                 descriptions[node.get(LANG)].append(body)
     language = next((lang for lang in ('fre', 'eng', 'ger', 'pol') if descriptions.get(lang)), None)
     name = next((names[lang] for lang in ('fre', 'eng', 'ger', 'pol') if lang in names), 'Référence ' + ref)
-    taxonomy = product.find('category_idosell')
     category = product.find('category')
-    path = (taxonomy.get('path') or '') if taxonomy is not None else ''
-    path = path or (category.get('name', '') if category is not None else '')
+    source_category = category.get('name') if category is not None else None
+    if source_category and source_category not in DEPARTMENTS:
+        raise ValueError(f'Rubrique LEAN à classer : {source_category}')
+    path = DEPARTMENTS.get(source_category, 'Autres références / Sans rubrique fournisseur')
     specs = []
     for parameter in product.findall('parameters/parameter'):
         label = DIMENSIONS.get(parameter.get('context_id'))

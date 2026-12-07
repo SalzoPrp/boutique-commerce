@@ -7,27 +7,14 @@
   const filters = Array.from(document.querySelectorAll('[data-catalogue]'));
   const query = byId('q');
   const department = byId('rayon-aw');
+  const subdepartment = byId('sous-rayon-lean');
+  const leanSubdepartment = category=>category.split(' / ')[1];
   const results = byId('resultats');
   const suppliers = ['aw','matterhorn','clp','lean'];
-  const names = {aw:'AW',matterhorn:'Matterhorn',clp:'CLP',lean:'Jeux & jouets'};
+  const names = {aw:'AW',matterhorn:'Matterhorn',clp:'CLP',lean:'LEAN Toys'};
   const presentation = window.corvianePilotPresentation;
-  const leanRayons = {
-    'Remote Control Toys':'Jouets télécommandés', 'Play Vehicles':'Véhicules miniatures',
-    'Riding Toys':'Porteurs et véhicules électriques', 'Games':'Jeux', 'Puzzles':'Puzzles',
-    'Dolls, Playsets & Toy Figures':'Poupées, figurines et univers de jeu',
-    'Art & Drawing Toys':'Loisirs créatifs', 'Educational Toys':'Jouets éducatifs',
-    'Pretend Play':'Jeux d’imitation', 'Baby & Toddler':'Bébé et petite enfance',
-    'Office Supplies':'Papeterie et fournitures', 'Vehicles & Parts':'Pièces et accessoires',
-    'Home & Garden':'Maison et jardin', 'Sporting Goods':'Sports et plein air'
-  };
-  function leanDepartment(category) {
-    const [main,...subcategories] = category.split('>').map(part=>part.trim()).filter(Boolean);
-    if (main !== 'Toys & Games') return leanRayons[main] || main || 'Autres références';
-    const section = subcategories.find(part=>part !== 'Toys');
-    return leanRayons[section] || section || 'Autres jeux et jouets';
-  }
   const departments = {aw:presentation.awDepartment,matterhorn:presentation.matterhornDepartment,
-    clp:presentation.clpDepartment,lean:leanDepartment};
+    clp:presentation.clpDepartment,lean:category=>category.split(' / ')[0]};
   let catalogue = new URLSearchParams(location.search).get('catalogue') === 'lean' ? 'lean' : 'all';
   let page = 0;
   let loaded = false;
@@ -60,7 +47,19 @@
     unavailable = data.flatMap((result,index)=>result.status === 'rejected' ? [names[suppliers[index]]] : []);
     loaded = true;
     if (catalogue !== 'all') presentation.populateDepartments(department,lists[catalogue].map(p=>departments[catalogue](p.category)));
+    updateLeanSubdepartments();
     render();
+  }
+
+  function updateLeanSubdepartments() {
+    const active = catalogue === 'lean' && Boolean(department.value);
+    byId('sous-rayons-lean').hidden = !active;
+    if (active) {
+      const categories = lists.lean.filter(p=>departments.lean(p.category) === department.value)
+        .map(p=>leanSubdepartment(p.category)).filter(Boolean);
+      presentation.populateDepartments(subdepartment,categories);
+    }
+    subdepartment.value = '';
   }
 
   function render() {
@@ -71,7 +70,8 @@
     const included = catalogue === 'all' ? suppliers : [catalogue];
     const matching = included.map(supplier => lists[supplier].filter(p=>
       (catalogue === 'all' || !department.value || departments[supplier](p.category) === department.value) &&
-      (!term || [p.id,p.sku || p.id,p.name,names[p.supplier]].some(value=>String(value).toLocaleLowerCase('fr').includes(term)))));
+      (catalogue !== 'lean' || !department.value || !subdepartment.value || leanSubdepartment(p.category) === subdepartment.value) &&
+      (!term || [p.id,p.sku || p.id,p.name,names[p.supplier],p.supplier === 'lean' ? p.category : ''].some(value=>String(value).toLocaleLowerCase('fr').includes(term)))));
     const items = [];
     if (matching.length === 1) {
       items.push(...matching[0]);
@@ -87,7 +87,7 @@
     results.replaceChildren();
     for (const item of items.slice(start,start + pageSize)) {
       const card = window.corvianePilotPresentation.card({
-        ...item, category:item.supplier === 'lean' ? leanDepartment(item.category) :
+        ...item, category:item.supplier === 'lean' ? item.category :
           [names[item.supplier],departments[item.supplier](item.category)].filter(Boolean).join(' · ')
       });
       card.querySelector('a').href = item.supplier + '/?' + new URLSearchParams({reference:item.id});
@@ -104,9 +104,11 @@
     catalogue = button.dataset.catalogue;
     page = 0;
     if (loaded && catalogue !== 'all') presentation.populateDepartments(department,lists[catalogue].map(p=>departments[catalogue](p.category)));
+    if (loaded) updateLeanSubdepartments();
     render();
   });
-  department.addEventListener('change',() => {page = 0; render();});
+  department.addEventListener('change',() => {page = 0; if (loaded) updateLeanSubdepartments(); render();});
+  subdepartment.addEventListener('change',() => {page = 0; render();});
   byId('recherche').addEventListener('submit',event => {event.preventDefault(); page = 0; render();});
   byId('precedent').addEventListener('click',() => {if (page > 0) page--; render();});
   byId('suivant').addEventListener('click',() => {page++; render();});

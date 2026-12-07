@@ -1,0 +1,104 @@
+[Jeux et jouets]
+Aircrafts|Avions et hélicoptères
+Baby Doll Strollers|Poussettes pour poupées
+Bathing Tools|Jouets de bain
+Beauty Sets|Jeux de beauté
+Blackboards|Tableaux pour enfants
+Blocks|Jeux de construction
+Cars|Voitures miniatures
+Costumes & Gadgets|Déguisements et accessoires
+Dinosaurs|Dinosaures
+Doctor Sets|Jeux de docteur
+Dolls, Houses, Strollers|Poupées, maisons et poussettes
+Figures|Figurines
+Games|Jeux de société et d’adresse
+Infants|Jouets d’éveil
+Interactive Pets|Animaux interactifs
+Karty|Jeux de cartes
+Kitchens & Appliances|Cuisines et appareils d’imitation
+Kosmos|Espace
+Maty do tańczenia|Tapis de danse
+Motorbikes|Motos miniatures
+Motory|Motos miniatures
+Musical Instruments|Instruments de musique
+Piłki do suchych basenów|Balles pour piscines à balles
+Plush Toys|Peluches
+Projectors|Projecteurs pour enfants
+Puzzles|Puzzles
+R/C Models|Modèles radiocommandés
+Railway Train Sets|Trains et circuits
+Roboty|Robots
+Rocking Horses|Chevaux à bascule
+Samochody|Voitures miniatures
+Samoloty i helikoptery|Avions et hélicoptères
+Ships|Bateaux miniatures
+Shop|Jeux de marchande
+Soap Bubbles|Bulles de savon
+Toy Guns|Pistolets-jouets
+Toys|Autres jouets
+Tractors|Tracteurs miniatures
+Układanki|Puzzles
+Vehicle Sets|Coffrets de véhicules
+Wooden Toys|Jouets en bois
+Zabawki R/C|Modèles radiocommandés
+Zabawki do kąpieli|Jouets de bain
+Zabawki drewniane|Jouets en bois
+[Loisirs créatifs et éducatifs]
+Beads, Rubber Bands, Ornaments|Perles et accessoires créatifs
+Creative Toys|Loisirs créatifs
+DIY|Kits de création
+Educational Toys|Jouets éducatifs
+Mikroskopy, teleskopy|Microscopes et télescopes
+[Véhicules électriques et pièces]
+Electric Ride On Vehicles|Véhicules électriques pour enfants
+Spare Parts for Ride Ons|Pièces pour véhicules électriques
+[Sport et plein air]
+Baskets|Paniers de basket
+Bicycles|Vélos
+Goals|Buts de football
+Gokarts|Karts à pédales
+Hobby horse|Chevaux bâtons
+Piłki|Ballons
+Place zabaw|Aires de jeux
+Push Along Ride Ons|Porteurs
+Sanki i ślizgi|Luges et accessoires de glisse
+Spare Parts for Trampolines|Pièces pour trampolines
+Sport|Articles de sport
+Touristic|Camping et randonnée
+Trampolines|Trampolines
+Tricycles|Tricycles
+[Piscines et activités aquatiques]
+Akcesoria basenowe|Accessoires de piscine
+Akcesoria do nurkowania|Accessoires de plongée
+Akcesoria do pływania|Accessoires de natation
+Baseny dmuchane|Piscines gonflables
+Baseny rozporowe|Piscines autoportantes
+Baseny stelażowe|Piscines tubulaires
+Materace|Matelas et accessoires gonflables
+Swimming Pools|Piscines
+[École et bureau]
+Biurowe i szkolne|Fournitures scolaires et de bureau
+Akcesoria komputerowe|Accessoires informatiques
+[Maison, jardin et animaux]
+Akcesoria domowe|Accessoires pour la maison
+Akcesoria dla zwierząt|Accessoires pour animaux
+Fotele|Fauteuils
+Garden|Jardin
+Narzędzia|Outils
+Ogród|Jardin
+Sejfy i kasetki|Coffres et cassettes de sécurité
+Wiatraczki|Ventilateurs
+[Fêtes, décoration et emballage]
+Akcesoria do pakowania|Accessoires d’emballage
+Christmas Trees|Sapins de Noël
+Dekoracje świątecznie|Décorations de fête
+Ozdoby|Ornements
+Torebki prezentowe|Sacs cadeaux
+Wielkanoc|Pâques
+[Accessoires divers]
+*Kategoria tymczasowa|Rubrique fournisseur provisoire
+Akcesoria Kosmetyczne|Accessoires cosmétiques
+Akcesoria militarne|Accessoires militaires
+Akcesoria samochodowe|Accessoires automobiles
+Breloki|Porte-clés
+Skarbonki|Tirelires
