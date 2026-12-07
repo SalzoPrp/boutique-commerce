@@ -11,7 +11,7 @@
   const leanSubdepartment = category=>category.split(' / ')[1];
   const results = byId('resultats');
   const suppliers = ['aw','matterhorn','clp','lean'];
-  const names = {aw:'AW',matterhorn:'Matterhorn',clp:'CLP',lean:'LEAN Toys'};
+  const names = {aw:'AW',matterhorn:'Matterhorn',clp:'CLP',lean:'Jeux, loisirs et maison'};
   const presentation = window.corvianePilotPresentation;
   const departments = {aw:presentation.awDepartment,matterhorn:presentation.matterhornDepartment,
     clp:presentation.clpDepartment,lean:category=>category.split(' / ')[0]};
@@ -38,7 +38,7 @@
           price:cents === null ? 'Indisponible en Belgique' : euros(cents),supplier:'clp'};
       })),
       fetch('lean/data/index.json').then(response=>{
-        if (!response.ok) throw new Error('Catalogue LEAN indisponible');
+        if (!response.ok) throw new Error('Catalogue indisponible');
         return response.json();
       }).then(rows=>rows.map(([id,sku,name,category,[cover,...fallbackPhotos]])=>
         ({id,sku,name,category,cover,fallbackPhotos,price:'Prix à vérifier',supplier:'lean'})))
