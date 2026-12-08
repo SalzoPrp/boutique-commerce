@@ -123,6 +123,7 @@
     byId('mention-prix').hidden = included.length === 1 && included[0] === 'lean';
     const matching = included.map(supplier => lists[supplier].filter(p=>
       (!selected || departments[supplier](p.category) === selected) &&
+      (selected !== rideOnDepartment || subdepartment.value === rideOnParts || leanSubdepartment(p.category) !== rideOnParts) &&
       (!showAge || !ageFilter.value || (leanSubdepartment(p.category) !== rideOnParts && matchesAge(p.age))) &&
       (supplier !== 'lean' || !subdepartment.value || leanSubdepartment(p.category) === subdepartment.value) &&
       (!term || [p.id,p.sku || p.id,p.name,names[p.supplier],p.supplier === 'lean' ? p.category : ''].some(value=>String(value).toLocaleLowerCase('fr').includes(term)))));
