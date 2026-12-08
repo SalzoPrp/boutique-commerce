@@ -27,63 +27,20 @@
   let lists = {};
   let unavailable = [];
 
-  const vocabulary = [
-    ['ballon','ballons','ball','balls','football','soccer','basketball','balloon','balloons'],
-    ['balle','balles','ball','balls'],
-    ['gonflable','gonflables','inflatable'],
-    ['poupée','poupées','poupee','doll','dolls','lalka','lalki'],
-    ['peluche','peluches','plush','cuddly','stuffed'],
-    ['voiture','voitures','car','cars','samochod','samochody'],
-    ['camion','camions','truck','trucks','lorry'],
-    ['tracteur','tracteurs','tractor','tractors'],
-    ['pelleteuse','pelleteuses','excavatrice','excavatrices','excavator','excavators','digger','diggers','koparka'],
-    ['moto','motos','motorcycle','motorbike'],
-    ['avion','avions','plane','airplane','aircraft','samolot'],
-    ['hélicoptère','hélicoptères','helicopter'],
-    ['bateau','bateaux','boat','boats','ship','ships'],
-    ['télécommandé','télécommandée','télécommande','rc','remote'],
-    ['train','trains','railway'],
-    ['dinosaure','dinosaures','dinosaur','dinosaurs'],
-    ['licorne','licornes','unicorn','unicorns'],
-    ['robot','robots','roboty'],
-    ['puzzle','puzzles','jigsaw','ukladanka','ukladanki'],
-    ['construction','blocks','bricks','klocki'],
-    ['cuisine','cuisines','kitchen','kitchens'],
-    ['jeu','jeux','game','games','gra','gry'],
-    ['jouet','jouets','toy','toys','zabawka','zabawki'],
-    ['bébé','bébés','baby','infant','toddler'],
-    ['bois','wood','wooden','drewniane'],
-    ['ours','nounours','teddy','bear'],
-    ['chien','chiens','dog','dogs','pies'],
-    ['chat','chats','cat','cats','kot'],
-    ['trottinette','trottinettes','scooter'],
-    ['vélo','vélos','bike','bicycle'],
-    ['draisienne','draisiennes','balance bike'],
-    ['piscine','piscines','pool','pools'],
-    ['luge','luges','traîneau','traîneaux','sled','sleds','sledge','sledges','sleigh','sanki','sledding'],
-    ['bâton sauteur','bâtons sauteurs','pogo stick','jumping stick'],
-    ['volant','volants','steering wheel'],
-    ['clips de carrosserie','clip de carrosserie','car clip','car clips'],
-    ['balançoire','balançoires','swing','swings'],
-    ['toboggan','toboggans','slide','slides'],
-    ['cerf volant','kite','kites'],
-    ['cahier','cahiers','notebook','notebooks','zeszyt'],
-    ['stylo','stylos','pen','pens','dlugopis'],
-    ['crayon','crayons','pencil','pencils','crayon'],
-    ['trousse','trousses','pencil case','piornik'],
-    ['classeur','classeurs','binder','binders','folder'],
-    ['cartable','cartables','backpack','satchel','plecak'],
-    ['gomme','gommes','eraser','erasers'],
-    ['table','tables','table'],
-    ['fauteuil','fauteuils','chair','armchair'],
-    ['coiffeuse','coiffeuses','dressing table'],
-    ['souris','mouse'],
-    ['enceinte','enceintes','speaker','speakers']
-  ];
+  let multilingual = {vocabulary:[], categories:{}, supplierCategories:{}, productCategories:{}};
   const normalize = value => String(value ?? '').toLowerCase().normalize('NFD')
     .replace(/\p{M}/gu,'').replace(/[^a-z0-9]+/g,' ').trim();
-  const searchAliases = new Map(vocabulary.flatMap(group => group.map(term =>
-    [normalize(term), group.map(normalize)])));
+  const searchAliases = new Map();
+
+  function registerSearchVocabulary() {
+    for (const group of multilingual.vocabulary) {
+      const terms = group.map(normalize).filter(Boolean);
+      for (const term of terms) {
+        searchAliases.set(term, [...new Set([...(searchAliases.get(term) ?? []), ...terms])]);
+      }
+    }
+  }
+
   const searchText = new WeakMap();
 
   function compileSearch(value) {
@@ -98,14 +55,24 @@
   function matchesSearch(product, search) {
     if (!search.phrase) return true;
     if (!searchText.has(product)) {
+      const departmentName = departments[product.supplier](product.category);
+      const labels = multilingual.categories[product.supplier] ?? {};
+      const supplierLabels = product.supplier === 'lean'
+        ? (multilingual.productCategories[product.id] ?? []).flatMap(id=>multilingual.supplierCategories[id] ?? [])
+        : [];
       searchText.set(product, normalize([product.id,product.sku,product.name,names[product.supplier],
-        product.category,departments[product.supplier](product.category)].join(' ')));
+        product.category,departmentName,...(labels[product.category] ?? []),...(labels[departmentName] ?? []),
+        ...supplierLabels].join(' ')));
     }
     const text = searchText.get(product);
     return (!search.known && text.includes(search.phrase)) || search.patterns.every(group=>group.some(pattern=>pattern.test(text)));
   }
 
   async function load() {
+    const vocabularyRequest = fetch('recherche-multilingue.json').then(response=>{
+      if (!response.ok) throw new Error('Dictionnaire de recherche indisponible');
+      return response.json();
+    }).catch(()=>multilingual);
     const data = await Promise.allSettled([
       basket.aw().then(rows => window.corvianePilotPresentation.orderAw(rows).map(p=>{
         const [cover,...fallbackPhotos] = window.corvianePilotPresentation.awPhotos(p);
@@ -127,6 +94,8 @@
       }).then(rows=>rows.map(([id,sku,name,category,[cover,...fallbackPhotos],age])=>
         ({id,sku,name,category,cover,fallbackPhotos,age,price:'Prix à vérifier',supplier:'lean'})))
     ]);
+    multilingual = await vocabularyRequest;
+    registerSearchVocabulary();
     lists = Object.fromEntries(data.map((result,index)=>[suppliers[index],result.status === 'fulfilled' ? result.value : []]));
     unavailable = data.flatMap((result,index)=>result.status === 'rejected' ? [names[suppliers[index]]] : []);
     loaded = true;

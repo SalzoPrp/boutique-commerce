@@ -108,6 +108,8 @@ RIDE_ON_TYPES = [
 
 
 def product_department(source, name):
+    if source in {'R/C Models', 'Zabawki R/C'} and re.search(r'\b(?:drone|drones|dron|drony|quadcopter)\b', name, re.IGNORECASE):
+        return 'Jeux et jouets / Drones'
     if source == 'Narzędzia' and re.search(r'\bcar clips?\b', name, re.IGNORECASE):
         return 'Auto & Moto / Accessoires auto'
     if source == 'Electric Ride On Vehicles':
