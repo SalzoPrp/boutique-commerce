@@ -178,7 +178,6 @@
     if (requestedDepartment === params.get('rayon') && categoryChoices.has(initialCategory)) {
       subdepartment.value = initialCategory;
       subdepartment.dispatchEvent(new Event('corviane-select-sync'));
-      byId('categories-rayon').open = true;
     }
     showVisibleDepartments();
     render();
@@ -216,8 +215,8 @@
   function updateLeanSubdepartments() {
     const selected = catalogue === 'lean' ? toyDepartment : department.value;
     const active = (catalogue === 'lean' || catalogue === 'all') && Boolean(selected);
-    byId('sous-rayons-lean').hidden = !active;
-    byId('categories-rayon').hidden = !active;
+    const supplierCategories = catalogue !== 'all' && catalogue !== 'lean';
+    byId('categories-rayon').hidden = !active && !supplierCategories;
     categoryChoices.clear();
     if (active) {
       const shared = catalogue === 'all' && sharedDepartments.has(selected);
@@ -239,6 +238,13 @@
           subdepartment.value = value;
           subdepartment.dispatchEvent(new Event('change'));
         });
+    } else if (supplierCategories) {
+      showOptionButtons(byId('liens-categories'), Array.from(department.options, option=>
+        [option.value,option.value ? option.text : 'Tous']), value=>{
+        department.value = value;
+        page = 0;
+        render();
+      });
     }
     resetFilter(subdepartment);
   }
@@ -289,7 +295,6 @@
   function render() {
     if (!loaded) return;
     const search = compileSearch(query.value);
-    byId('rayons-aw').hidden = catalogue === 'lean';
     const selected = catalogue === 'lean' ? toyDepartment : department.value;
     const showAge = selected === toyDepartment ||
       (selected === rideOnDepartment && subdepartment.value !== rideOnParts);
@@ -337,8 +342,9 @@
     byId('compte').textContent = status + (unavailable.length ? ' Indisponible : ' + unavailable.join(', ') + '.' : '');
     byId('precedent').disabled = page === 0;
     byId('suivant').disabled = page + 1 >= pages;
+    const activeCategory = catalogue !== 'all' && catalogue !== 'lean' ? department.value : subdepartment.value;
     for (const button of byId('liens-categories').children) {
-      button.setAttribute('aria-pressed',String(button.dataset.optionValue === subdepartment.value));
+      button.setAttribute('aria-pressed',String(button.dataset.optionValue === activeCategory));
     }
     for (const button of byId('liens-rayons').children) {
       button.setAttribute('aria-pressed',String(catalogue === 'all' && button.dataset.optionValue === selected));
