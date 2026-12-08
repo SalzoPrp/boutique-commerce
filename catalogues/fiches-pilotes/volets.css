@@ -61,3 +61,11 @@
   background:#edcc83;color:var(--volet-text)
 }
 article>.variant-choice .corviane-select__options{position:static}
+
+.corviane-select--search .corviane-select__options{max-height:min(52vh,26rem)}
+.corviane-select__search{
+  position:sticky;top:-.2rem;z-index:1;display:grid;gap:.22rem;padding:.3rem;
+  background:var(--volet-bg);border-bottom:1px solid var(--volet-border)
+}
+.corviane-select__search input{padding:.44rem .6rem;border-color:var(--volet-border)}
+.corviane-select__search small{font-size:.8rem;color:var(--volet-text)}

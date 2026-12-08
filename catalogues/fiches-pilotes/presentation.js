@@ -314,6 +314,7 @@
     label.append(title);
     const select = document.createElement('select');
     select.setAttribute('aria-label',family.label);
+    if (family === awFamilies.get('AWFO')) select.dataset.optionSearch = 'parfums';
     const ordered = [...variants].sort((a,b)=>awVariant(a).option.localeCompare(awVariant(b).option,'fr'));
     for (const variant of ordered) {
       const id = variant.sku ?? variant.id;

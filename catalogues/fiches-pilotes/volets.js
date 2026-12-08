@@ -10,6 +10,40 @@
     choices.className = 'corviane-select__options';
     choices.setAttribute('role','group');
     choices.setAttribute('aria-label',labelText);
+    const searchLabel = select.dataset.optionSearch;
+    const entries = searchLabel ? document.createElement('div') : choices;
+    if (searchLabel) {
+      control.classList.add('corviane-select--search');
+      const header = document.createElement('div');
+      header.className = 'corviane-select__search';
+      const query = document.createElement('input');
+      query.type = 'search';
+      query.placeholder = 'Rechercher un parfum';
+      query.setAttribute('aria-label',query.placeholder);
+      const count = document.createElement('small');
+      count.setAttribute('aria-live','polite');
+      const normalize = value => value.normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase('fr');
+      function filter() {
+        const term = normalize(query.value.trim());
+        let visible = 0;
+        for (const button of entries.children) {
+          button.hidden = !normalize(button.textContent).includes(term);
+          if (!button.hidden) visible++;
+        }
+        count.textContent = term ? visible + ' sur ' + select.options.length + ' ' + searchLabel
+          : select.options.length + ' ' + searchLabel;
+      }
+      query.addEventListener('input',filter);
+      control.addEventListener('toggle',() => {
+        if (!control.open) {
+          query.value = '';
+          filter();
+        }
+      });
+      header.append(query,count);
+      choices.append(header,entries);
+      filter();
+    }
     control.append(trigger,choices);
     select.after(control);
     select.classList.add('corviane-native-control');
@@ -26,7 +60,7 @@
       trigger.tabIndex = select.disabled ? -1 : 0;
       control.hidden = select.hidden;
       if (select.disabled || select.hidden) close();
-      [...choices.children].forEach((choice,index) => {
+      [...entries.children].forEach((choice,index) => {
         choice.setAttribute('aria-pressed',String(index === select.selectedIndex));
       });
     }
@@ -50,7 +84,7 @@
         });
         return button;
       });
-      choices.replaceChildren(...buttons);
+      entries.replaceChildren(...buttons);
       sync();
     }
     select.addEventListener('change',sync);
@@ -66,7 +100,8 @@
         return;
       }
       if (select.disabled || !['ArrowDown','ArrowUp','Home','End'].includes(event.key)) return;
-      const available = Array.from(choices.querySelectorAll('button:not(:disabled)'));
+      if (event.target.matches('input') && ['Home','End'].includes(event.key)) return;
+      const available = Array.from(entries.querySelectorAll('button:not(:disabled):not([hidden])'));
       if (!available.length) return;
       event.preventDefault();
       control.open = true;
