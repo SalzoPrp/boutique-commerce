@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Mon panier | CORVIANE</title>
+<link rel="stylesheet" href="fiche.css"><link rel="stylesheet" href="volets.css">
+<style>
+.panier-prive{max-width:54rem;margin:auto}
+.panier-prive section{padding:1rem 1.25rem;border:1px solid #aa8542;border-radius:.45rem;margin:1rem 0;background:#fffaf0}
+.panier-prive h2{color:#714b11;font-size:1.2rem}
+.panier-prive li{margin:.65rem 0}
+.panier-prive .quantite{display:inline-flex;align-items:center;gap:.45rem;margin-left:.5rem}
+.panier-prive .quantite button{min-width:2.4rem;min-height:2.4rem}
+</style></head>
+<body><header><div class="brand"><a href="./">CORVIANE</a></div></header>
+<main class="panier-prive"><nav><a href="./">← Continuer mes achats</a></nav>
+<h1>Mon panier</h1>
+<p id="statut-panier" role="status">Chargement du panier…</p>
+<section id="articles-lean" hidden>
+<h2>Lean Toys</h2>
+<ul id="lignes-lean"></ul>
+<p id="statut-prix-lean">Prix et livraison à confirmer.</p>
+</section>
+<section id="articles-chiffres" hidden>
+<h2>Autres catalogues</h2>
+<ul id="lignes-chiffrees"></ul>
+<p id="statut-devis" role="status"></p>
+<div class="actions"><a href="../checkout.html">Vérifier les articles des autres catalogues</a></div>
+</section>
+</main>
+<script src="../panier-matterhorn.js" defer></script><script src="../panier-commun.js" defer></script>
+<script src="presentation.js" defer></script><script src="panier-lean.js" defer></script><script src="panier.js" defer></script>
+</body></html>

@@ -385,9 +385,9 @@
       return response.json();
     }).catch(()=>multilingual);
     const data = await Promise.allSettled([
-      basket.aw().then(rows => window.corvianePilotPresentation.orderAw(rows).map(p=>{
+      basket.aw().then(presentation.awFrenchProducts).then(rows => presentation.orderAw(rows).map(p=>{
         const [cover,...fallbackPhotos] = window.corvianePilotPresentation.awPhotos(p);
-        return {id:p.sku,name:p.name,category:p.category,cover,fallbackPhotos,price:euros(p.cents),stock:p.stock,active:p.active,supplier:'aw'};
+        return {id:p.sku,name:p.name,originalName:p.originalName,category:p.category,cover,fallbackPhotos,price:euros(p.cents),stock:p.stock,active:p.active,supplier:'aw'};
       })),
       Promise.all([basket.matterhorn(),window.corvianePilotPresentation.loadMatterhornPhotoReferences()]).then(([rows,references]) =>
         presentation.spreadProducts(rows, row=>departments.matterhorn(row[6]), row=>row[3]>0).map(([id,name,cents,,,fashionType,category,source])=>{

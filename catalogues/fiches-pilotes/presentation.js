@@ -1,5 +1,22 @@
 (() => {
   const awBase = new URL('../catalogue-aw/', document.currentScript.src);
+  const awFrenchBase = new URL('aw/fr/',document.currentScript.src);
+  let awFrenchTitleRequest;
+  async function awFrenchProducts(products) {
+    awFrenchTitleRequest ??= fetch(new URL('titres.json',awFrenchBase)).then(response=>{
+      if (!response.ok) throw new Error('Titres AW indisponibles');
+      return response.json();
+    });
+    const titles = await awFrenchTitleRequest;
+    return products.map(product=>({...product,originalName:product.name,name:titles[product.sku] ?? product.name}));
+  }
+
+  async function awFrenchDetails(product) {
+    const response = await fetch(new URL(product.detailPage + '.json',awFrenchBase));
+    if (!response.ok) throw new Error('Description AW indisponible');
+    return (await response.json())[product.sku];
+  }
+
   function awPhotos(product,detail) {
     return [...new Set([product.cover,...(product.photos ?? []),...(detail?.photos ?? [])]
       .filter(Boolean).map(source=>new URL(source,awBase).href))];
@@ -348,7 +365,7 @@
     return item;
   }
 
-  window.corvianePilotPresentation = {gallery,card,awVariant,groupAwVariants,awVariantSelect,awVariantCard,awPhotos,awDepartment,clpDepartment,matterhornDepartment,populateDepartments,spreadProducts,loadMatterhornPhotoReferences,matterhornPhotos,orderAw};
+  window.corvianePilotPresentation = {gallery,card,awFrenchProducts,awFrenchDetails,awVariant,groupAwVariants,awVariantSelect,awVariantCard,awPhotos,awDepartment,clpDepartment,matterhornDepartment,populateDepartments,spreadProducts,loadMatterhornPhotoReferences,matterhornPhotos,orderAw};
   for (const container of document.querySelectorAll('.photos[data-gallery]')) {
     const urls = Array.from(container.querySelectorAll('img'), image => image.getAttribute('src'));
     gallery(container, urls, document.querySelector('h1').textContent);

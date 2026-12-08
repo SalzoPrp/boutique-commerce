@@ -13,7 +13,9 @@
 <div class="fiche" id="fiche" hidden>
 <section aria-label="Photos du produit" class="photos" id="photos"></section>
 <section class="card-text"><h1 id="nom"></h1><p id="reference"></p><p id="categorie"></p>
-<p>Prix à vérifier</p><p id="stock"></p>
+<p id="prix-lean">Prix à vérifier</p><p id="stock"></p>
+<div class="actions"><button id="ajouter" class="add-to-cart" type="button" disabled>Ajouter au panier</button><a href="../panier.html">Vérifier ma commande</a></div>
+<p role="status" id="panier-message" hidden></p>
 <div class="tools fiche-language" translate="no">
 <label for="langue-fiche">Langue de la fiche</label>
 <select id="langue-fiche">
@@ -28,4 +30,4 @@
 </section>
 </section></div><p role="status" id="message">Chargement de la fiche…</p>
 </main><script src="../../loupe-photo.js" defer></script><script src="../presentation.js" defer></script>
-<script src="lean.js" defer></script><script src="../volets.js" defer></script></body></html>
+<script src="../../../basket-notice.js" defer></script><script src="../panier-lean.js" defer></script><script src="lean.js" defer></script><script src="../volets.js" defer></script></body></html>

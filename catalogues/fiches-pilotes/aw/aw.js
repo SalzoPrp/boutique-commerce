@@ -21,7 +21,7 @@
       const term = query.value.trim().toLocaleLowerCase('fr');
       const matches = products.filter(product =>
         (!department.value || awDepartment(product.category) === department.value) &&
-        (!term || [product.sku, product.name, awVariant(product)?.option ?? ''].some(value => value.toLocaleLowerCase('fr').includes(term))));
+        (!term || [product.sku, product.name, product.originalName, awVariant(product)?.option ?? ''].some(value => value.toLocaleLowerCase('fr').includes(term))));
       const cards = groupAwVariants(matches,products);
       const pages = Math.ceil(cards.length / pageSize);
       const start = page * pageSize;
@@ -79,14 +79,19 @@
       });
       byId('reference').after(selector);
     }
-    showText('description', product.description);
+    const details = await window.corvianePilotPresentation.awFrenchDetails(product).catch(()=>null);
+    const [description,materials,dimensions] = details ?? [];
+    showText('description', description || (details
+      ? 'Description indisponible chez le fournisseur.' : 'La description française est temporairement indisponible.'));
+    showText('materiaux', materials && 'Matières : ' + materials);
+    showText('dimensions', dimensions && 'Dimensions : ' + dimensions);
     renderPhotos(product);
     const add = byId('ajouter');
     const rememberCountry = () => {
       const current = byId('pays-fiche').value;
       try { localStorage.setItem('corviane_clp_country',current); } catch { /* Continue without persistence. */ }
     };
-    byId('fiche').querySelector('a[href$="checkout.html"]').addEventListener('click',rememberCountry);
+    byId('fiche').querySelector('[data-order-review]').addEventListener('click',rememberCountry);
     const stock = byId('stock');
     const max = product.active ? Math.min(product.stock, 99) : 0;
     const currentQuantity = () => basket.awLines(products).find(line => line.product.sku === product.sku)?.quantity ?? 0;
@@ -142,13 +147,10 @@
       const detail = (await response.json())[product.sku];
       if (!detail) return;
       renderPhotos(product, detail);
-      showText('description', detail.description);
-      showText('materiaux', detail.materials && 'Matières : ' + detail.materials);
-      showText('dimensions', detail.dimensions && 'Dimensions : ' + detail.dimensions);
     } catch { /* The catalogue photos and description remain available. */ }
   }
 
-  basket.aw().then(products => {
+  basket.aw().then(window.corvianePilotPresentation.awFrenchProducts).then(products => {
     message.hidden = true;
     if (sku === null) return showCatalogue(window.corvianePilotPresentation.orderAw(products));
     const product = products.find(item => item.sku === sku);

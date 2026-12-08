@@ -64,6 +64,20 @@
     const stock = product.variants.map(variant=>variant.stock).filter(quantity=>quantity !== null);
     byId('stock').textContent = !stock.length ? 'Disponibilité à confirmer' :
       stock.some(quantity=>quantity>0) ? 'En stock selon le dernier relevé fournisseur' : 'Épuisé selon le dernier relevé fournisseur';
+    const basket = window.corvianeLeanBasket;
+    const add = byId('ajouter');
+    const syncBasket = () => {add.disabled = (basket.entries().get(ref) ?? 0) >= basket.limit(product);};
+    add.addEventListener('click',()=>{
+      const next = (basket.entries().get(ref) ?? 0) + 1;
+      if (next > basket.limit(product)) return syncBasket();
+      byId('panier-message').hidden = basket.setQuantity(ref,next);
+      if (byId('panier-message').hidden) window.showCorvianeBasketNotice('Ajouté au panier');
+      else byId('panier-message').textContent = 'Le panier n’a pas pu être mis à jour.';
+      syncBasket();
+    });
+    syncBasket();
+    window.addEventListener('storage',event=>{if (event.key === basket.key || event.key === null) syncBasket();});
+    window.addEventListener('pageshow',syncBasket);
     const description = byId('description');
     description.lang = {fre:'fr',eng:'en',ger:'de',pol:'pl'}[product.language] || 'fr';
     description.textContent = product.description || 'Description indisponible chez le fournisseur.';

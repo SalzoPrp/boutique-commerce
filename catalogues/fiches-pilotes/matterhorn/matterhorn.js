@@ -63,7 +63,7 @@
       const current = byId('pays-fiche').value;
       try { localStorage.setItem('corviane_clp_country',current); } catch { /* Continue without persistence. */ }
     };
-    byId('fiche').querySelector('a[href$="checkout.html"]').addEventListener('click',rememberCountry);
+    byId('fiche').querySelector('[data-order-review]').addEventListener('click',rememberCountry);
     const status = byId('stock');
     document.title = name + ' | CORVIANE';
     byId('nom').textContent = name;
