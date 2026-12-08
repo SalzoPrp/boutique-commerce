@@ -39,10 +39,11 @@
   const seasonalDepartment = 'Fêtes & emballages cadeaux';
   const sportDepartment = 'Sport & Loisirs';
   const leisureDepartment = 'Loisirs';
+  const musicDepartment = 'Musique';
   const electronicsDepartment = 'Électronique';
   const childInstruments = 'Instruments pour enfants';
   const generalInstruments = 'Instruments pour adultes et tout public';
-  const karaoke = 'Karaoké et micros';
+  const karaoke = 'Karaoké';
   const nightLights = 'Veilleuses et projecteurs';
   const musicalToyCategories = new Map([
     ['3704','Tapis de danse'],['7815','Jeux d’imitation'],['7816','Jeux d’imitation'],
@@ -56,7 +57,7 @@
   ]);
   const sharedDepartments = new Set([
     homeDepartment,gardenDepartment,wellnessDepartment,fashionDepartment,seasonalDepartment,
-    electronicsDepartment,stationeryDepartment,giftSelection,'Animaux','Auto & Moto',sportDepartment,leisureDepartment
+    electronicsDepartment,stationeryDepartment,giftSelection,'Animaux','Auto & Moto',sportDepartment,leisureDepartment,musicDepartment
   ]);
   const giftCategories = ['Coffrets bien-être et soins','Bijoux et accessoires','Maison et décoration','Autres coffrets'];
   const giftSet = /\b(?:gift sets?|gift boxes? (?:with|of)|coffrets? cadeaux?|coffrets? (?:de|d’) (?:soins|bain)|cadeaux? à offrir|hamper)\b/i;
@@ -76,7 +77,7 @@
     ['Fragrance',[homeDepartment,'Parfums d’intérieur']],
     ['Jewellery',[fashionDepartment,'Bijoux']],
     ['Pet Accessories',['Animaux','Accessoires pour animaux']],
-    ['Musical Instruments',[leisureDepartment,generalInstruments]],
+    ['Musical Instruments',[musicDepartment,generalInstruments]],
     ['Bags & Accessories',[fashionDepartment,'Sacs et portefeuilles']],
     ['Clothing',[fashionDepartment,'Vêtements']]
   ]);
@@ -115,12 +116,11 @@
       } else if (category === sportDepartment + ' / Instruments de musique') {
         const toy = musicalToyCategories.get(product.id);
         if (toy) location = [toyDepartment,toy];
-        else if (/\b(?:microphone karaoke|karaoke|microphone with a stand|microphone with stand)\b/i.test(name)) location = [leisureDepartment,karaoke];
-        else location = [leisureDepartment,/tongue drum|harmonica for beginners/i.test(name) ? generalInstruments : childInstruments];
+        else if (/\b(?:microphone karaoke|karaoke|microphone with a stand|microphone with stand)\b/i.test(name)) location = [musicDepartment,karaoke];
+        else location = [musicDepartment,/tongue drum|harmonica for beginners/i.test(name) ? generalInstruments : childInstruments];
       } else if (category === electronicsDepartment + ' / Audio') {
         if (/night light|star projector/i.test(name)) location = inHome(nightLights);
-        else if (/karaoke|microphone/i.test(name)) location = [leisureDepartment,karaoke];
-        else location = [leisureDepartment,'Écoute et son'];
+        else if (/karaoke|microphone/i.test(name)) location = [musicDepartment,karaoke];
       } else if (location[0] === fashionDepartment) {
         if (location[1] === 'Chaussures') location[1] = /slippers/i.test(name) ? 'Chaussons' : 'Autres chaussures';
         if (location[1] === 'Accessoires') location[1] = 'Accessoires de mode';
@@ -235,9 +235,7 @@
     ])],
     [leisureDepartment,new Map([
       ['Loisirs créatifs',['Loisirs créatifs','Kits de création','Perles et accessoires créatifs']],
-      ['Loisirs éducatifs',['Jouets éducatifs','Microscopes et télescopes']],
-      ['Instruments de musique',[childInstruments,generalInstruments]],
-      ['Karaoké et audio',[karaoke,'Écoute et son']]
+      ['Loisirs éducatifs',['Jouets éducatifs','Microscopes et télescopes']]
     ])],
     [poolDepartment,new Map([
       ['Piscines et spas',['Piscines','Piscines autoportantes','Piscines gonflables','Piscines tubulaires','Spas gonflables']],
