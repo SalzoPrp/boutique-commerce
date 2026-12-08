@@ -106,7 +106,7 @@
       subdepartment.dispatchEvent(new Event('corviane-select-sync'));
       byId('categories-rayon').open = true;
     }
-    showOtherDepartments();
+    showVisibleDepartments();
     render();
   }
 
@@ -166,12 +166,12 @@
     resetFilter(subdepartment);
   }
 
-  function showOtherDepartments() {
+  function showVisibleDepartments() {
     const direct = new Set([toyDepartment,...filters.map(button=>button.dataset.rayon)]);
     const other = [...new Set(lists.lean.map(product=>departments.lean(product.category)))]
       .filter(label=>!direct.has(label) && label !== 'À vérifier')
       .sort((a,b)=>a.localeCompare(b,'fr'));
-    byId('autres-rayons').hidden = !other.length;
+    byId('rayons-visibles').hidden = !other.length;
     showOptionButtons(byId('liens-rayons'),other.map(label=>[label,label]),label=>{
       clearTimeout(searchTimer);
       catalogue = 'all';

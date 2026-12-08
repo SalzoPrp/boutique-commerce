@@ -5,8 +5,8 @@
 <link rel="stylesheet" href="fiche.css"><link rel="stylesheet" href="../loupe-photo.css"><link rel="stylesheet" href="volets.css">
 <style>.catalogue-filters{margin-bottom:1rem;align-items:stretch}.catalogue-filters button[aria-pressed=true]{background:#080808;color:#f4c466;border-color:#080808}.catalogue-header{margin-bottom:1rem}.catalogue-header label{flex:none}.catalogue-header input{flex:1 1 15rem;width:auto}
 @media (min-width: 640px){.catalogue-header{display:grid;grid-template-columns:minmax(0,1fr) auto;max-width:42rem}.catalogue-header label{grid-column:1 / -1}.catalogue-header input{width:100%}}
-#autres-rayons,#categories-rayon{margin:.65rem 0;color:#754f16}
-#autres-rayons summary,#categories-rayon summary{cursor:pointer;width:fit-content;font-weight:600}
+#categories-rayon{margin:.65rem 0;color:#754f16}
+#categories-rayon summary{cursor:pointer;width:fit-content;font-weight:600}
 .catalogue-options{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
 .catalogue-options button{background:#fcf8ef;color:#754f16;border-color:#a87a31;cursor:pointer}
 .catalogue-options button[aria-pressed=true]{background:#754f16;color:#fff}
@@ -38,9 +38,9 @@
 <button type="button" data-catalogue="all" data-rayon="Articles scolaires" aria-pressed="false">Articles scolaires</button>
 <button type="button" data-catalogue="all" data-rayon="Auto &amp; Moto" aria-pressed="false">Auto &amp; Moto</button>
 </div>
-<details id="autres-rayons" hidden>
-<summary>Autres rayons</summary><div id="liens-rayons" class="catalogue-options"></div>
-</details>
+<div id="rayons-visibles" class="catalogue-options" role="group" aria-label="Rayons" hidden>
+<div id="liens-rayons" class="catalogue-options"></div>
+</div>
 <div id="rayons-aw" class="tools" hidden><label for="rayon-aw">Rayon</label><select id="rayon-aw"><option value="">Tous les rayons</option></select></div>
 <div id="sous-rayons-lean" class="tools" hidden><label for="sous-rayon-lean">Catégorie</label><select id="sous-rayon-lean"><option value="">Tous</option></select></div>
 <details id="categories-rayon" hidden>
