@@ -86,7 +86,7 @@
     const words = phrase.split(' ').filter(Boolean);
     const alternatives = searchAliases.has(phrase) ? [searchAliases.get(phrase)] :
       words.map(word => searchAliases.get(word) ?? [word]);
-    return {phrase, patterns:alternatives.map(group => group.map(term =>
+    return {phrase, known:words.some(word=>searchAliases.has(word)) || searchAliases.has(phrase), patterns:alternatives.map(group => group.map(term =>
       new RegExp('(?:^| )' + term + '(?:s|es)?(?: |$)')))};
   }
 
@@ -97,7 +97,7 @@
         product.category,departments[product.supplier](product.category)].join(' ')));
     }
     const text = searchText.get(product);
-    return text.includes(search.phrase) || search.patterns.every(group=>group.some(pattern=>pattern.test(text)));
+    return (!search.known && text.includes(search.phrase)) || search.patterns.every(group=>group.some(pattern=>pattern.test(text)));
   }
 
   async function load() {
@@ -174,7 +174,7 @@
     if (!compatible) resetFilter(ageFilter);
   }
 
-  function render(expandSearch = false) {
+  function render() {
     if (!loaded) return;
     const search = compileSearch(query.value);
     byId('rayons-aw').hidden = catalogue === 'lean';
@@ -200,24 +200,6 @@
       (!showAge || !ageFilter.value || (leanSubdepartment(p.category) !== rideOnParts && matchesAge(p.age))) &&
       (supplier !== 'lean' || !subdepartment.value || leanSubdepartment(p.category) === subdepartment.value) &&
       matchesSearch(p,search)));
-    if (expandSearch && search.phrase && !matching.some(rows=>rows.length)) {
-      if ((subdepartment.value || ageFilter.value) &&
-          included.some(supplier=>lists[supplier].some(product=>
-            (!selected || departments[supplier](product.category) === selected) &&
-            (selected !== rideOnDepartment || leanSubdepartment(product.category) !== rideOnParts) &&
-            matchesSearch(product,search)))) {
-        resetFilter(subdepartment);
-        resetFilter(ageFilter);
-        return render();
-      }
-      if ((catalogue !== 'all' || selected) &&
-          suppliers.some(supplier=>lists[supplier].some(product=>matchesSearch(product,search)))) {
-        catalogue = 'all';
-        requestedDepartment = '';
-        updateDepartments();
-        return render();
-      }
-    }
     const items = [];
     if (matching.length === 1) {
       items.push(...matching[0]);
@@ -252,6 +234,7 @@
   }
 
   for (const button of filters) button.addEventListener('click',() => {
+    clearTimeout(searchTimer);
     catalogue = button.dataset.catalogue;
     page = 0;
     requestedDepartment = button.dataset.rayon;
@@ -264,6 +247,7 @@
   });
   department.addEventListener('change',() => {page = 0; if (loaded) updateLeanSubdepartments(); render();});
   ageFilter.addEventListener('change', () => {
+    clearTimeout(searchTimer);
     page = 0;
     resetFilter(subdepartment);
     query.value = '';
@@ -280,18 +264,25 @@
     render();
   });
   let searchTimer;
+  function searchCatalogue() {
+    page = 0;
+    if (normalize(query.value)) {
+      catalogue = 'all';
+      requestedDepartment = '';
+      if (loaded) updateDepartments();
+      resetFilter(ageFilter);
+    }
+    render();
+  }
+
   query.addEventListener('input', () => {
     clearTimeout(searchTimer);
-    searchTimer = setTimeout(() => {
-      page = 0;
-      render(normalize(query.value).length >= 3);
-    },180);
+    searchTimer = setTimeout(searchCatalogue,180);
   });
   byId('recherche').addEventListener('submit',event => {
     event.preventDefault();
     clearTimeout(searchTimer);
-    page = 0;
-    render(true);
+    searchCatalogue();
   });
   function changePage(step) {
     page += step;
