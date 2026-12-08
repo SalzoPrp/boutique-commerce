@@ -97,15 +97,15 @@
     window.corvianePilotPresentation.gallery(byId('photos'),product.photos,product.name);
     byId('message').hidden = true;
     byId('fiche').hidden = false;
-    if (availability.isSoldOut(ref)) {
-      byId('prix-lean').hidden = true;
-      return;
-    }
+    const soldOut = availability.isSoldOut(ref);
+    byId('prix-lean').hidden = soldOut;
+    byId('livraison-lean').hidden = soldOut;
     import('../tarifs-lean.js').then(async tariffs=>{
       const table = await tariffs.priceTable();
       const country = byId('pays-lean');
       const updatePrice = () => {
         const cents = tariffs.unitPrice(table,ref,country.value);
+        byId('prix-lean').hidden = soldOut && cents === null;
         byId('prix-lean').textContent = cents === null ? 'Prix à vérifier' : tariffs.money(cents) + ' TTC';
         const quote = tariffs.quoteLean(table,[[ref,1]],country.value);
         byId('livraison-lean').textContent = quote.delivery === null ? 'Livraison à confirmer' :
@@ -113,7 +113,7 @@
       };
       tariffs.countryPicker(country,updatePrice);
       updatePrice();
-      byId('destination-lean').hidden = false;
+      byId('destination-lean').hidden = soldOut && !table[ref];
     }).catch(()=>{});
   } catch {
     byId('message').textContent = 'La fiche est temporairement indisponible.';

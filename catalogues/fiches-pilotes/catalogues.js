@@ -691,7 +691,8 @@
     results.replaceChildren();
     function renderCard(item,name = item.name) {
       const cents = item.supplier === 'lean' ? leanTariffs?.unitPrice(leanPrices,item.id,leanCountry.value) : null;
-      const price = cents == null ? item.price : euros(cents);
+      const price = cents == null ? item.price :
+        item.price === 'Rupture de stock' ? euros(cents) + ' · ' + item.price : euros(cents);
       const card = window.corvianePilotPresentation.card({
         ...item, name, price, ageLabel:item.age?.[1], category:(item.supplier === 'lean' || catalogue === 'all' && sharedDepartments.has(selected)) && locationFor(item) ? locationFor(item).join(' / ') :
           [names[item.supplier],departments[item.supplier](item.category)].filter(Boolean).join(' · ')

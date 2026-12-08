@@ -12,6 +12,7 @@
   }
 
   function limit(product) {
+    if (window.corvianeLeanAvailability.isSoldOut(product?.id)) return 0;
     return Math.max(0,Math.min(99,Math.floor(product?.variants[0]?.stock ?? 0)));
   }
 

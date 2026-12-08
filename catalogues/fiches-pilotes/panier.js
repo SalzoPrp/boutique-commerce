@@ -57,7 +57,12 @@
     byId('statut-panier').textContent = pending
       ? 'Les articles Lean Toys figurent dans ce récapitulatif.'
       : byId('articles-chiffres').hidden ? 'Votre panier est vide.' : '';
-    const quote = tariffs.quoteLean(table,lean.entries(),leanCountry.value);
+    const entries = lean.entries();
+    if ([...entries.keys()].some(window.corvianeLeanAvailability.isSoldOut)) {
+      byId('statut-prix-lean').textContent = 'Retirez les articles en rupture pour calculer le total et la livraison.';
+      return;
+    }
+    const quote = tariffs.quoteLean(table,entries,leanCountry.value);
     const parts = [
       quote.subtotal === null ? 'Sous-total à confirmer' : 'Articles · ' + tariffs.money(quote.subtotal) + ' TTC',
       quote.delivery === null ? 'Livraison à confirmer' :
