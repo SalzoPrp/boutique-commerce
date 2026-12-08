@@ -70,6 +70,9 @@
     electronicsDepartment,schoolDepartment,giftSelection,'Animaux','Auto & Moto',sportDepartment
   ]);
   const giftCategories = ['Coffrets bien-être et soins','Bijoux et accessoires','Maison et décoration','Autres coffrets'];
+  const floralDomes = 'Roses et fleurs sous cloche';
+  const floralBouquets = 'Bouquets et coffrets floraux';
+  const awFloralBouquets = new Set(['LSF','SFB','GSFB']);
   const giftSet = /\b(?:gift sets?|gift boxes? (?:with|of)|coffrets? cadeaux?|coffrets? (?:de|d’) (?:soins|bain)|cadeaux? à offrir|hamper)\b/i;
   const hygiene = /\b(?:toothpaste|mouthwash|dental floss|hand sanitiz(?:er|er gel)|bathroom scale|dentifrice|fil dentaire|gel hydroalcoolique|pèse-personne)\b/i;
   const homeAccessory = 'Accessoires pour la maison';
@@ -217,7 +220,18 @@
 
   function giftCategory(product) {
     const rayon = locationFor(product)?.[0];
-    if (rayon === seasonalDepartment || !giftSet.test(product.name)) return null;
+    const name = product.name;
+    if (rayon === seasonalDepartment) return null;
+    if (product.supplier === 'lean' && rayon === homeDepartment && /\beternal\b.*\broses?\b/i.test(name)) {
+      if (/\bflower box\b/i.test(name)) return floralBouquets;
+      if (/\bdome\b/i.test(name) || product.id === '21334') return floralDomes;
+    }
+    if (product.supplier === 'aw') {
+      const range = product.id.split('-')[0];
+      if (range === 'FGGD' && !/sea urchins/i.test(name)) return floralDomes;
+      if (awFloralBouquets.has(range) && /\b(?:bouq(?:uet|et)|set of \d+ soap flowers?)\b/i.test(name)) return floralBouquets;
+    }
+    if (!giftSet.test(name)) return null;
     return giftCategories[rayon === wellnessDepartment ? 0 : rayon === fashionDepartment ? 1 : rayon === homeDepartment ? 2 : 3];
   }
 
