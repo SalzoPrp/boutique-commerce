@@ -18,6 +18,8 @@
     clp:presentation.clpDepartment,lean:category=>category.split(' / ')[0]};
   const params = new URLSearchParams(location.search);
   const toyDepartment = 'Jeux et jouets';
+  const childInstruments = 'Instruments pour enfants';
+  const karaokeAudio = 'Karaoké et audio';
   const toyGroups = new Map([
     ['Éveil et premiers jeux',['Jouets d’éveil','Jeux sensoriels','Jouets de bain','Chevaux à bascule','Balles pour piscines à balles']],
     ['Poupées et peluches',['Poupées','Peluches','Mobilier pour poupées','Poussettes pour poupées','Animaux interactifs']],
@@ -26,7 +28,8 @@
     ['Jeux de société et puzzles',['Jeux de société et d’adresse','Jeux de cartes','Puzzles']],
     ['Imitation et déguisements',['Jeux d’imitation','Cuisines et appareils d’imitation','Meubles et jeux d’imitation','Jeux de beauté','Jeux de docteur','Jeux de marchande','Déguisements et accessoires']],
     ['Plein air',['Jeux de plein air','Jeux de sable','Bulles de savon','Moulins à vent et ventilateurs pour enfants','Pistolets-jouets']],
-    ['Musique et électronique',['Jeux et instruments musicaux','Tapis de danse','Projecteurs pour enfants','Robots']],
+    ['Musique',[karaokeAudio,childInstruments,'Jouets musicaux']],
+    ['Jeux électroniques',['Tapis de danse','Projecteurs pour enfants','Robots']],
     ['Autres jouets',['Autres jouets','Gadgets et petits jeux']]
   ]);
   let activeFamily = '';
@@ -41,9 +44,7 @@
   const leisureDepartment = 'Loisirs';
   const musicDepartment = 'Musique';
   const electronicsDepartment = 'Électronique';
-  const childInstruments = 'Instruments pour enfants';
   const generalInstruments = 'Instruments pour adultes et tout public';
-  const karaoke = 'Karaoké';
   const nightLights = 'Veilleuses et projecteurs';
   const musicalToyCategories = new Map([
     ['3704','Tapis de danse'],['7815','Jeux d’imitation'],['7816','Jeux d’imitation'],
@@ -113,14 +114,17 @@
         location = [seasonalDepartment,['Accessoires d’emballage','Sacs cadeaux'].includes(location[1]) ? 'Sacs & emballages cadeaux' : location[1]];
       } else if (location[0] === 'Loisirs créatifs et éducatifs') {
         location[0] = leisureDepartment;
+      } else if (category === toyDepartment + ' / Jeux et instruments musicaux') {
+        location[1] = 'Jouets musicaux';
       } else if (category === sportDepartment + ' / Instruments de musique') {
         const toy = musicalToyCategories.get(product.id);
         if (toy) location = [toyDepartment,toy];
-        else if (/\b(?:microphone karaoke|karaoke|microphone with a stand|microphone with stand)\b/i.test(name)) location = [musicDepartment,karaoke];
-        else location = [musicDepartment,/tongue drum|harmonica for beginners/i.test(name) ? generalInstruments : childInstruments];
+        else if (/\b(?:microphone karaoke|karaoke|microphone with a stand|microphone with stand)\b/i.test(name)) location = [toyDepartment,karaokeAudio];
+        else if (/tongue drum|harmonica for beginners/i.test(name)) location = [musicDepartment,generalInstruments];
+        else location = [toyDepartment,childInstruments];
       } else if (category === electronicsDepartment + ' / Audio') {
         if (/night light|star projector/i.test(name)) location = inHome(nightLights);
-        else if (/karaoke|microphone/i.test(name)) location = [musicDepartment,karaoke];
+        else location = [toyDepartment,karaokeAudio];
       } else if (location[0] === fashionDepartment) {
         if (location[1] === 'Chaussures') location[1] = /slippers/i.test(name) ? 'Chaussons' : 'Autres chaussures';
         if (location[1] === 'Accessoires') location[1] = 'Accessoires de mode';
@@ -277,7 +281,7 @@
     if (selected === giftSelection) return giftCategory(product);
     if ((sharedDepartments.has(selected) && selected !== sportDepartment) || product.supplier !== 'lean') return locationFor(product)?.[1];
     const [rayon,native] = locationFor(product);
-    if (rayon !== departments.lean(product.category)) return native;
+    if (rayon !== departments.lean(product.category) || native === 'Jouets musicaux') return native;
     if (native === rideOnParts) return native;
     const ids = multilingual.productCategories[product.id] ?? [];
     return supplierCategoryOverrides.get(selected)?.find(([id])=>ids.includes(id))?.[1] ?? native;
