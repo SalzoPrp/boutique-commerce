@@ -38,6 +38,7 @@
   const fashionDepartment = 'Mode & Accessoires';
   const seasonalDepartment = 'Fêtes & emballages cadeaux';
   const sportDepartment = 'Sport & Loisirs';
+  const leisureDepartment = 'Loisirs';
   const electronicsDepartment = 'Électronique';
   const childInstruments = 'Instruments pour enfants';
   const generalInstruments = 'Instruments pour adultes et tout public';
@@ -51,11 +52,11 @@
   const giftSelection = 'Idées cadeaux';
   const departmentAliases = new Map([
     ['Bien-être & Cadeaux',wellnessDepartment],['Beauté & Santé',wellnessDepartment],
-    ['Mode & chaussures',fashionDepartment],['Fournitures de bureau',stationeryDepartment],['Fêtes, décoration et emballage',seasonalDepartment]
+    ['Loisirs créatifs et éducatifs',leisureDepartment],['Mode & chaussures',fashionDepartment],['Fournitures de bureau',stationeryDepartment],['Fêtes, décoration et emballage',seasonalDepartment]
   ]);
   const sharedDepartments = new Set([
     homeDepartment,gardenDepartment,wellnessDepartment,fashionDepartment,seasonalDepartment,
-    electronicsDepartment,stationeryDepartment,giftSelection,'Animaux','Auto & Moto',sportDepartment
+    electronicsDepartment,stationeryDepartment,giftSelection,'Animaux','Auto & Moto',sportDepartment,leisureDepartment
   ]);
   const giftCategories = ['Coffrets bien-être et soins','Bijoux et accessoires','Maison et décoration','Autres coffrets'];
   const giftSet = /\b(?:gift sets?|gift boxes? (?:with|of)|coffrets? cadeaux?|coffrets? (?:de|d’) (?:soins|bain)|cadeaux? à offrir|hamper)\b/i;
@@ -75,7 +76,7 @@
     ['Fragrance',[homeDepartment,'Parfums d’intérieur']],
     ['Jewellery',[fashionDepartment,'Bijoux']],
     ['Pet Accessories',['Animaux','Accessoires pour animaux']],
-    ['Musical Instruments',[sportDepartment,generalInstruments]],
+    ['Musical Instruments',[leisureDepartment,generalInstruments]],
     ['Bags & Accessories',[fashionDepartment,'Sacs et portefeuilles']],
     ['Clothing',[fashionDepartment,'Vêtements']]
   ]);
@@ -109,15 +110,17 @@
         location[0] = stationeryDepartment;
       } else if (location[0] === 'Fêtes, décoration et emballage') {
         location = [seasonalDepartment,['Accessoires d’emballage','Sacs cadeaux'].includes(location[1]) ? 'Sacs & emballages cadeaux' : location[1]];
+      } else if (location[0] === 'Loisirs créatifs et éducatifs') {
+        location[0] = leisureDepartment;
       } else if (category === sportDepartment + ' / Instruments de musique') {
         const toy = musicalToyCategories.get(product.id);
         if (toy) location = [toyDepartment,toy];
-        else if (/\b(?:microphone karaoke|karaoke|microphone with a stand|microphone with stand)\b/i.test(name)) location = [sportDepartment,karaoke];
-        else location = [sportDepartment,/tongue drum|harmonica for beginners/i.test(name) ? generalInstruments : childInstruments];
+        else if (/\b(?:microphone karaoke|karaoke|microphone with a stand|microphone with stand)\b/i.test(name)) location = [leisureDepartment,karaoke];
+        else location = [leisureDepartment,/tongue drum|harmonica for beginners/i.test(name) ? generalInstruments : childInstruments];
       } else if (category === electronicsDepartment + ' / Audio') {
         if (/night light|star projector/i.test(name)) location = inHome(nightLights);
-        else if (/karaoke|microphone/i.test(name)) location = [sportDepartment,karaoke];
-        else location = [sportDepartment,'Écoute et son'];
+        else if (/karaoke|microphone/i.test(name)) location = [leisureDepartment,karaoke];
+        else location = [leisureDepartment,'Écoute et son'];
       } else if (location[0] === fashionDepartment) {
         if (location[1] === 'Chaussures') location[1] = /slippers/i.test(name) ? 'Chaussons' : 'Autres chaussures';
         if (location[1] === 'Accessoires') location[1] = 'Accessoires de mode';
@@ -228,7 +231,11 @@
       ['Sports et entraînement',['Ballons','Buts de football','Paniers de basket','Cordes à sauter','Fitness et rééducation','Articles de sport','Médailles']],
       ['Vélos et karts',['Vélos','Draisiennes','Accessoires vélo','Tricycles','Karts à pédales']],
       ['Jeux de plein air',['Trampolines','Pièces pour trampolines','Dômes d’escalade','Chevaux bâtons']],
-      ['Glisse et randonnée',['Luges et accessoires de glisse','Camping et randonnée','Planches SUP']],
+      ['Glisse et randonnée',['Luges et accessoires de glisse','Camping et randonnée','Planches SUP']]
+    ])],
+    [leisureDepartment,new Map([
+      ['Loisirs créatifs',['Loisirs créatifs','Kits de création','Perles et accessoires créatifs']],
+      ['Loisirs éducatifs',['Jouets éducatifs','Microscopes et télescopes']],
       ['Instruments de musique',[childInstruments,generalInstruments]],
       ['Karaoké et audio',[karaoke,'Écoute et son']]
     ])],
@@ -272,7 +279,7 @@
     if (selected === giftSelection) return giftCategory(product);
     if ((sharedDepartments.has(selected) && selected !== sportDepartment) || product.supplier !== 'lean') return locationFor(product)?.[1];
     const [rayon,native] = locationFor(product);
-    if (rayon !== departments.lean(product.category) || [childInstruments,generalInstruments,karaoke].includes(native)) return native;
+    if (rayon !== departments.lean(product.category)) return native;
     if (native === rideOnParts) return native;
     const ids = multilingual.productCategories[product.id] ?? [];
     return supplierCategoryOverrides.get(selected)?.find(([id])=>ids.includes(id))?.[1] ?? native;
