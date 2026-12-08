@@ -4,7 +4,7 @@
 <title>Fiche produit | CORVIANE</title>
 <link rel="stylesheet" href="../fiche.css"><link rel="stylesheet" href="../../loupe-photo.css">
 <link rel="stylesheet" href="../volets.css">
-<style>#caracteristiques dt{font-weight:600}#caracteristiques dd{margin:0 0 .65rem}</style>
+<style>#caracteristiques dt{font-weight:600}#caracteristiques dd{margin:0 0 .65rem}.fiche-language{display:grid;max-width:28rem;margin:1rem 0}.fiche-language #traductions-google a{display:block;color:#734700;text-decoration:underline}</style>
 </head><body>
 <header><div class="catalogue-return"><a class="home-link" href="../" data-return-catalogue>← Catalogue</a></div>
 <div class="brand"><a href="../">CORVIANE</a></div></header>
@@ -14,10 +14,18 @@
 <section aria-label="Photos du produit" class="photos" id="photos"></section>
 <section class="card-text"><h1 id="nom"></h1><p id="reference"></p><p id="categorie"></p>
 <p>Prix à vérifier</p><p id="stock"></p>
+<div class="tools fiche-language" translate="no">
+<label for="langue-fiche">Langue de la fiche</label>
+<select id="langue-fiche">
+<option value="fr">Français</option><option value="en">English</option><option value="nl">Nederlands</option>
+<option value="lb">Lëtzebuergesch</option><option value="de">Deutsch</option><option value="pl">Polski</option>
+</select>
+<div id="traductions-google" aria-live="polite" hidden></div>
+</div>
 <section class="description-panel" aria-labelledby="titre-description">
 <h2 id="titre-description">Description du fabricant</h2><p id="description"></p>
 <section id="specifications" hidden><h2>Caractéristiques</h2><dl id="caracteristiques"></dl></section>
 </section>
 </section></div><p role="status" id="message">Chargement de la fiche…</p>
 </main><script src="../../loupe-photo.js" defer></script><script src="../presentation.js" defer></script>
-<script src="lean.js" defer></script></body></html>
+<script src="lean.js" defer></script><script src="../volets.js" defer></script></body></html>

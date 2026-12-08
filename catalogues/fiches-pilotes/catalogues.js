@@ -116,7 +116,8 @@
 
   function locationFor(product) {
     if (privateLocation.has(product)) return privateLocation.get(product);
-    const {supplier,category,name} = product;
+    const {supplier,category} = product;
+    const name = product.originalName ?? product.name;
     let location = null;
     const inHome = sub => [homeDepartment,sub];
     const inGarden = sub => [gardenDepartment,sub];
@@ -220,7 +221,7 @@
 
   function giftCategory(product) {
     const rayon = locationFor(product)?.[0];
-    const name = product.name;
+    const name = product.originalName ?? product.name;
     if (rayon === seasonalDepartment) return null;
     if (product.supplier === 'lean' && rayon === homeDepartment && /\beternal\b.*\broses?\b/i.test(name)) {
       if (/\bflower box\b/i.test(name)) return floralBouquets;
@@ -370,7 +371,7 @@
       const supplierLabels = product.supplier === 'lean'
         ? (multilingual.productCategories[product.id] ?? []).flatMap(id=>multilingual.supplierCategories[id] ?? [])
         : [];
-      searchText.set(product, normalize([product.id,product.sku,product.name,names[product.supplier],
+      searchText.set(product, normalize([product.id,product.sku,product.name,product.originalName,names[product.supplier],
         product.supplier === 'aw' ? presentation.awVariant(product)?.option : '',product.category,departmentName,...(locationFor(product) ?? []),...(labels[product.category] ?? []),...(labels[departmentName] ?? []),
         ...supplierLabels].join(' ')));
     }
@@ -401,8 +402,8 @@
       fetch('lean/data/index.json').then(response=>{
         if (!response.ok) throw new Error('Catalogue indisponible');
         return response.json();
-      }).then(rows=>rows.map(([id,sku,name,category,[cover,...fallbackPhotos],age])=>
-        ({id,sku,name,category,cover,fallbackPhotos,age,price:'Prix à vérifier',supplier:'lean'})))
+      }).then(rows=>rows.map(([id,sku,name,category,[cover,...fallbackPhotos],age,originalName])=>
+        ({id,sku,name,originalName,category,cover,fallbackPhotos,age,price:'Prix à vérifier',supplier:'lean'})))
     ]);
     multilingual = await vocabularyRequest;
     registerSearchVocabulary();
@@ -663,7 +664,7 @@
       (!showAge || !ageFilter.value || (leanSubdepartment(p.category) !== rideOnParts && matchesAge(p.age))) &&
       (!familyCategories || familyCategories.includes(categoryFor(p,selected))) &&
       (!subdepartment.value || categoryChoices.get(subdepartment.value)?.has(categoryKey(p))) &&
-      (!tamaType || /\b(?:case|coque)\b/i.test(p.name) === (tamaType === 'case')) &&
+      (!tamaType || /\b(?:case|coque)\b/i.test(p.originalName ?? p.name) === (tamaType === 'case')) &&
       matchesSearch(p,search)));
     const items = [];
     if (matching.length === 1) {

@@ -9,6 +9,41 @@
     byId('message').textContent = 'Référence introuvable.';
     return;
   }
+  function setUpGoogleTranslation(product, specs) {
+    const select = byId('langue-fiche');
+    const links = byId('traductions-google');
+    const paragraphs = [
+      product.name, product.description, ...specs.map(([label,value]) => label + ' : ' + value)
+    ].filter(Boolean).join('\n\n').split(/\n+/);
+    const blocks = [];
+    let block = '';
+    for (const paragraph of paragraphs) {
+      for (const piece of paragraph.match(/.{1,1800}(?:\s|$)|.{1,1800}/gu) ?? []) {
+        if (block && block.length + piece.length + 2 > 1800) {
+          blocks.push(block);
+          block = '';
+        }
+        block += (block ? '\n\n' : '') + piece.trim();
+      }
+    }
+    if (block) blocks.push(block);
+
+    select.addEventListener('change', () => {
+      links.replaceChildren();
+      links.hidden = select.value === 'fr';
+      if (links.hidden) return;
+      blocks.forEach((text,index) => {
+        const link = document.createElement('a');
+        const params = new URLSearchParams({sl:'fr',tl:select.value,text,op:'translate'});
+        link.href = 'https://translate.google.com/?' + params;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = blocks.length === 1 ? 'Ouvrir dans Google Traduction' : 'Google Traduction · Partie ' + (index + 1);
+        links.append(link);
+      });
+    });
+  }
+
   try {
     const response = await fetch('data/' + Math.floor(Number(ref) / 200) + '.json');
     if (!response.ok && response.status !== 404) throw new Error('Fiche indisponible');
@@ -33,7 +68,7 @@
     description.lang = {fre:'fr',eng:'en',ger:'de',pol:'pl'}[product.language] || 'fr';
     description.textContent = product.description || 'Description indisponible chez le fournisseur.';
     const specs = product.age
-      ? [['Âge recommandé', product.age[1]], ...product.specs.filter(([label])=>!['wiek','wiek dziecka','age','âge'].includes(label.toLowerCase()))]
+      ? [['Âge recommandé', product.age[1]], ...product.specs.filter(([label])=>!['wiek','wiek dziecka','age','âge','âge de l’enfant'].includes(label.toLowerCase()))]
       : product.specs;
     for (const [label,value] of specs) {
       const term = document.createElement('dt');
@@ -43,6 +78,7 @@
       byId('caracteristiques').append(term,detail);
     }
     byId('specifications').hidden = !specs.length;
+    setUpGoogleTranslation(product,specs);
     window.corvianePilotPresentation.gallery(byId('photos'),product.photos,product.name);
     byId('message').hidden = true;
     byId('fiche').hidden = false;
