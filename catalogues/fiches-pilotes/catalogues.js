@@ -41,6 +41,8 @@
   const fashionDepartment = 'Mode & Accessoires';
   const seasonalDepartment = 'Fêtes & emballages cadeaux';
   const sportDepartment = 'Sport & Loisirs';
+  const poolDepartment = 'Piscines et activités aquatiques';
+  const poolFamily = 'Piscines et accessoires';
   const leisureFamily = 'Loisirs';
   const musicDepartment = 'Musique';
   const electronicsDepartment = 'Électronique';
@@ -54,7 +56,7 @@
   const giftSelection = 'Idées cadeaux';
   const departmentAliases = new Map([
     ['Bien-être & Cadeaux',wellnessDepartment],['Beauté & Santé',wellnessDepartment],
-    ['Loisirs créatifs et éducatifs',sportDepartment],[leisureFamily,sportDepartment],[musicDepartment,sportDepartment],['Mode & chaussures',fashionDepartment],['Fournitures de bureau',stationeryDepartment],['Fêtes, décoration et emballage',seasonalDepartment]
+    ['Loisirs créatifs et éducatifs',sportDepartment],[leisureFamily,sportDepartment],[musicDepartment,sportDepartment],[poolDepartment,sportDepartment],[poolFamily,sportDepartment],['Mode & chaussures',fashionDepartment],['Fournitures de bureau',stationeryDepartment],['Fêtes, décoration et emballage',seasonalDepartment]
   ]);
   const sharedDepartments = new Set([
     homeDepartment,gardenDepartment,wellnessDepartment,fashionDepartment,seasonalDepartment,
@@ -112,7 +114,7 @@
         location[0] = stationeryDepartment;
       } else if (location[0] === 'Fêtes, décoration et emballage') {
         location = [seasonalDepartment,['Accessoires d’emballage','Sacs cadeaux'].includes(location[1]) ? 'Sacs & emballages cadeaux' : location[1]];
-      } else if (location[0] === 'Loisirs créatifs et éducatifs') {
+      } else if (location[0] === poolDepartment || location[0] === 'Loisirs créatifs et éducatifs') {
         location[0] = sportDepartment;
       } else if (category === toyDepartment + ' / Jeux et instruments musicaux') {
         location[1] = 'Jouets musicaux';
@@ -203,8 +205,15 @@
 
   const rideOnDepartment = 'Véhicules électriques et pièces';
   const rideOnParts = 'Pièces pour véhicules électriques';
-  const poolDepartment = 'Piscines et activités aquatiques';
   const partsFamily = 'Pièces détachées';
+  const poolGroups = new Map([
+    ['Piscines et spas',['Piscines','Piscines autoportantes','Piscines gonflables','Piscines tubulaires','Spas gonflables']],
+    ['Entretien et équipement',['Accessoires de piscine','Nettoyage','Lampes de piscine','Tapis de piscine','Pompes','Thermomètres']],
+    ['Natation et plongée',['Accessoires de natation','Accessoires de plongée','Planches de natation','Bonnets','Lunettes de natation','Frites de piscine','Brassards','Bouées','Gilets de flottaison']],
+    ['Jeux et gonflables',['Ballons de piscine','Jeux et sièges gonflables','Matelas et accessoires gonflables','Coussins gonflables','Aires de jeux gonflables']],
+    ['Kayaks et pontons',['Kayaks','Pontons']]
+  ]);
+  const poolGroupFor = category => [...poolGroups].find(([label,types])=>label === category || types.includes(category))?.[0];
   const groupDefinitions = new Map([
     [toyDepartment,toyGroups],
     [stationeryDepartment,new Map([
@@ -236,14 +245,8 @@
       ['Vélos et karts',['Vélos','Draisiennes','Accessoires vélo','Tricycles','Karts à pédales']],
       ['Jeux de plein air',['Trampolines','Pièces pour trampolines','Dômes d’escalade','Chevaux bâtons']],
       ['Glisse et randonnée',['Luges et accessoires de glisse','Camping et randonnée','Planches SUP']],
+      [poolFamily,[...poolGroups.keys()]],
       [leisureFamily,[generalInstruments,'Loisirs créatifs','Kits de création','Perles et accessoires créatifs','Jouets éducatifs','Microscopes et télescopes']]
-    ])],
-    [poolDepartment,new Map([
-      ['Piscines et spas',['Piscines','Piscines autoportantes','Piscines gonflables','Piscines tubulaires','Spas gonflables']],
-      ['Entretien et équipement',['Accessoires de piscine','Nettoyage','Lampes de piscine','Tapis de piscine','Pompes','Thermomètres']],
-      ['Natation et plongée',['Accessoires de natation','Accessoires de plongée','Planches de natation','Bonnets','Lunettes de natation','Frites de piscine','Brassards','Bouées','Gilets de flottaison']],
-      ['Jeux et gonflables',['Ballons de piscine','Jeux et sièges gonflables','Matelas et accessoires gonflables','Coussins gonflables','Aires de jeux gonflables']],
-      ['Kayaks et pontons',['Kayaks','Pontons']]
     ])],
     [rideOnDepartment,new Map([
       ['Voitures et karts',['Voitures et 4×4','Karts']],
@@ -278,9 +281,13 @@
     if (selected === giftSelection) return giftCategory(product);
     if ((sharedDepartments.has(selected) && selected !== sportDepartment) || product.supplier !== 'lean') return locationFor(product)?.[1];
     const [rayon,native] = locationFor(product);
+    const ids = multilingual.productCategories[product.id] ?? [];
+    if (departments.lean(product.category) === poolDepartment) {
+      const precise = supplierCategoryOverrides.get(poolDepartment).find(([id])=>ids.includes(id))?.[1] ?? native;
+      return poolGroupFor(precise) ?? 'Entretien et équipement';
+    }
     if (rayon !== departments.lean(product.category) || native === 'Jouets musicaux' || native === generalInstruments) return native;
     if (native === rideOnParts) return native;
-    const ids = multilingual.productCategories[product.id] ?? [];
     return supplierCategoryOverrides.get(selected)?.find(([id])=>ids.includes(id))?.[1] ?? native;
   }
 
@@ -370,7 +377,10 @@
       ['Sapins de Noël','Noël'],['Arbres de Noël','Noël'],
       ['Sacs cadeaux','Sacs & emballages cadeaux'],['Accessoires d’emballage','Sacs & emballages cadeaux']
     ]);
-    const initialCategory = requestedDepartment === seasonalDepartment ? seasonalAliases.get(categoryParam) ?? categoryParam : categoryParam;
+    const fromPool = [poolDepartment,poolFamily].includes(initialDepartment);
+    const initialCategory = requestedDepartment === seasonalDepartment
+      ? seasonalAliases.get(categoryParam) ?? categoryParam
+      : fromPool ? poolGroupFor(categoryParam) : categoryParam;
     if (requestedDepartment && categoryChoices.has(initialCategory)) {
       subdepartment.value = initialCategory;
       if (activeGroups.size) {
@@ -379,8 +389,9 @@
       }
       subdepartment.dispatchEvent(new Event('corviane-select-sync'));
     }
-    if (!initialCategory && [leisureFamily,'Loisirs créatifs et éducatifs'].includes(initialDepartment) && activeGroups.has(leisureFamily)) {
-      activeFamily = leisureFamily;
+    if (!initialCategory) {
+      const family = fromPool ? poolFamily : [leisureFamily,'Loisirs créatifs et éducatifs'].includes(initialDepartment) ? leisureFamily : '';
+      if (activeGroups.has(family)) activeFamily = family;
     }
     showVisibleDepartments();
     render();
