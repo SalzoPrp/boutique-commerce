@@ -362,10 +362,8 @@
     catalogue = button.dataset.catalogue;
     page = 0;
     requestedDepartment = button.dataset.rayon;
-    if (catalogue === 'lean' || requestedDepartment) {
-      resetFilter(ageFilter);
-      query.value = '';
-    }
+    resetFilter(ageFilter);
+    query.value = '';
     if (loaded) updateDepartments(requestedDepartment);
     render();
   });

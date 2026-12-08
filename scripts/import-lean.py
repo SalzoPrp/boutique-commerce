@@ -200,6 +200,16 @@ def photos(product):
     return list(views.values())
 
 
+# Outdoor play items identified in the mixed supplier Garden category.
+GARDEN_TOYS = {
+    '6032', '7412', '7916', '10514', '12055', '12586', '12878', '12879', '12887',
+    '12888', '14084', '14085', '15092', '15093', '15097', '15098', '15099', '15430',
+    '15780', '15988', '16140', '20154', '22991', '23273', '23755', '25248', '26659',
+    '26660', '26661', '26662', '26663', '26664', '27122', '27123', '27124', '27125',
+    '27126', '28777', '30901', '31963', '33163',
+}
+
+
 def record(product):
     ref = product.attrib['id']
     names = {node.get(LANG): node.text for node in product.findall('description/name') if node.text}
@@ -216,7 +226,7 @@ def record(product):
     source_category = category.get('name') if category is not None else None
     if source_category and source_category not in DEPARTMENTS:
         raise ValueError(f'Rubrique LEAN à classer : {source_category}')
-    path = product_department(source_category, name)
+    path = 'Jeux et jouets / Jeux de plein air' if ref in GARDEN_TOYS else product_department(source_category, name)
     specs = []
     for parameter in product.findall('parameters/parameter'):
         label = DIMENSIONS.get(parameter.get('context_id'))
