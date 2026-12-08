@@ -41,7 +41,7 @@
   const fashionDepartment = 'Mode & Accessoires';
   const seasonalDepartment = 'Fêtes & emballages cadeaux';
   const sportDepartment = 'Sport & Loisirs';
-  const leisureDepartment = 'Loisirs';
+  const leisureFamily = 'Loisirs';
   const musicDepartment = 'Musique';
   const electronicsDepartment = 'Électronique';
   const generalInstruments = 'Instruments pour adultes et tout public';
@@ -54,11 +54,11 @@
   const giftSelection = 'Idées cadeaux';
   const departmentAliases = new Map([
     ['Bien-être & Cadeaux',wellnessDepartment],['Beauté & Santé',wellnessDepartment],
-    ['Loisirs créatifs et éducatifs',leisureDepartment],['Mode & chaussures',fashionDepartment],['Fournitures de bureau',stationeryDepartment],['Fêtes, décoration et emballage',seasonalDepartment]
+    ['Loisirs créatifs et éducatifs',sportDepartment],[leisureFamily,sportDepartment],[musicDepartment,sportDepartment],['Mode & chaussures',fashionDepartment],['Fournitures de bureau',stationeryDepartment],['Fêtes, décoration et emballage',seasonalDepartment]
   ]);
   const sharedDepartments = new Set([
     homeDepartment,gardenDepartment,wellnessDepartment,fashionDepartment,seasonalDepartment,
-    electronicsDepartment,stationeryDepartment,giftSelection,'Animaux','Auto & Moto',sportDepartment,leisureDepartment,musicDepartment
+    electronicsDepartment,stationeryDepartment,giftSelection,'Animaux','Auto & Moto',sportDepartment
   ]);
   const giftCategories = ['Coffrets bien-être et soins','Bijoux et accessoires','Maison et décoration','Autres coffrets'];
   const giftSet = /\b(?:gift sets?|gift boxes? (?:with|of)|coffrets? cadeaux?|coffrets? (?:de|d’) (?:soins|bain)|cadeaux? à offrir|hamper)\b/i;
@@ -78,7 +78,7 @@
     ['Fragrance',[homeDepartment,'Parfums d’intérieur']],
     ['Jewellery',[fashionDepartment,'Bijoux']],
     ['Pet Accessories',['Animaux','Accessoires pour animaux']],
-    ['Musical Instruments',[musicDepartment,generalInstruments]],
+    ['Musical Instruments',[sportDepartment,generalInstruments]],
     ['Bags & Accessories',[fashionDepartment,'Sacs et portefeuilles']],
     ['Clothing',[fashionDepartment,'Vêtements']]
   ]);
@@ -113,14 +113,14 @@
       } else if (location[0] === 'Fêtes, décoration et emballage') {
         location = [seasonalDepartment,['Accessoires d’emballage','Sacs cadeaux'].includes(location[1]) ? 'Sacs & emballages cadeaux' : location[1]];
       } else if (location[0] === 'Loisirs créatifs et éducatifs') {
-        location[0] = leisureDepartment;
+        location[0] = sportDepartment;
       } else if (category === toyDepartment + ' / Jeux et instruments musicaux') {
         location[1] = 'Jouets musicaux';
       } else if (category === sportDepartment + ' / Instruments de musique') {
         const toy = musicalToyCategories.get(product.id);
         if (toy) location = [toyDepartment,toy];
         else if (/\b(?:microphone karaoke|karaoke|microphone with a stand|microphone with stand)\b/i.test(name)) location = [toyDepartment,karaokeAudio];
-        else if (/tongue drum|harmonica for beginners/i.test(name)) location = [musicDepartment,generalInstruments];
+        else if (/tongue drum|harmonica for beginners/i.test(name)) location = [sportDepartment,generalInstruments];
         else location = [toyDepartment,childInstruments];
       } else if (category === electronicsDepartment + ' / Audio') {
         if (/night light|star projector/i.test(name)) location = inHome(nightLights);
@@ -235,11 +235,8 @@
       ['Sports et entraînement',['Ballons','Buts de football','Paniers de basket','Cordes à sauter','Fitness et rééducation','Articles de sport','Médailles']],
       ['Vélos et karts',['Vélos','Draisiennes','Accessoires vélo','Tricycles','Karts à pédales']],
       ['Jeux de plein air',['Trampolines','Pièces pour trampolines','Dômes d’escalade','Chevaux bâtons']],
-      ['Glisse et randonnée',['Luges et accessoires de glisse','Camping et randonnée','Planches SUP']]
-    ])],
-    [leisureDepartment,new Map([
-      ['Loisirs créatifs',['Loisirs créatifs','Kits de création','Perles et accessoires créatifs']],
-      ['Loisirs éducatifs',['Jouets éducatifs','Microscopes et télescopes']]
+      ['Glisse et randonnée',['Luges et accessoires de glisse','Camping et randonnée','Planches SUP']],
+      [leisureFamily,[generalInstruments,'Loisirs créatifs','Kits de création','Perles et accessoires créatifs','Jouets éducatifs','Microscopes et télescopes']]
     ])],
     [poolDepartment,new Map([
       ['Piscines et spas',['Piscines','Piscines autoportantes','Piscines gonflables','Piscines tubulaires','Spas gonflables']],
@@ -281,7 +278,7 @@
     if (selected === giftSelection) return giftCategory(product);
     if ((sharedDepartments.has(selected) && selected !== sportDepartment) || product.supplier !== 'lean') return locationFor(product)?.[1];
     const [rayon,native] = locationFor(product);
-    if (rayon !== departments.lean(product.category) || native === 'Jouets musicaux') return native;
+    if (rayon !== departments.lean(product.category) || native === 'Jouets musicaux' || native === generalInstruments) return native;
     if (native === rideOnParts) return native;
     const ids = multilingual.productCategories[product.id] ?? [];
     return supplierCategoryOverrides.get(selected)?.find(([id])=>ids.includes(id))?.[1] ?? native;
@@ -368,7 +365,7 @@
     unavailable = data.flatMap((result,index)=>result.status === 'rejected' ? [names[suppliers[index]]] : []);
     loaded = true;
     updateDepartments(requestedDepartment);
-    const categoryParam = params.get('categorie');
+    const categoryParam = params.get('categorie') ?? (initialDepartment === musicDepartment ? generalInstruments : null);
     const seasonalAliases = new Map([
       ['Sapins de Noël','Noël'],['Arbres de Noël','Noël'],
       ['Sacs cadeaux','Sacs & emballages cadeaux'],['Accessoires d’emballage','Sacs & emballages cadeaux']
@@ -381,6 +378,9 @@
         showFamilyCategories();
       }
       subdepartment.dispatchEvent(new Event('corviane-select-sync'));
+    }
+    if (!initialCategory && [leisureFamily,'Loisirs créatifs et éducatifs'].includes(initialDepartment) && activeGroups.has(leisureFamily)) {
+      activeFamily = leisureFamily;
     }
     showVisibleDepartments();
     render();
