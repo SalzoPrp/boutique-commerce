@@ -108,6 +108,8 @@ RIDE_ON_TYPES = [
 
 
 def product_department(source, name):
+    if source == 'Narzędzia' and re.search(r'\bcar clips?\b', name, re.IGNORECASE):
+        return 'Auto & Moto / Accessoires auto'
     if source == 'Electric Ride On Vehicles':
         for pattern, category in RIDE_ON_TYPES:
             if re.search(pattern, name, re.IGNORECASE):
