@@ -237,6 +237,28 @@
   }
 
   const awFamilies = new Map([
+    ['AWFO',{
+      name:'Huiles parfumées d’ambiance – 10 ml', label:'Parfum',
+      options:{1:'Ambre',3:'Pomme fraîche',4:'Musc d’Arabie',5:'Poudre pour bébé',6:'Banane',7:'Mûre',
+        11:'Bois de cèdre',12:'Camomille',13:'Cerise',14:'Cannelle et orange',17:'Herbe coupée',
+        18:'Violette intense et musc',19:'Violette du Devon',20:'Mûre bleue',21:'Rêve',23:'Oliban',
+        24:'Freesia',25:'Géranium',27:'Rêve gothique',28:'Jardin secret',29:'Chèvrefeuille',
+        31:'Magnolia du Japon',32:'Jasmin',33:'Lavande',34:'Citron et citron vert',36:'Lilas',
+        37:'Muguet',38:'Mandarine',39:'Mangue',40:'Rose de minuit',41:'Myrrhe',42:'Nag Champa',
+        43:'Magie de la nuit',44:'Fleur d’oranger',45:'Orange',46:'Fruit de la passion',47:'Patchouli',
+        48:'Pêche',49:'Bonbon à la poire',50:'Menthe poivrée',51:'Pin',52:'Rose et musc',
+        53:'Bois de santal',54:'Brise marine',55:'Sensuel',57:'Bouquet printanier',58:'Fraise',
+        59:'Rose d’été',60:'Pois de senteur',61:'Vanille',62:'Vanille et musc',63:'Lavande blanche',
+        64:'Musc blanc',65:'Promenade en forêt',66:'Ylang-ylang',69:'Cannelle et orange de Noël',
+        70:'Oliban de Noël',73:'Myrrhe de Noël',74:'Bois de santal de Noël',76:'Chewing-gum',
+        78:'Goyave',79:'Ananas',81:'Les Rois mages',83:'Baies de houx et gui',84:'Noix de coco',
+        85:'Sang de dragon',86:'Violette de Parme',87:'Pastèque',88:'Fruit du dragon',89:'Kiwi',
+        90:'Mangoustan',91:'Papaye',92:'Myrtille',93:'Aloe vera',94:'Piña colada',95:'Guimauve',
+        96:'Coton frais',97:'Tartelette de Noël et sauce au brandy',98:'Pain d’épices chaud',
+        99:'Prune givrée au sucre',100:'Chocolat chaud',101:'Châtaignes grillées',102:'Sapin',
+        103:'Matin de fête',104:'Noël blanc',105:'Feu de bois crépitant',106:'Houx et lierre',
+        107:'Soirées d’hiver',108:'Guirlande de Noël'}
+    }],
     ['BINC',{
       name:'Cônes d’encens en vrac', label:'Parfum',
       options:{1:'Ambre',3:'Citronnelle',4:'Sang de dragon',5:'Oliban et myrrhe',6:'Chèvrefeuille',
@@ -258,10 +280,10 @@
   ]);
 
   function awVariant(product) {
-    const ref = /^(BINC|ABP|BO)-(\d+)$/i.exec(product.sku ?? product.id);
+    const ref = /^([A-Z]+)-(\d+)$/i.exec(product.sku ?? product.id);
     if (!ref) return null;
     const family = awFamilies.get(ref[1].toUpperCase());
-    const option = family.options[Number(ref[2])];
+    const option = family?.options[Number(ref[2])];
     return option ? {family,option} : null;
   }
 
