@@ -34,7 +34,9 @@
   const homeDepartment = 'Maison & Déco';
   const gardenDepartment = 'Jardin & Extérieur';
   const giftsDepartment = 'Bien-être & Cadeaux';
-  const sharedDepartments = new Set([homeDepartment,gardenDepartment,giftsDepartment]);
+  const sharedDepartments = new Set([
+    homeDepartment,gardenDepartment,giftsDepartment,'Animaux','Auto & Moto','Sport & Loisirs','Mode & Accessoires'
+  ]);
   const homeAccessory = 'Accessoires pour la maison';
   const bathroom = 'Salle de bain';
   const bathroomAccessories = /\b(?:soap dishes?|soap dispensers?|toothbrush holders?|bath mats?|shower curtains?|towel rails?|toilet brush(?:es)?|porte[- ]savon|distributeurs? de savon|tapis de bain|rideaux de douche|porte[- ]serviettes?)\b/i;
@@ -43,7 +45,13 @@
   const awGifts = new Map([
     ['Aromatherapy','Aromathérapie'],['Incense and Burners','Encens'],['Bath & Body','Bain et soins'],
     ['Packaging','Emballages cadeaux'],['Artisan Tea','Thés'],['Fragrance','Parfums d’intérieur'],
-    ['Crystals & Esoterics','Cristaux et ésotérisme']
+    ['Crystals & Esoterics','Cristaux et ésotérisme'],['Jewellery','Bijoux']
+  ]);
+  const awOtherLocations = new Map([
+    ['Pet Accessories',['Animaux','Accessoires pour animaux']],
+    ['Musical Instruments',['Sport & Loisirs','Instruments de musique']],
+    ['Bags & Accessories',['Mode & Accessoires','Sacs et portefeuilles']],
+    ['Clothing',['Mode & Accessoires','Vêtements']]
   ]);
   const privateLocation = new WeakMap();
 
@@ -77,8 +85,12 @@
         location = /\b(?:outdoor|garden)\b/i.test(name) ? inGarden('Extérieur') : inHome('Décoration');
       } else if (category === 'Artisan Tea' && /\btea[ -]?pots?\b/i.test(name)) {
         location = inHome('Cuisine');
-      } else if (awGifts.has(category) && !/\b(?:car diffusers?|car fragrance|car air fresheners?|car vent clips?)\b/i.test(name)) {
+      } else if (/\b(?:car diffusers?|car fragrance|car air fresheners?|car vent clips?)\b/i.test(name)) {
+        location = ['Auto & Moto','Parfums pour voiture'];
+      } else if (awGifts.has(category)) {
         location = [giftsDepartment,awGifts.get(category)];
+      } else {
+        location = awOtherLocations.get(category) ?? null;
       }
     } else if (supplier === 'clp') {
       if (clpGarden.has(category) || /\b(?:mobilier de jardin|chaise de jardin|table de jardin|canapé de jardin|salon de jardin|gartentisch|gartenstuhl|gartenbank|rosenbogen|pflanzkasten)\b/i.test(name)) {
@@ -156,6 +168,7 @@
   let activeGroups = new Map();
 
   function categoryFor(product, selected) {
+    if (product.supplier !== 'lean') return locationFor(product)?.[1];
     const native = leanSubdepartment(product.category);
     if (native === rideOnParts) return native;
     const ids = multilingual.productCategories[product.id] ?? [];
@@ -242,7 +255,9 @@
     unavailable = data.flatMap((result,index)=>result.status === 'rejected' ? [names[suppliers[index]]] : []);
     loaded = true;
     updateDepartments(requestedDepartment);
-    const initialCategory = params.get('categorie');
+    const categoryParam = params.get('categorie');
+    const initialCategory = requestedDepartment === 'Fêtes, décoration et emballage' &&
+      ['Sapins de Noël', 'Arbres de Noël'].includes(categoryParam) ? 'Noël' : categoryParam;
     if (requestedDepartment === params.get('rayon') && categoryChoices.has(initialCategory)) {
       subdepartment.value = initialCategory;
       if (activeGroups.size) {
@@ -310,7 +325,7 @@
       const shared = catalogue === 'all' && sharedDepartments.has(selected);
       const products = (shared ? suppliers.flatMap(supplier=>lists[supplier]) : lists.lean)
         .filter(product=>productMatchesDepartment(product,selected));
-      for (const product of products) addCategory(shared ? locationFor(product)?.[1] : categoryFor(product,selected),product);
+      for (const product of products) addCategory(shared && !definitions ? locationFor(product)?.[1] : categoryFor(product,selected),product);
       presentation.populateDepartments(subdepartment,[...categoryChoices.keys()]);
       if (definitions) {
         const mapped = new Set([...definitions.values()].flat());
@@ -445,7 +460,7 @@
     results.replaceChildren();
     for (const item of items.slice(start,start + pageSize)) {
       const card = window.corvianePilotPresentation.card({
-        ...item, ageLabel:item.age?.[1], category:sharedDepartments.has(selected) ? locationFor(item).join(' / ') : item.supplier === 'lean' ? item.category :
+        ...item, ageLabel:item.age?.[1], category:catalogue === 'all' && sharedDepartments.has(selected) ? locationFor(item).join(' / ') : item.supplier === 'lean' ? item.category :
           [names[item.supplier],departments[item.supplier](item.category)].filter(Boolean).join(' · ')
       });
       card.querySelector('a').href = item.supplier + '/?' + new URLSearchParams({reference:item.id});

@@ -1,6 +1,7 @@
 """Generate private preview data from an already downloaded full LEAN Toys XML."""
 import argparse
 import collections
+import csv
 import json
 import re
 from html.parser import HTMLParser
@@ -28,6 +29,15 @@ def load_departments():
 
 
 DEPARTMENTS = load_departments()
+
+
+def load_classification_overrides():
+    path = Path(__file__).with_name('lean-classements.csv')
+    with path.open(encoding='utf-8', newline='') as source:
+        return {row['reference']: row['categorie'] for row in csv.DictReader(source, delimiter=';')}
+
+
+CLASSIFICATION_OVERRIDES = load_classification_overrides()
 
 # The supplier's household and office categories mix several kinds of products.
 HOUSEHOLD_TYPES = [
@@ -122,7 +132,7 @@ def product_department(source, name):
         for pattern, category in SCHOOL_AND_STATIONERY:
             if re.search(pattern, name, re.IGNORECASE):
                 return category
-        return 'Fournitures de bureau / Accessoires'
+        return 'Fournitures de bureau / Accessoires de bureau'
     current = DEPARTMENTS.get(source, '')
     if source in {'Garden', 'Ogród'} and re.search(r'garden table and bench set', name, re.IGNORECASE):
         return 'Jardin & Extérieur / Mobilier de jardin'
@@ -226,7 +236,12 @@ def record(product):
     source_category = category.get('name') if category is not None else None
     if source_category and source_category not in DEPARTMENTS:
         raise ValueError(f'Rubrique LEAN à classer : {source_category}')
-    path = 'Jeux et jouets / Jeux de plein air' if ref in GARDEN_TOYS else product_department(source_category, name)
+    if ref in CLASSIFICATION_OVERRIDES:
+        path = CLASSIFICATION_OVERRIDES[ref]
+    elif ref in GARDEN_TOYS:
+        path = 'Jeux et jouets / Jeux de plein air'
+    else:
+        path = product_department(source_category, name)
     specs = []
     for parameter in product.findall('parameters/parameter'):
         label = DIMENSIONS.get(parameter.get('context_id'))

@@ -95,7 +95,7 @@ Narzędzia|Outillage
 Ogród|Jardinage
 [Fêtes, décoration et emballage]
 Akcesoria do pakowania|Accessoires d’emballage
-Christmas Trees|Sapins de Noël
+Christmas Trees|Noël
 Dekoracje świątecznie|Décorations de fête
 Torebki prezentowe|Sacs cadeaux
 Wielkanoc|Pâques
