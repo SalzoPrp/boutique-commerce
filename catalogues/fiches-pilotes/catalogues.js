@@ -27,7 +27,7 @@
   let lists = {};
   let unavailable = [];
 
-  let multilingual = {vocabulary:[], categories:{}, supplierCategories:{}, productCategories:{}};
+  let multilingual = {vocabulary:[], categories:{}, supplierCategories:{}, productCategories:{}, supplierFilterNames:{}};
   const normalize = value => String(value ?? '').toLowerCase().normalize('NFD')
     .replace(/\p{M}/gu,'').replace(/[^a-z0-9]+/g,' ').trim();
   const searchAliases = new Map();
@@ -100,6 +100,13 @@
     unavailable = data.flatMap((result,index)=>result.status === 'rejected' ? [names[suppliers[index]]] : []);
     loaded = true;
     updateDepartments(requestedDepartment);
+    const initialCategory = params.get('categorie');
+    if (requestedDepartment === params.get('rayon') && categoryChoices.has(initialCategory)) {
+      subdepartment.value = initialCategory;
+      subdepartment.dispatchEvent(new Event('corviane-select-sync'));
+      byId('categories-rayon').open = true;
+    }
+    showOtherDepartments();
     render();
   }
 
@@ -111,16 +118,70 @@
     updateLeanSubdepartments();
   }
 
+  const categoryChoices = new Map();
+  function addCategory(label, product) {
+    if (!label) return;
+    if (!categoryChoices.has(label)) categoryChoices.set(label,new Set());
+    categoryChoices.get(label).add(product.id);
+  }
+
+  function showOptionButtons(container, options, onClick) {
+    const buttons = options.map(([value,label]) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.optionValue = value;
+      button.textContent = label;
+      button.setAttribute('aria-pressed','false');
+      button.addEventListener('click',()=>onClick(value));
+      return button;
+    });
+    container.replaceChildren(...buttons);
+  }
+
   function updateLeanSubdepartments() {
     const selected = catalogue === 'lean' ? toyDepartment : department.value;
     const active = (catalogue === 'lean' || catalogue === 'all') && Boolean(selected);
     byId('sous-rayons-lean').hidden = !active;
+    byId('categories-rayon').hidden = !active;
+    categoryChoices.clear();
     if (active) {
-      const categories = lists.lean.filter(p=>departments.lean(p.category) === selected)
-        .map(p=>leanSubdepartment(p.category)).filter(Boolean);
-      presentation.populateDepartments(subdepartment,categories);
+      const products = lists.lean.filter(product=>departments.lean(product.category) === selected);
+      for (const product of products) addCategory(leanSubdepartment(product.category),product);
+      const nativeLabels = new Map([...categoryChoices.keys()].map(label=>[normalize(label),label]));
+      for (const product of products) {
+        for (const id of multilingual.productCategories[product.id] ?? []) {
+          const label = multilingual.supplierFilterNames?.[id];
+          if (!label || normalize(label) === normalize(selected) ||
+              (selected === rideOnDepartment && leanSubdepartment(product.category) === rideOnParts)) continue;
+          addCategory(nativeLabels.get(normalize(label)) ?? label,product);
+        }
+      }
+      presentation.populateDepartments(subdepartment,[...categoryChoices.keys()]);
+      showOptionButtons(byId('liens-categories'),Array.from(subdepartment.options,option=>[option.value,option.text]),
+        value => {
+          subdepartment.value = value;
+          subdepartment.dispatchEvent(new Event('change'));
+        });
     }
-    subdepartment.value = '';
+    resetFilter(subdepartment);
+  }
+
+  function showOtherDepartments() {
+    const direct = new Set([toyDepartment,...filters.map(button=>button.dataset.rayon)]);
+    const other = [...new Set(lists.lean.map(product=>departments.lean(product.category)))]
+      .filter(label=>!direct.has(label) && label !== 'À vérifier')
+      .sort((a,b)=>a.localeCompare(b,'fr'));
+    byId('autres-rayons').hidden = !other.length;
+    showOptionButtons(byId('liens-rayons'),other.map(label=>[label,label]),label=>{
+      clearTimeout(searchTimer);
+      catalogue = 'all';
+      requestedDepartment = label;
+      query.value = '';
+      page = 0;
+      resetFilter(ageFilter);
+      updateDepartments(label);
+      render();
+    });
   }
 
   function matchesAge(age, index = ageFilter.selectedIndex) {
@@ -143,7 +204,7 @@
     if (selected !== toyDepartment && selected !== rideOnDepartment) return;
     const compatible = subdepartment.value !== rideOnParts && lists.lean.some(product =>
       departments.lean(product.category) === selected &&
-      leanSubdepartment(product.category) === subdepartment.value &&
+      categoryChoices.get(subdepartment.value)?.has(product.id) &&
       matchesAge(product.age));
     if (!compatible) resetFilter(ageFilter);
   }
@@ -172,7 +233,7 @@
       (!selected || departments[supplier](p.category) === selected) &&
       (selected !== rideOnDepartment || subdepartment.value === rideOnParts || leanSubdepartment(p.category) !== rideOnParts) &&
       (!showAge || !ageFilter.value || (leanSubdepartment(p.category) !== rideOnParts && matchesAge(p.age))) &&
-      (supplier !== 'lean' || !subdepartment.value || leanSubdepartment(p.category) === subdepartment.value) &&
+      (supplier !== 'lean' || !subdepartment.value || categoryChoices.get(subdepartment.value)?.has(p.id)) &&
       matchesSearch(p,search)));
     const items = [];
     if (matching.length === 1) {
@@ -199,6 +260,12 @@
     byId('compte').textContent = status + (unavailable.length ? ' Indisponible : ' + unavailable.join(', ') + '.' : '');
     byId('precedent').disabled = page === 0;
     byId('suivant').disabled = page + 1 >= pages;
+    for (const button of byId('liens-categories').children) {
+      button.setAttribute('aria-pressed',String(button.dataset.optionValue === subdepartment.value));
+    }
+    for (const button of byId('liens-rayons').children) {
+      button.setAttribute('aria-pressed',String(catalogue === 'all' && button.dataset.optionValue === selected));
+    }
     const directDepartment = filters.some(button=>button.dataset.catalogue === catalogue && button.dataset.rayon === selected);
     filters.forEach(button => {
       const active = button.dataset.catalogue === catalogue &&
@@ -212,7 +279,7 @@
     catalogue = button.dataset.catalogue;
     page = 0;
     requestedDepartment = button.dataset.rayon;
-    if (catalogue === 'lean') {
+    if (catalogue === 'lean' || requestedDepartment) {
       resetFilter(ageFilter);
       query.value = '';
     }
