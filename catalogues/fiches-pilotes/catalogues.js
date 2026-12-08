@@ -410,8 +410,8 @@
       fetch('lean/data/index.json').then(response=>{
         if (!response.ok) throw new Error('Catalogue indisponible');
         return response.json();
-      }).then(rows=>rows.map(([id,sku,name,category,[cover,...fallbackPhotos],age,originalName])=>
-        ({id,sku,name,originalName,category,cover,fallbackPhotos,age,price:'Prix à vérifier',supplier:'lean'})))
+      }).then(rows=>rows.filter(([id])=>!window.corvianeLeanAvailability.isWithdrawn(id)).map(([id,sku,name,category,[cover,...fallbackPhotos],age,originalName])=>
+        ({id,sku,name,originalName,category,cover,fallbackPhotos,age,price:window.corvianeLeanAvailability.isSoldOut(id) ? 'Rupture de stock' : 'Prix à vérifier',supplier:'lean'})))
     ]);
     await loadLeanPrices;
     multilingual = await vocabularyRequest;

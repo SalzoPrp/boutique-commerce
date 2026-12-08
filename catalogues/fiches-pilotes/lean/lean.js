@@ -5,7 +5,8 @@
     location.replace('../?catalogue=lean');
     return;
   }
-  if (!/^\d+$/.test(ref)) {
+  const availability = window.corvianeLeanAvailability;
+  if (!/^\d+$/.test(ref) || availability.isWithdrawn(ref)) {
     byId('message').textContent = 'Référence introuvable.';
     return;
   }
@@ -62,7 +63,7 @@
       link.href = '../?' + new URLSearchParams(query);
     }
     const stock = product.variants.map(variant=>variant.stock).filter(quantity=>quantity !== null);
-    byId('stock').textContent = !stock.length ? 'Disponibilité à confirmer' :
+    byId('stock').textContent = availability.isSoldOut(ref) ? 'Rupture de stock' : !stock.length ? 'Disponibilité à confirmer' :
       stock.some(quantity=>quantity>0) ? 'En stock selon le dernier relevé fournisseur' : 'Épuisé selon le dernier relevé fournisseur';
     const basket = window.corvianeLeanBasket;
     const add = byId('ajouter');
@@ -96,6 +97,10 @@
     window.corvianePilotPresentation.gallery(byId('photos'),product.photos,product.name);
     byId('message').hidden = true;
     byId('fiche').hidden = false;
+    if (availability.isSoldOut(ref)) {
+      byId('prix-lean').hidden = true;
+      return;
+    }
     import('../tarifs-lean.js').then(async tariffs=>{
       const table = await tariffs.priceTable();
       const country = byId('pays-lean');

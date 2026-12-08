@@ -19,7 +19,8 @@
     link.textContent = product?.name ?? ('Réf. '+ref);
     const unit = tariffs.unitPrice(table,ref,leanCountry.value);
     row.append(link,' · Réf. ' + (product?.sku ?? ref) + ' · ' +
-      (unit === null ? 'Prix à vérifier' : money.format(unit * quantity / 100) + ' TTC'));
+      (window.corvianeLeanAvailability.isSoldOut(ref) ? 'Rupture de stock' :
+        unit === null ? 'Prix à vérifier' : money.format(unit * quantity / 100) + ' TTC'));
     const controls = document.createElement('span');
     controls.className = 'quantite';
     const count = document.createElement('span');

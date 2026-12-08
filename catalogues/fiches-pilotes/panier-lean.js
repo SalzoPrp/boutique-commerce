@@ -7,7 +7,7 @@
     try {
       const rows = JSON.parse(localStorage.getItem(key) || '[]');
       return new Map(rows.filter(row=>Array.isArray(row) && /^\d+$/.test(row[0]) &&
-        Number.isSafeInteger(row[1]) && row[1]>0 && row[1]<=99));
+        Number.isSafeInteger(row[1]) && !window.corvianeLeanAvailability.isWithdrawn(row[0]) && row[1]>0 && row[1]<=99));
     } catch { return new Map(); }
   }
 
