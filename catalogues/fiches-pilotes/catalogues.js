@@ -34,27 +34,52 @@
 
   const homeDepartment = 'Maison & Déco';
   const gardenDepartment = 'Jardin & Extérieur';
-  const giftsDepartment = 'Bien-être & Cadeaux';
-  const sharedDepartments = new Set([
-    homeDepartment,gardenDepartment,giftsDepartment,'Animaux','Auto & Moto','Sport & Loisirs','Mode & Accessoires'
+  const wellnessDepartment = 'Bien-être & Beauté';
+  const fashionDepartment = 'Mode & Accessoires';
+  const seasonalDepartment = 'Fêtes & emballages cadeaux';
+  const creativeDepartment = 'Loisirs créatifs et éducatifs';
+  const stationeryDepartment = 'Papeterie';
+  const giftSelection = 'Idées cadeaux';
+  const departmentAliases = new Map([
+    ['Bien-être & Cadeaux',wellnessDepartment],['Beauté & Santé',wellnessDepartment],
+    ['Mode & chaussures',fashionDepartment],['Fournitures de bureau',stationeryDepartment],['Fêtes, décoration et emballage',seasonalDepartment]
   ]);
+  const sharedDepartments = new Set([
+    homeDepartment,gardenDepartment,wellnessDepartment,fashionDepartment,seasonalDepartment,
+    creativeDepartment,stationeryDepartment,giftSelection,'Animaux','Auto & Moto','Sport & Loisirs'
+  ]);
+  const giftCategories = ['Coffrets bien-être et soins','Bijoux et accessoires','Maison et décoration','Autres coffrets'];
+  const giftSet = /\b(?:gift sets?|gift boxes? (?:with|of)|coffrets? cadeaux?|coffrets? (?:de|d’) (?:soins|bain)|cadeaux? à offrir|hamper)\b/i;
+  const hygiene = /\b(?:toothpaste|mouthwash|dental floss|hand sanitiz(?:er|er gel)|bathroom scale|dentifrice|fil dentaire|gel hydroalcoolique|pèse-personne)\b/i;
   const homeAccessory = 'Accessoires pour la maison';
   const bathroom = 'Salle de bain';
   const bathroomAccessories = /\b(?:soap dishes?|soap dispensers?|toothbrush holders?|bath mats?|shower curtains?|towel rails?|toilet brush(?:es)?|porte[- ]savon|distributeurs? de savon|tapis de bain|rideaux de douche|porte[- ]serviettes?)\b/i;
   const clpGarden = new Set(['Mobilier de jardin','Bains de soleil','Arches et structures de jardin','Pavillons et tonnelles']);
   const officeFurniture = new Set(['Bureaux','Chaises de bureau','Chaises visiteurs']);
   const clpFurniture = new Set(['Tabourets de bar','Chaises de salle à manger','Tables','Canapés','Lits','Coiffeuses']);
-  const awGifts = new Map([
-    ['Aromatherapy','Aromathérapie'],['Incense and Burners','Encens'],['Bath & Body','Bain et soins'],
-    ['Packaging','Emballages cadeaux'],['Artisan Tea','Thés'],['Fragrance','Parfums d’intérieur'],
-    ['Crystals & Esoterics','Cristaux et ésotérisme'],['Jewellery','Bijoux']
-  ]);
-  const awOtherLocations = new Map([
+  const awLocations = new Map([
+    ['Aromatherapy',[wellnessDepartment,'Aromathérapie']],
+    ['Incense and Burners',[wellnessDepartment,'Encens']],
+    ['Crystals & Esoterics',[wellnessDepartment,'Cristaux et ésotérisme']],
+    ['Packaging',[seasonalDepartment,'Sacs & emballages cadeaux']],
+    ['Artisan Tea',[wellnessDepartment,'Thés et infusions']],
+    ['Fragrance',[homeDepartment,'Parfums d’intérieur']],
+    ['Jewellery',[fashionDepartment,'Bijoux']],
     ['Pet Accessories',['Animaux','Accessoires pour animaux']],
-    ['Musical Instruments',['Sport & Loisirs','Instruments de musique']],
-    ['Bags & Accessories',['Mode & Accessoires','Sacs et portefeuilles']],
-    ['Clothing',['Mode & Accessoires','Vêtements']]
+    ['Musical Instruments',[creativeDepartment,'Instruments de musique']],
+    ['Bags & Accessories',[fashionDepartment,'Sacs et portefeuilles']],
+    ['Clothing',[fashionDepartment,'Vêtements']]
   ]);
+  const footwear = new Map([
+    ['Ballerines femme','Ballerines'],['Escarpins classiques','Escarpins et talons'],
+    ['Escarpins à talons hauts','Escarpins et talons'],['Chaussures à talons hauts','Escarpins et talons'],
+    ['Mocassins','Mocassins'],['Cuissardes','Bottes et bottines'],
+    ['Sandales et tongs femme','Sandales et tongs'],['Chaussons femme','Chaussons'],
+    ['Bottes et bottines femme','Bottes et bottines'],['Baskets et chaussures de sport femme','Baskets et chaussures de sport']
+  ]);
+  const fashionAccessories = ['Sacs et portefeuilles','Accessoires de mode','Bijoux'];
+  const fashionClothes = ['Mode femme','Mode homme','Grandes tailles','Maternité','Vêtements'];
+  const fashionShoes = [...new Set(footwear.values()),'Autres chaussures'];
   const privateLocation = new WeakMap();
 
   function locationFor(product) {
@@ -69,6 +94,27 @@
       if (location[0] === homeDepartment && location[1] === 'Mobilier' && /\b(?:office|gaming) chair\b/i.test(name)) {
         location = inHome('Chaises de bureau');
       }
+      if (location[0] === 'Beauté & Santé') {
+        location = [wellnessDepartment,hygiene.test(name) ? 'Hygiène et santé' : location[1]];
+      } else if (location[0] === 'Fournitures de bureau') {
+        location[0] = stationeryDepartment;
+      } else if (location[0] === 'Fêtes, décoration et emballage') {
+        location = [seasonalDepartment,['Accessoires d’emballage','Sacs cadeaux'].includes(location[1]) ? 'Sacs & emballages cadeaux' : location[1]];
+      } else if (location[0] === 'Sport & Loisirs' && location[1] === 'Instruments de musique') {
+        location = [creativeDepartment,location[1]];
+      } else if (location[0] === fashionDepartment) {
+        if (location[1] === 'Chaussures') location[1] = /slippers/i.test(name) ? 'Chaussons' : 'Autres chaussures';
+        if (location[1] === 'Accessoires') location[1] = 'Accessoires de mode';
+      }
+    } else if (supplier === 'matterhorn') {
+      const type = product.fashionType;
+      let label = 'Mode femme';
+      if (type === 'Chaussures femme') label = footwear.get(category) ?? 'Autres chaussures';
+      else if (type === 'Sacs et accessoires') label = /sacs|portefeuilles/i.test(category) ? 'Sacs et portefeuilles' : 'Accessoires de mode';
+      else if (type === 'Mode homme') label = 'Mode homme';
+      else if (/grossesse/i.test(category)) label = 'Maternité';
+      else if (/grandes tailles/i.test(category)) label = 'Grandes tailles';
+      location = [fashionDepartment,label];
     } else if (supplier === 'aw') {
       if (category === 'Home & Garden') {
         if (/\b(?:garden|outdoor|bird\s*(?:feeder|house|bath)|wind[ -]?chimes?|watering cans?|planters?|plant pots?)\b/i.test(name)) {
@@ -92,10 +138,10 @@
         location = inHome('Cuisine');
       } else if (/\b(?:car diffusers?|car fragrance|car air fresheners?|car vent clips?)\b/i.test(name)) {
         location = ['Auto & Moto','Parfums pour voiture'];
-      } else if (awGifts.has(category)) {
-        location = [giftsDepartment,awGifts.get(category)];
+      } else if (category === 'Bath & Body') {
+        location = [wellnessDepartment,hygiene.test(name) ? 'Hygiène et santé' : 'Bain et soins'];
       } else {
-        location = awOtherLocations.get(category) ?? null;
+        location = awLocations.get(category) ?? null;
       }
     } else if (supplier === 'clp') {
       if (clpGarden.has(category) || /\b(?:mobilier de jardin|chaise de jardin|table de jardin|canapé de jardin|salon de jardin|gartentisch|gartenstuhl|gartenbank|rosenbogen|pflanzkasten)\b/i.test(name)) {
@@ -116,8 +162,15 @@
     return location;
   }
 
+  function giftCategory(product) {
+    const rayon = locationFor(product)?.[0];
+    if (rayon === seasonalDepartment || !giftSet.test(product.name)) return null;
+    return giftCategories[rayon === wellnessDepartment ? 0 : rayon === fashionDepartment ? 1 : rayon === homeDepartment ? 2 : 3];
+  }
+
   function productMatchesDepartment(product, selected) {
     if (!selected) return true;
+    if (catalogue === 'all' && selected === giftSelection) return Boolean(giftCategory(product));
     if (catalogue === 'all' && sharedDepartments.has(selected)) return locationFor(product)?.[0] === selected;
     return departments[product.supplier](product.category) === selected;
   }
@@ -131,10 +184,24 @@
   const partsFamily = 'Pièces détachées';
   const groupDefinitions = new Map([
     [toyDepartment,toyGroups],
+    [stationeryDepartment,new Map([
+      ['Écriture et dessin',['Écriture et dessin','Correction et taille-crayons']],
+      ['Papier et classement',['Cahiers, carnets et papier','Classement']],
+      ['Découpage et loisirs créatifs',['Découpage et loisirs créatifs']],
+      ['Fournitures de bureau',['Accessoires de bureau','Agrafage et perforation','Organisation du bureau','Tableaux et accessoires']]
+    ])],
+    [fashionDepartment,new Map([
+      ['Vêtements',fashionClothes],['Chaussures',fashionShoes],['Sacs & accessoires',fashionAccessories]
+    ])],
+    [wellnessDepartment,new Map([
+      ['Bien-être',['Bien-être','Aromathérapie','Encens','Thés et infusions','Cristaux et ésotérisme']],
+      ['Beauté & soins',['Bain et soins','Accessoires de beauté']],
+      ['Santé',['Hygiène et santé']]
+    ])],
     [homeDepartment,new Map([
       ['Mobilier',['Mobilier']],
       ['Bureau',[...officeFurniture]],
-      ['Décoration',['Décoration']],
+      ['Décoration',['Décoration','Parfums d’intérieur']],
       ['Cuisine',['Cuisine']],
       ['Rangement',['Rangement']],
       [bathroom,[bathroom]],
@@ -144,8 +211,7 @@
       ['Sports et entraînement',['Ballons','Buts de football','Paniers de basket','Cordes à sauter','Fitness et rééducation','Articles de sport','Médailles']],
       ['Vélos et karts',['Vélos','Draisiennes','Accessoires vélo','Tricycles','Karts à pédales']],
       ['Jeux de plein air',['Trampolines','Pièces pour trampolines','Dômes d’escalade','Chevaux bâtons']],
-      ['Glisse et randonnée',['Luges et accessoires de glisse','Camping et randonnée','Planches SUP']],
-      ['Instruments de musique',['Instruments de musique']]
+      ['Glisse et randonnée',['Luges et accessoires de glisse','Camping et randonnée','Planches SUP']]
     ])],
     [poolDepartment,new Map([
       ['Piscines et spas',['Piscines','Piscines autoportantes','Piscines gonflables','Piscines tubulaires','Spas gonflables']],
@@ -184,14 +250,16 @@
   let activeGroups = new Map();
 
   function categoryFor(product, selected) {
-    if (selected === homeDepartment || product.supplier !== 'lean') return locationFor(product)?.[1];
+    if (selected === giftSelection) return giftCategory(product);
+    if ((sharedDepartments.has(selected) && selected !== sportDepartment) || product.supplier !== 'lean') return locationFor(product)?.[1];
     const native = leanSubdepartment(product.category);
     if (native === rideOnParts) return native;
     const ids = multilingual.productCategories[product.id] ?? [];
     return supplierCategoryOverrides.get(selected)?.find(([id])=>ids.includes(id))?.[1] ?? native;
   }
 
-  let requestedDepartment = params.get('rayon');
+  const initialDepartment = params.get('rayon');
+  let requestedDepartment = departmentAliases.get(initialDepartment) ?? initialDepartment;
   let catalogue = params.get('catalogue') === 'lean' ? 'lean' : 'all';
   let page = 0;
   let loaded = false;
@@ -250,9 +318,9 @@
         return {id:p.sku,name:p.name,category:p.category,cover,fallbackPhotos,price:euros(p.cents),supplier:'aw'};
       })),
       Promise.all([basket.matterhorn(),window.corvianePilotPresentation.loadMatterhornPhotoReferences()]).then(([rows,references]) =>
-        presentation.spreadProducts(rows, row=>departments.matterhorn(row[6]), row=>row[3]>0).map(([id,name,cents,,,,category,source])=>{
+        presentation.spreadProducts(rows, row=>departments.matterhorn(row[6]), row=>row[3]>0).map(([id,name,cents,,,fashionType,category,source])=>{
           const [cover,...fallbackPhotos] = window.corvianePilotPresentation.matterhornPhotos(id,[source],references)[0] ?? [];
-          return {id,name,category,cover,fallbackPhotos,price:euros(cents),supplier:'matterhorn'};
+          return {id,name,category,fashionType,cover,fallbackPhotos,price:euros(cents),supplier:'matterhorn'};
         })),
       basket.loadGarden().then(garden => presentation.spreadProducts(Object.values(window.corvianeClpCatalogue), p=>departments.clp(p.category), p=>p.stock>0 && garden.priceFor(p,'BE') !== null).map(p=>{
         const cents = garden.priceFor(p,'BE');
@@ -272,9 +340,12 @@
     loaded = true;
     updateDepartments(requestedDepartment);
     const categoryParam = params.get('categorie');
-    const initialCategory = requestedDepartment === 'Fêtes, décoration et emballage' &&
-      ['Sapins de Noël', 'Arbres de Noël'].includes(categoryParam) ? 'Noël' : categoryParam;
-    if (requestedDepartment === params.get('rayon') && categoryChoices.has(initialCategory)) {
+    const seasonalAliases = new Map([
+      ['Sapins de Noël','Noël'],['Arbres de Noël','Noël'],
+      ['Sacs cadeaux','Sacs & emballages cadeaux'],['Accessoires d’emballage','Sacs & emballages cadeaux']
+    ]);
+    const initialCategory = requestedDepartment === seasonalDepartment ? seasonalAliases.get(categoryParam) ?? categoryParam : categoryParam;
+    if (requestedDepartment && categoryChoices.has(initialCategory)) {
       subdepartment.value = initialCategory;
       if (activeGroups.size) {
         activeFamily = [...activeGroups].find(([,labels])=>labels.includes(initialCategory))?.[0] ?? '';
@@ -289,9 +360,11 @@
   function updateDepartments(initialDepartment) {
     const source = catalogue === 'all' ? 'lean' : catalogue;
     const categories = catalogue === 'lean' ? [] : lists[source].map(p=>departments[source](p.category));
-    if (catalogue === 'all') categories.push(...sharedDepartments);
-    presentation.populateDepartments(department,categories);
-    if (categories.includes(initialDepartment)) department.value = initialDepartment;
+    const visibleCategories = catalogue === 'all'
+      ? categories.filter(label=>!departmentAliases.has(label)).concat([...sharedDepartments])
+      : categories;
+    presentation.populateDepartments(department,visibleCategories);
+    if (visibleCategories.includes(initialDepartment)) department.value = initialDepartment;
     updateLeanSubdepartments();
   }
 
@@ -363,7 +436,7 @@
       const shared = catalogue === 'all' && sharedDepartments.has(selected);
       const products = (shared ? suppliers.flatMap(supplier=>lists[supplier]) : lists.lean)
         .filter(product=>productMatchesDepartment(product,selected));
-      for (const product of products) addCategory(shared && !definitions ? locationFor(product)?.[1] : categoryFor(product,selected),product);
+      for (const product of products) addCategory(categoryFor(product,selected),product);
       presentation.populateDepartments(subdepartment,[...categoryChoices.keys()]);
       if (definitions) {
         const mapped = new Set([...definitions.values()].flat());
@@ -411,7 +484,7 @@
 
   function showVisibleDepartments() {
     const direct = new Set([toyDepartment,...filters.map(button=>button.dataset.rayon)]);
-    const other = [...new Set(lists.lean.map(product=>departments.lean(product.category)))]
+    const other = [...new Set(lists.lean.map(product=>locationFor(product)[0]))]
       .filter(label=>!direct.has(label) && label !== 'À vérifier')
       .sort((a,b)=>a.localeCompare(b,'fr'));
     byId('rayons-visibles').hidden = !other.length;
@@ -509,7 +582,7 @@
     results.replaceChildren();
     for (const item of items.slice(start,start + pageSize)) {
       const card = window.corvianePilotPresentation.card({
-        ...item, ageLabel:item.age?.[1], category:catalogue === 'all' && sharedDepartments.has(selected) ? locationFor(item).join(' / ') : item.supplier === 'lean' ? item.category :
+        ...item, ageLabel:item.age?.[1], category:catalogue === 'all' && sharedDepartments.has(selected) && locationFor(item) ? locationFor(item).join(' / ') : item.supplier === 'lean' ? item.category :
           [names[item.supplier],departments[item.supplier](item.category)].filter(Boolean).join(' · ')
       });
       card.querySelector('a').href = item.supplier + '/?' + new URLSearchParams({reference:item.id});
