@@ -30,6 +30,7 @@
     ['Autres jouets',['Autres jouets','Gadgets et petits jeux']]
   ]);
   let activeFamily = '';
+  let openFamily = '';
 
   const homeDepartment = 'Maison & Déco';
   const gardenDepartment = 'Jardin & Extérieur';
@@ -41,7 +42,8 @@
   const bathroom = 'Salle de bain';
   const bathroomAccessories = /\b(?:soap dishes?|soap dispensers?|toothbrush holders?|bath mats?|shower curtains?|towel rails?|toilet brush(?:es)?|porte[- ]savon|distributeurs? de savon|tapis de bain|rideaux de douche|porte[- ]serviettes?)\b/i;
   const clpGarden = new Set(['Mobilier de jardin','Bains de soleil','Arches et structures de jardin','Pavillons et tonnelles']);
-  const clpFurniture = new Set(['Tabourets de bar','Chaises de salle à manger','Chaises de bureau','Chaises visiteurs','Tables','Canapés','Lits','Bureaux','Coiffeuses']);
+  const officeFurniture = new Set(['Bureaux','Chaises de bureau','Chaises visiteurs']);
+  const clpFurniture = new Set(['Tabourets de bar','Chaises de salle à manger','Tables','Canapés','Lits','Coiffeuses']);
   const awGifts = new Map([
     ['Aromatherapy','Aromathérapie'],['Incense and Burners','Encens'],['Bath & Body','Bain et soins'],
     ['Packaging','Emballages cadeaux'],['Artisan Tea','Thés'],['Fragrance','Parfums d’intérieur'],
@@ -64,6 +66,9 @@
     if (supplier === 'lean') {
       location = category.split(' / ');
       if (location[0] === homeDepartment && bathroomAccessories.test(name)) location = inHome(bathroom);
+      if (location[0] === homeDepartment && location[1] === 'Mobilier' && /\b(?:office|gaming) chair\b/i.test(name)) {
+        location = inHome('Chaises de bureau');
+      }
     } else if (supplier === 'aw') {
       if (category === 'Home & Garden') {
         if (/\b(?:garden|outdoor|bird\s*(?:feeder|house|bath)|wind[ -]?chimes?|watering cans?|planters?|plant pots?)\b/i.test(name)) {
@@ -101,6 +106,8 @@
         location = inHome(bathroom);
       } else if (category === 'Accessoires décoratifs') {
         location = inHome('Décoration');
+      } else if (officeFurniture.has(category)) {
+        location = inHome(category);
       } else if (clpFurniture.has(category) || category === 'Autres meubles') {
         location = inHome('Mobilier');
       }
@@ -124,6 +131,15 @@
   const partsFamily = 'Pièces détachées';
   const groupDefinitions = new Map([
     [toyDepartment,toyGroups],
+    [homeDepartment,new Map([
+      ['Mobilier',['Mobilier']],
+      ['Bureau',[...officeFurniture]],
+      ['Décoration',['Décoration']],
+      ['Cuisine',['Cuisine']],
+      ['Rangement',['Rangement']],
+      [bathroom,[bathroom]],
+      [homeAccessory,[homeAccessory]]
+    ])],
     [sportDepartment,new Map([
       ['Sports et entraînement',['Ballons','Buts de football','Paniers de basket','Cordes à sauter','Fitness et rééducation','Articles de sport','Médailles']],
       ['Vélos et karts',['Vélos','Draisiennes','Accessoires vélo','Tricycles','Karts à pédales']],
@@ -141,7 +157,7 @@
     [rideOnDepartment,new Map([
       ['Voitures et karts',['Voitures et 4×4','Karts']],
       ['Motos et quads',['Motos et scooters','Quads']],
-      ['Tracteurs et engins',['Tracteurs','Pelleteuses','Chariots élévateurs','Tracteurs et engins']],
+      ['Tracteurs et chantier',['Tracteurs','Pelleteuses','Chariots élévateurs','Tracteurs et engins']],
       ['Autres véhicules et remorques',['Autres véhicules électriques','Remorques']],
       [partsFamily,[rideOnParts]]
     ])]
@@ -168,7 +184,7 @@
   let activeGroups = new Map();
 
   function categoryFor(product, selected) {
-    if (product.supplier !== 'lean') return locationFor(product)?.[1];
+    if (selected === homeDepartment || product.supplier !== 'lean') return locationFor(product)?.[1];
     const native = leanSubdepartment(product.category);
     if (native === rideOnParts) return native;
     const ids = multilingual.productCategories[product.id] ?? [];
@@ -301,12 +317,32 @@
 
   function showFamilyCategories() {
     const row = byId('liens-categories');
-    const categories = (activeGroups.get(activeFamily) ?? []).filter(label=>categoryChoices.has(label));
-    row.hidden = !categories.length;
+    const bar = byId('familles-jouets');
+    const trigger = [...bar.children].find(button=>button.dataset.optionValue === openFamily);
+    const categories = activeGroups.get(openFamily) ?? [];
+    row.hidden = !trigger || categories.length < 2;
+    for (const button of bar.querySelectorAll('[aria-expanded]')) {
+      button.setAttribute('aria-expanded',String(button === trigger && !row.hidden));
+    }
+    if (row.hidden) return;
+    const frame = bar.getBoundingClientRect();
+    const button = trigger.getBoundingClientRect();
+    const halfWidth = row.offsetWidth / 2;
+    const center = button.left + button.width / 2 - frame.left;
+    row.style.setProperty('--volet-left',Math.max(halfWidth,Math.min(center,frame.width - halfWidth)) + 'px');
     showOptionButtons(row, [['','Toute la famille'],...categories.map(label=>[label,label])], value=>{
       subdepartment.value = value;
+      closeFamilyCategories(true);
       subdepartment.dispatchEvent(new Event('change'));
     });
+  }
+
+  function closeFamilyCategories(restoreFocus = false) {
+    if (!openFamily) return;
+    const trigger = byId('familles-jouets').querySelector('[aria-expanded="true"]');
+    openFamily = '';
+    showFamilyCategories();
+    if (restoreFocus) trigger?.focus();
   }
 
   function updateLeanSubdepartments() {
@@ -316,11 +352,13 @@
     byId('categories-rayon').hidden = !active && !supplierCategories;
     categoryChoices.clear();
     activeFamily = '';
+    openFamily = '';
     const definitions = groupDefinitions.get(selected);
     activeGroups = new Map();
     byId('familles-jouets').hidden = !definitions;
     byId('familles-jouets').setAttribute('aria-label',selected === toyDepartment ? 'Familles de jouets' : 'Familles du rayon');
     byId('liens-categories').hidden = false;
+    byId('liens-categories').classList.toggle('volet-famille',Boolean(definitions));
     if (active) {
       const shared = catalogue === 'all' && sharedDepartments.has(selected);
       const products = (shared ? suppliers.flatMap(supplier=>lists[supplier]) : lists.lean)
@@ -330,17 +368,28 @@
       if (definitions) {
         const mapped = new Set([...definitions.values()].flat());
         const extra = [...categoryChoices.keys()].filter(label=>!mapped.has(label));
-        activeGroups = new Map(definitions);
+        activeGroups = new Map([...definitions].map(([label,categories])=>
+          [label,categories.filter(category=>categoryChoices.has(category))]).filter(([,categories])=>categories.length));
         if (extra.length) activeGroups.set('Autres articles',extra);
-        const families = [...activeGroups].filter(([,categories])=>categories.some(label=>categoryChoices.has(label)));
-        showOptionButtons(byId('familles-jouets'),[['','Tous'],...families.map(([label])=>[label,label])],value=>{
-          activeFamily = value;
-          page = 0;
-          resetFilter(subdepartment);
-          resetFilter(ageFilter);
+        const bar = byId('familles-jouets');
+        showOptionButtons(bar,[['','Tout voir'],...[...activeGroups.keys()].map(label=>[label,label])],value=>{
+          const hasVolet = (activeGroups.get(value)?.length ?? 0) > 1;
+          openFamily = hasVolet && openFamily !== value ? value : '';
+          if (value !== activeFamily || !value) {
+            activeFamily = value;
+            page = 0;
+            resetFilter(subdepartment);
+            resetFilter(ageFilter);
+          }
           showFamilyCategories();
           render();
         });
+        for (const button of bar.children) {
+          if ((activeGroups.get(button.dataset.optionValue)?.length ?? 0) > 1) {
+            button.setAttribute('aria-controls','liens-categories');
+            button.setAttribute('aria-expanded','false');
+          }
+        }
         showFamilyCategories();
       } else {
         showOptionButtons(byId('liens-categories'),Array.from(subdepartment.options,option=>[option.value,option.text]),
@@ -498,6 +547,20 @@
     if (loaded) updateDepartments(requestedDepartment);
     render();
   });
+  byId('categories-rayon').addEventListener('keydown',event => {
+    if (event.key === 'ArrowDown' && event.target.matches('#familles-jouets [aria-expanded]')) {
+      event.preventDefault();
+      if (event.target.getAttribute('aria-expanded') === 'false') event.target.click();
+      byId('liens-categories').querySelector('button')?.focus();
+    } else if (event.key === 'Escape' && openFamily) {
+      event.preventDefault();
+      closeFamilyCategories(true);
+    }
+  });
+  document.addEventListener('click',event => {
+    if (!byId('categories-rayon').contains(event.target)) closeFamilyCategories();
+  });
+  window.addEventListener('resize',()=>closeFamilyCategories());
   department.addEventListener('change',() => {page = 0; if (loaded) updateLeanSubdepartments(); render();});
   ageFilter.addEventListener('change', () => {
     clearTimeout(searchTimer);
@@ -505,7 +568,7 @@
     resetFilter(subdepartment);
     if (activeFamily) {
       activeFamily = '';
-      showFamilyCategories();
+      closeFamilyCategories();
     }
     query.value = '';
     render();
