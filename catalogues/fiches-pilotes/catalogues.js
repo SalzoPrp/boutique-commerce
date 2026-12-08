@@ -27,6 +27,79 @@
   let lists = {};
   let unavailable = [];
 
+  const vocabulary = [
+    ['ballon','ballons','ball','balls','football','soccer','basketball','balloon','balloons'],
+    ['balle','balles','ball','balls'],
+    ['gonflable','gonflables','inflatable'],
+    ['poupée','poupées','poupee','doll','dolls','lalka','lalki'],
+    ['peluche','peluches','plush','cuddly','stuffed'],
+    ['voiture','voitures','car','cars','samochod','samochody'],
+    ['camion','camions','truck','trucks','lorry'],
+    ['tracteur','tracteurs','tractor','tractors'],
+    ['moto','motos','motorcycle','motorbike'],
+    ['avion','avions','plane','airplane','aircraft','samolot'],
+    ['hélicoptère','hélicoptères','helicopter'],
+    ['bateau','bateaux','boat','boats','ship','ships'],
+    ['télécommandé','télécommandée','télécommande','rc','remote'],
+    ['train','trains','railway'],
+    ['dinosaure','dinosaures','dinosaur','dinosaurs'],
+    ['licorne','licornes','unicorn','unicorns'],
+    ['robot','robots','roboty'],
+    ['puzzle','puzzles','jigsaw','ukladanka','ukladanki'],
+    ['construction','blocks','bricks','klocki'],
+    ['cuisine','cuisines','kitchen','kitchens'],
+    ['jeu','jeux','game','games','gra','gry'],
+    ['jouet','jouets','toy','toys','zabawka','zabawki'],
+    ['bébé','bébés','baby','infant','toddler'],
+    ['bois','wood','wooden','drewniane'],
+    ['ours','nounours','teddy','bear'],
+    ['chien','chiens','dog','dogs','pies'],
+    ['chat','chats','cat','cats','kot'],
+    ['trottinette','trottinettes','scooter'],
+    ['vélo','vélos','bike','bicycle'],
+    ['draisienne','draisiennes','balance bike'],
+    ['piscine','piscines','pool','pools'],
+    ['balançoire','balançoires','swing','swings'],
+    ['toboggan','toboggans','slide','slides'],
+    ['cerf volant','kite','kites'],
+    ['cahier','cahiers','notebook','notebooks','zeszyt'],
+    ['stylo','stylos','pen','pens','dlugopis'],
+    ['crayon','crayons','pencil','pencils','crayon'],
+    ['trousse','trousses','pencil case','piornik'],
+    ['classeur','classeurs','binder','binders','folder'],
+    ['cartable','cartables','backpack','satchel','plecak'],
+    ['gomme','gommes','eraser','erasers'],
+    ['table','tables','table'],
+    ['fauteuil','fauteuils','chair','armchair'],
+    ['coiffeuse','coiffeuses','dressing table'],
+    ['souris','mouse'],
+    ['enceinte','enceintes','speaker','speakers']
+  ];
+  const normalize = value => String(value ?? '').toLowerCase().normalize('NFD')
+    .replace(/\p{M}/gu,'').replace(/[^a-z0-9]+/g,' ').trim();
+  const searchAliases = new Map(vocabulary.flatMap(group => group.map(term =>
+    [normalize(term), group.map(normalize)])));
+  const searchText = new WeakMap();
+
+  function compileSearch(value) {
+    const phrase = normalize(value);
+    const words = phrase.split(' ').filter(Boolean);
+    const alternatives = searchAliases.has(phrase) ? [searchAliases.get(phrase)] :
+      words.map(word => searchAliases.get(word) ?? [word]);
+    return {phrase, patterns:alternatives.map(group => group.map(term =>
+      new RegExp('(?:^| )' + term + '(?:s|es)?(?: |$)')))};
+  }
+
+  function matchesSearch(product, search) {
+    if (!search.phrase) return true;
+    if (!searchText.has(product)) {
+      searchText.set(product, normalize([product.id,product.sku,product.name,names[product.supplier],
+        product.category,departments[product.supplier](product.category)].join(' ')));
+    }
+    const text = searchText.get(product);
+    return text.includes(search.phrase) || search.patterns.every(group=>group.some(pattern=>pattern.test(text)));
+  }
+
   async function load() {
     const data = await Promise.allSettled([
       basket.aw().then(rows => window.corvianePilotPresentation.orderAw(rows).map(p=>{
@@ -101,9 +174,9 @@
     if (!compatible) resetFilter(ageFilter);
   }
 
-  function render() {
+  function render(expandSearch = false) {
     if (!loaded) return;
-    const term = query.value.trim().toLocaleLowerCase('fr');
+    const search = compileSearch(query.value);
     byId('rayons-aw').hidden = catalogue === 'lean';
     const selected = catalogue === 'lean' ? toyDepartment : department.value;
     const showAge = selected === toyDepartment ||
@@ -126,7 +199,25 @@
       (selected !== rideOnDepartment || subdepartment.value === rideOnParts || leanSubdepartment(p.category) !== rideOnParts) &&
       (!showAge || !ageFilter.value || (leanSubdepartment(p.category) !== rideOnParts && matchesAge(p.age))) &&
       (supplier !== 'lean' || !subdepartment.value || leanSubdepartment(p.category) === subdepartment.value) &&
-      (!term || [p.id,p.sku || p.id,p.name,names[p.supplier],p.supplier === 'lean' ? p.category : ''].some(value=>String(value).toLocaleLowerCase('fr').includes(term)))));
+      matchesSearch(p,search)));
+    if (expandSearch && search.phrase && !matching.some(rows=>rows.length)) {
+      if ((subdepartment.value || ageFilter.value) &&
+          included.some(supplier=>lists[supplier].some(product=>
+            (!selected || departments[supplier](product.category) === selected) &&
+            (selected !== rideOnDepartment || leanSubdepartment(product.category) !== rideOnParts) &&
+            matchesSearch(product,search)))) {
+        resetFilter(subdepartment);
+        resetFilter(ageFilter);
+        return render();
+      }
+      if ((catalogue !== 'all' || selected) &&
+          suppliers.some(supplier=>lists[supplier].some(product=>matchesSearch(product,search)))) {
+        catalogue = 'all';
+        requestedDepartment = '';
+        updateDepartments();
+        return render();
+      }
+    }
     const items = [];
     if (matching.length === 1) {
       items.push(...matching[0]);
@@ -188,7 +279,20 @@
     keepCompatibleFilters();
     render();
   });
-  byId('recherche').addEventListener('submit',event => {event.preventDefault(); page = 0; render();});
+  let searchTimer;
+  query.addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      page = 0;
+      render(normalize(query.value).length >= 3);
+    },180);
+  });
+  byId('recherche').addEventListener('submit',event => {
+    event.preventDefault();
+    clearTimeout(searchTimer);
+    page = 0;
+    render(true);
+  });
   function changePage(step) {
     page += step;
     render();
