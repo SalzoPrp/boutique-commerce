@@ -100,3 +100,7 @@ input,select{width:100%;min-width:0;background:white;color:var(--ink)}
 .description-panel dl {
   margin-bottom: 0;
 }
+
+.variant-choice{display:grid;gap:.3rem;color:#211608;font-size:.9rem;font-weight:600}
+article>.variant-choice{padding:0 1.05rem 1rem}
+.variant-choice select{border-color:#a87a31;background:white;color:#211608;font-weight:400}

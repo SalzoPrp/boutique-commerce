@@ -236,7 +236,93 @@
     return item;
   }
 
-  window.corvianePilotPresentation = {gallery,card,awPhotos,awDepartment,clpDepartment,matterhornDepartment,populateDepartments,spreadProducts,loadMatterhornPhotoReferences,matterhornPhotos,orderAw};
+  const awFamilies = new Map([
+    ['BINC',{
+      name:'Cônes d’encens en vrac', label:'Parfum',
+      options:{1:'Ambre',3:'Citronnelle',4:'Sang de dragon',5:'Oliban et myrrhe',6:'Chèvrefeuille',
+        7:'Jasmin',8:'Lavande',9:'Fraise',10:'Vétiver doré',11:'Basilic sacré (Tulsi)',12:'Opium',
+        13:'Nag Champa',14:'Noix de coco',15:'Musc tibétain',16:'Patchouli',17:'Pêche et mangue',
+        18:'Bois de santal',19:'Citron',20:'Orange et cannelle',22:'Violette',23:'Rose de minuit',24:'Ylang-ylang'}
+    }],
+    ['ABP',{
+      name:'Sels de bain en sac de jute – 7 kg', label:'Formule',
+      options:{1:'Total Unwind',2:'Total Detox',3:'PMT',5:'Wake Up',6:'Colds & Flu',8:'Warming',9:'Decadence',10:'Sleepy Head'}
+    }],
+    ['BO',{
+      name:'Huiles de base – 100 ml', label:'Type d’huile',
+      options:{1:'Pépins de raisin',2:'Amande douce',3:'Jojoba',4:'Noyau de pêche',5:'Noyau d’abricot',
+        6:'Noix de coco fractionnée',7:'Chanvre',8:'Avocat',9:'Germe de blé',10:'Onagre',11:'Macadamia',
+        13:'Bourrache',14:'Olive',15:'Calendula',16:'Vitamine E naturelle',17:'Noisette',18:'Rose musquée',
+        19:'Neem',20:'Ricin',22:'Argan',24:'Carthame'}
+    }]
+  ]);
+
+  function awVariant(product) {
+    const ref = /^(BINC|ABP|BO)-(\d+)$/i.exec(product.sku ?? product.id);
+    if (!ref) return null;
+    const family = awFamilies.get(ref[1].toUpperCase());
+    const option = family.options[Number(ref[2])];
+    return option ? {family,option} : null;
+  }
+
+  function groupAwVariants(matches, catalogue) {
+    const groups = new Map();
+    for (const product of catalogue) {
+      const variant = awVariant(product);
+      if (!variant) continue;
+      if (!groups.has(variant.family)) groups.set(variant.family,[]);
+      groups.get(variant.family).push(product);
+    }
+    const seen = new Set();
+    return matches.flatMap(product=>{
+      const variant = product.supplier && product.supplier !== 'aw' ? null : awVariant(product);
+      if (!variant) return [{product}];
+      if (seen.has(variant.family)) return [];
+      seen.add(variant.family);
+      return [{product,variants:groups.get(variant.family)}];
+    });
+  }
+
+  function awVariantSelect(product, variants, onChange) {
+    const {family} = awVariant(product);
+    const label = document.createElement('label');
+    label.className = 'variant-choice';
+    label.append(family.label);
+    const select = document.createElement('select');
+    select.setAttribute('aria-label',family.label);
+    const ordered = [...variants].sort((a,b)=>awVariant(a).option.localeCompare(awVariant(b).option,'fr'));
+    for (const variant of ordered) {
+      const id = variant.sku ?? variant.id;
+      const available = variant.active && variant.stock > 0;
+      select.add(new Option(awVariant(variant).option + (available ? '' : ' (indisponible)'),id));
+    }
+    select.value = product.sku ?? product.id;
+    select.addEventListener('change',()=>{
+      const selected = variants.find(item=>(item.sku ?? item.id) === select.value);
+      if (selected) onChange(selected);
+    });
+    label.append(select);
+    return label;
+  }
+
+  function awVariantCard(product, variants, renderCard) {
+    const {family} = awVariant(product);
+    const item = document.createElement('li');
+    const selector = awVariantSelect(product,variants,show);
+    function show(selected) {
+      const article = renderCard(selected,family.name + ' — ' + awVariant(selected).option).firstElementChild;
+      const previous = item.firstElementChild;
+      if (previous) previous.replaceChild(article.firstElementChild,previous.firstElementChild);
+      else {
+        article.append(selector);
+        item.append(article);
+      }
+    }
+    show(product);
+    return item;
+  }
+
+  window.corvianePilotPresentation = {gallery,card,awVariant,groupAwVariants,awVariantSelect,awVariantCard,awPhotos,awDepartment,clpDepartment,matterhornDepartment,populateDepartments,spreadProducts,loadMatterhornPhotoReferences,matterhornPhotos,orderAw};
   for (const container of document.querySelectorAll('.photos[data-gallery]')) {
     const urls = Array.from(container.querySelectorAll('img'), image => image.getAttribute('src'));
     gallery(container, urls, document.querySelector('h1').textContent);

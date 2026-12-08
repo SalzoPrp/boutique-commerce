@@ -326,7 +326,7 @@
         ? (multilingual.productCategories[product.id] ?? []).flatMap(id=>multilingual.supplierCategories[id] ?? [])
         : [];
       searchText.set(product, normalize([product.id,product.sku,product.name,names[product.supplier],
-        product.category,departmentName,...(locationFor(product) ?? []),...(labels[product.category] ?? []),...(labels[departmentName] ?? []),
+        product.supplier === 'aw' ? presentation.awVariant(product)?.option : '',product.category,departmentName,...(locationFor(product) ?? []),...(labels[product.category] ?? []),...(labels[departmentName] ?? []),
         ...supplierLabels].join(' ')));
     }
     const text = searchText.get(product);
@@ -341,7 +341,7 @@
     const data = await Promise.allSettled([
       basket.aw().then(rows => window.corvianePilotPresentation.orderAw(rows).map(p=>{
         const [cover,...fallbackPhotos] = window.corvianePilotPresentation.awPhotos(p);
-        return {id:p.sku,name:p.name,category:p.category,cover,fallbackPhotos,price:euros(p.cents),supplier:'aw'};
+        return {id:p.sku,name:p.name,category:p.category,cover,fallbackPhotos,price:euros(p.cents),stock:p.stock,active:p.active,supplier:'aw'};
       })),
       Promise.all([basket.matterhorn(),window.corvianePilotPresentation.loadMatterhornPhotoReferences()]).then(([rows,references]) =>
         presentation.spreadProducts(rows, row=>departments.matterhorn(row[6]), row=>row[3]>0).map(([id,name,cents,,,fashionType,category,source])=>{
@@ -426,13 +426,16 @@
     for (const button of bar.querySelectorAll('[aria-expanded]')) {
       button.setAttribute('aria-expanded',String(button === trigger && !row.hidden));
     }
-    if (row.hidden) return;
+    if (row.hidden) {
+      row.replaceChildren();
+      return;
+    }
     const frame = bar.getBoundingClientRect();
     const button = trigger.getBoundingClientRect();
     const halfWidth = row.offsetWidth / 2;
     const center = button.left + button.width / 2 - frame.left;
     row.style.setProperty('--volet-left',Math.max(halfWidth,Math.min(center,frame.width - halfWidth)) + 'px');
-    showOptionButtons(row, [['','Toute la famille'],...categories.map(label=>[label,label])], value=>{
+    showOptionButtons(row, categories.map(label=>[label,label]), value=>{
       subdepartment.value = value;
       closeFamilyCategories(true);
       subdepartment.dispatchEvent(new Event('change'));
@@ -477,7 +480,7 @@
         showOptionButtons(bar,[['','Tout voir'],...[...activeGroups.keys()].map(label=>[label,label])],value=>{
           const hasVolet = (activeGroups.get(value)?.length ?? 0) > 1;
           openFamily = hasVolet && openFamily !== value ? value : '';
-          if (value !== activeFamily || !value) {
+          if (value !== activeFamily || !value || subdepartment.value) {
             activeFamily = value;
             page = 0;
             resetFilter(subdepartment);
@@ -606,18 +609,23 @@
       }
     }
 
-    const pages = Math.ceil(items.length / pageSize);
+    const cards = presentation.groupAwVariants(items,lists.aw);
+    const pages = Math.ceil(cards.length / pageSize);
     const start = page * pageSize;
     results.replaceChildren();
-    for (const item of items.slice(start,start + pageSize)) {
+    function renderCard(item,name = item.name) {
       const card = window.corvianePilotPresentation.card({
-        ...item, ageLabel:item.age?.[1], category:(item.supplier === 'lean' || catalogue === 'all' && sharedDepartments.has(selected)) && locationFor(item) ? locationFor(item).join(' / ') :
+        ...item, name, ageLabel:item.age?.[1], category:(item.supplier === 'lean' || catalogue === 'all' && sharedDepartments.has(selected)) && locationFor(item) ? locationFor(item).join(' / ') :
           [names[item.supplier],departments[item.supplier](item.category)].filter(Boolean).join(' · ')
       });
       card.querySelector('a').href = item.supplier + '/?' + new URLSearchParams({reference:item.id});
-      results.append(card);
+      return card;
     }
-    const status = pages ? items.length + (items.length === 1 ? ' référence · Page ' : ' références · Page ') + (page + 1) + ' sur ' + pages : 'Aucune référence trouvée.';
+    for (const {product,variants} of cards.slice(start,start + pageSize)) {
+      results.append(variants ? presentation.awVariantCard(product,variants,renderCard) : renderCard(product));
+    }
+    const unit = cards.some(card=>card.variants) ? 'résultat' : 'référence';
+    const status = pages ? cards.length + ' ' + unit + (cards.length === 1 ? ' · Page ' : 's · Page ') + (page + 1) + ' sur ' + pages : 'Aucune référence trouvée.';
     byId('compte').textContent = status + (unavailable.length ? ' Indisponible : ' + unavailable.join(', ') + '.' : '');
     byId('precedent').disabled = page === 0;
     byId('suivant').disabled = page + 1 >= pages;

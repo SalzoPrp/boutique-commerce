@@ -12,7 +12,7 @@
     const catalogue = byId('catalogue');
     const query = byId('q');
     const department = byId('rayon-aw');
-    const {awDepartment,populateDepartments} = window.corvianePilotPresentation;
+    const {awDepartment,populateDepartments,awPhotos,card,awVariant,groupAwVariants,awVariantCard} = window.corvianePilotPresentation;
     populateDepartments(department,products.map(product=>awDepartment(product.category)));
     const results = byId('resultats');
     let page = 0;
@@ -21,19 +21,24 @@
       const term = query.value.trim().toLocaleLowerCase('fr');
       const matches = products.filter(product =>
         (!department.value || awDepartment(product.category) === department.value) &&
-        (!term || [product.sku, product.name].some(value => value.toLocaleLowerCase('fr').includes(term))));
-      const pages = Math.ceil(matches.length / pageSize);
+        (!term || [product.sku, product.name, awVariant(product)?.option ?? ''].some(value => value.toLocaleLowerCase('fr').includes(term))));
+      const cards = groupAwVariants(matches,products);
+      const pages = Math.ceil(cards.length / pageSize);
       const start = page * pageSize;
       results.replaceChildren();
-      for (const product of matches.slice(start, start + pageSize)) {
-        const [cover,...fallbackPhotos] = window.corvianePilotPresentation.awPhotos(product);
-        results.append(window.corvianePilotPresentation.card({
-          id:product.sku, name:product.name, category:awDepartment(product.category),
+      function renderCard(product,name = product.name) {
+        const [cover,...fallbackPhotos] = awPhotos(product);
+        return card({
+          id:product.sku, name, category:awDepartment(product.category),
           cover, fallbackPhotos, price:euros(product.cents) + ' TTC'
-        }));
+        });
       }
-      byId('compte').textContent = matches.length
-        ? matches.length + ' références · Page ' + (page + 1) + ' sur ' + pages
+      for (const {product,variants} of cards.slice(start, start + pageSize)) {
+        results.append(variants ? awVariantCard(product,variants,renderCard) : renderCard(product));
+      }
+      const unit = cards.some(card=>card.variants) ? 'résultat' : 'référence';
+      byId('compte').textContent = cards.length
+        ? cards.length + ' ' + unit + (cards.length === 1 ? ' · Page ' : 's · Page ') + (page + 1) + ' sur ' + pages
         : 'Aucune référence trouvée.';
       byId('precedent').disabled = page === 0;
       byId('suivant').disabled = page + 1 >= pages;
@@ -63,6 +68,17 @@
     byId('nom').textContent = product.name;
     byId('reference').textContent = 'Référence ' + product.sku;
     byId('prix').textContent = euros(product.cents) + ' TTC';
+    const {awVariant,awVariantSelect} = window.corvianePilotPresentation;
+    const variant = awVariant(product);
+    if (variant) {
+      const variants = products.filter(item=>awVariant(item)?.family === variant.family);
+      const selector = awVariantSelect(product,variants,selected=>{
+        const url = new URL(location.href);
+        url.searchParams.set('reference',selected.sku);
+        location.assign(url);
+      });
+      byId('reference').after(selector);
+    }
     showText('description', product.description);
     renderPhotos(product);
     const add = byId('ajouter');
