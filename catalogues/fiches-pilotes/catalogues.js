@@ -57,7 +57,7 @@
   const schoolDepartment = 'École & Bureau';
   const schoolGroups = new Map([
     ['Papeterie',['Écriture et dessin','Correction et taille-crayons','Cahiers, carnets et papier','Classement','Découpage et loisirs créatifs']],
-    ['Articles scolaires',['Cartables et sacs','Trousses','Sacs et boîtes repas','Calcul et géométrie']],
+    ['Articles scolaires',['Cartables et sacs','Sacs et portefeuilles pour enfants','Trousses','Sacs et boîtes repas','Calcul et géométrie']],
     ['Fournitures de bureau',['Accessoires de bureau','Agrafage et perforation','Organisation du bureau','Tableaux et accessoires']]
   ]);
   const giftSelection = 'Idées cadeaux';
@@ -88,7 +88,6 @@
     ['Jewellery',[fashionDepartment,'Bijoux']],
     ['Pet Accessories',['Animaux','Accessoires pour animaux']],
     ['Musical Instruments',[sportDepartment,generalInstruments]],
-    ['Bags & Accessories',[fashionDepartment,'Sacs et portefeuilles']],
     ['Clothing',[fashionDepartment,'Vêtements']]
   ]);
   const footwear = new Map([
@@ -98,7 +97,16 @@
     ['Sandales et tongs femme','Sandales et tongs'],['Chaussons femme','Chaussons'],
     ['Bottes et bottines femme','Bottes et bottines'],['Baskets et chaussures de sport femme','Baskets et chaussures de sport']
   ]);
-  const fashionAccessories = ['Sacs et portefeuilles','Accessoires de mode','Bijoux'];
+  const fashionAccessories = ['Sacs et cabas','Portefeuilles','Accessoires de mode','Bijoux'];
+  const bohemianClothing = new Set(['BohoIS','BohoJS','HempH','NSMed']);
+  const bohemianClothingTypes = new Map([
+    ['Foulards et paréos',/\b(?:scarf|scarves|pario|pareo|sarong|stole)\b/i],
+    ['Chapeaux',/\bhats?\b/i],
+    ['Caftans',/\b(?:caftan|kaftan)\b/i],
+    ['Robes et tuniques',/\b(?:dress|tunic)\b/i],
+    ['Pantalons',/\b(?:pants|trousers)\b/i]
+  ]);
+  const bohemianBags = new Set(['JNS','ETB','KathB','HempB','FFB','NSBag','MAND','PSB','RRBag','HoboB','NSOTB','NSJB','NSJP']);
   const fashionClothes = ['Mode femme','Mode homme','Grandes tailles','Maternité','Vêtements'];
   const fashionShoes = [...new Set(footwear.values()),'Autres chaussures'];
   const privateLocation = new WeakMap();
@@ -137,12 +145,15 @@
       } else if (location[0] === fashionDepartment) {
         if (location[1] === 'Chaussures') location[1] = /slippers/i.test(name) ? 'Chaussons' : 'Autres chaussures';
         if (location[1] === 'Accessoires') location[1] = 'Accessoires de mode';
+        if (location[1] === 'Sacs et portefeuilles') location[1] = /wallet|geldbörse/i.test(name) ? 'Portefeuilles' : 'Sacs et cabas';
       }
     } else if (supplier === 'matterhorn') {
       const type = product.fashionType;
       let label = 'Mode femme';
       if (type === 'Chaussures femme') label = footwear.get(category) ?? 'Autres chaussures';
-      else if (type === 'Sacs et accessoires') label = /sacs|portefeuilles/i.test(category) ? 'Sacs et portefeuilles' : 'Accessoires de mode';
+      else if (type === 'Sacs et accessoires') {
+        label = /portefeuilles/i.test(category) ? 'Portefeuilles' : /sacs/i.test(category) ? 'Sacs et cabas' : 'Accessoires de mode';
+      }
       else if (type === 'Mode homme') label = 'Mode homme';
       else if (/grossesse/i.test(category)) label = 'Maternité';
       else if (/grandes tailles/i.test(category)) label = 'Grandes tailles';
@@ -170,6 +181,16 @@
         location = inHome('Cuisine');
       } else if (/\b(?:car diffusers?|car fragrance|car air fresheners?|car vent clips?)\b/i.test(name)) {
         location = ['Auto & Moto','Parfums pour voiture'];
+      } else if (category === 'Clothing' && bohemianClothing.has(product.id.split('-')[0])) {
+        const label = [...bohemianClothingTypes].find(([,pattern])=>pattern.test(name))?.[0] ?? 'Autres vêtements bohèmes';
+        location = [fashionDepartment,label];
+      } else if (category === 'Bags & Accessories') {
+        const range = product.id.split('-')[0];
+        let label = 'Sacs et cabas';
+        if (bohemianBags.has(range)) label = /pouch|toiletry/i.test(name) ? 'Pochettes bohèmes' : 'Sacs bohèmes';
+        else if (/wallet|purse for coins|coin purse/i.test(name)) label = 'Portefeuilles';
+        else if (/pouch|charm|keyring/i.test(name)) label = 'Accessoires de mode';
+        location = [fashionDepartment,label];
       } else if (category === 'Bath & Body') {
         location = [wellnessDepartment,hygiene.test(name) ? 'Hygiène et santé' : 'Bain et soins'];
       } else {
@@ -225,7 +246,8 @@
     [toyDepartment,toyGroups],
     [schoolDepartment,schoolGroups],
     [fashionDepartment,new Map([
-      ['Vêtements',fashionClothes],['Chaussures',fashionShoes],['Sacs & accessoires',fashionAccessories]
+      ['Vêtements',fashionClothes],['Chaussures',fashionShoes],['Sacs & accessoires',fashionAccessories],
+      ['Style bohème',[...bohemianClothingTypes.keys(),'Autres vêtements bohèmes','Sacs bohèmes','Pochettes bohèmes']]
     ])],
     [wellnessDepartment,new Map([
       ['Bien-être',['Bien-être','Aromathérapie','Encens','Thés et infusions','Cristaux et ésotérisme']],
