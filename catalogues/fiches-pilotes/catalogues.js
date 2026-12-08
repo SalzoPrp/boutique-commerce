@@ -18,6 +18,80 @@
     clp:presentation.clpDepartment,lean:category=>category.split(' / ')[0]};
   const params = new URLSearchParams(location.search);
   const toyDepartment = 'Jeux et jouets';
+  const homeDepartment = 'Maison & Déco';
+  const gardenDepartment = 'Jardin & Extérieur';
+  const giftsDepartment = 'Bien-être & Cadeaux';
+  const sharedDepartments = new Set([homeDepartment,gardenDepartment,giftsDepartment]);
+  const homeAccessory = 'Accessoires pour la maison';
+  const bathroom = 'Salle de bain';
+  const bathroomAccessories = /\b(?:soap dishes?|soap dispensers?|toothbrush holders?|bath mats?|shower curtains?|towel rails?|toilet brush(?:es)?|porte[- ]savon|distributeurs? de savon|tapis de bain|rideaux de douche|porte[- ]serviettes?)\b/i;
+  const clpGarden = new Set(['Mobilier de jardin','Bains de soleil','Arches et structures de jardin','Pavillons et tonnelles']);
+  const clpFurniture = new Set(['Tabourets de bar','Chaises de salle à manger','Chaises de bureau','Chaises visiteurs','Tables','Canapés','Lits','Bureaux','Coiffeuses']);
+  const awGifts = new Map([
+    ['Aromatherapy','Aromathérapie'],['Incense and Burners','Encens'],['Bath & Body','Bain et soins'],
+    ['Packaging','Emballages cadeaux'],['Artisan Tea','Thés'],['Fragrance','Parfums d’intérieur'],
+    ['Crystals & Esoterics','Cristaux et ésotérisme']
+  ]);
+  const privateLocation = new WeakMap();
+
+  function locationFor(product) {
+    if (privateLocation.has(product)) return privateLocation.get(product);
+    const {supplier,category,name} = product;
+    let location = null;
+    const inHome = sub => [homeDepartment,sub];
+    const inGarden = sub => [gardenDepartment,sub];
+    if (supplier === 'lean') {
+      location = category.split(' / ');
+      if (location[0] === homeDepartment && bathroomAccessories.test(name)) location = inHome(bathroom);
+    } else if (supplier === 'aw') {
+      if (category === 'Home & Garden') {
+        if (/\b(?:garden|outdoor|bird\s*(?:feeder|house|bath)|wind[ -]?chimes?|watering cans?|planters?|plant pots?)\b/i.test(name)) {
+          location = inGarden(/\b(?:watering cans?|planters?|plant pots?|garden tools?)\b/i.test(name) ? 'Jardinage' : 'Extérieur');
+        } else if (bathroomAccessories.test(name)) {
+          location = inHome(bathroom);
+        } else if (/\b(?:cutlery|coasters?|mugs?|cups?|kitchen|tea[ -]?pots?|serving trays?|bowls?|chopping boards?|plates?|dinnerware|tableware)\b/i.test(name)) {
+          location = inHome('Cuisine');
+        } else if (/\b(?:storage|organi[sz]ers?|shelving|baskets?|boxes?|racks?)\b/i.test(name)) {
+          location = inHome('Rangement');
+        } else if (/\b(?:tables?|stools?|chairs?|cabinets?|benches|shelves)\b/i.test(name)) {
+          location = inHome('Mobilier');
+        } else if (/\b(?:ornaments?|figurines?|decor(?:ation|ative)?|sculptures?|statues?|clocks?|mirrors?|vases?|frames?|cushions?|throws?|garlands?|lights?|lamps?|candles?|lanterns?|dream ?catchers?|macram[eé]|suncatchers?)\b/i.test(name)) {
+          location = inHome('Décoration');
+        } else {
+          location = inHome(homeAccessory);
+        }
+      } else if (category === 'Candles & Holders') {
+        location = /\b(?:outdoor|garden)\b/i.test(name) ? inGarden('Extérieur') : inHome('Décoration');
+      } else if (category === 'Artisan Tea' && /\btea[ -]?pots?\b/i.test(name)) {
+        location = inHome('Cuisine');
+      } else if (awGifts.has(category) && !/\b(?:car diffusers?|car fragrance|car air fresheners?|car vent clips?)\b/i.test(name)) {
+        location = [giftsDepartment,awGifts.get(category)];
+      }
+    } else if (supplier === 'clp') {
+      if (clpGarden.has(category) || /\b(?:mobilier de jardin|chaise de jardin|table de jardin|canapé de jardin|salon de jardin|gartentisch|gartenstuhl|gartenbank|rosenbogen|pflanzkasten)\b/i.test(name)) {
+        location = inGarden(clpGarden.has(category) ? departments.clp(category) : 'Extérieur');
+      } else if (category === 'Portants et patères' || category === 'Étagères et bibliothèques') {
+        location = inHome('Rangement');
+      } else if (category === 'Accessoires de salle de bain' || category === 'Miroirs de salle de bain') {
+        location = inHome(bathroom);
+      } else if (category === 'Accessoires décoratifs') {
+        location = inHome('Décoration');
+      } else if (clpFurniture.has(category) || category === 'Autres meubles') {
+        location = inHome('Mobilier');
+      }
+    }
+    privateLocation.set(product,location);
+    return location;
+  }
+
+  function productMatchesDepartment(product, selected) {
+    if (!selected) return true;
+    if (catalogue === 'all' && sharedDepartments.has(selected)) return locationFor(product)?.[0] === selected;
+    return departments[product.supplier](product.category) === selected;
+  }
+
+  const categoryKey = product => product.supplier + '/' + product.id;
+
   const rideOnDepartment = 'Véhicules électriques et pièces';
   const rideOnParts = 'Pièces pour véhicules électriques';
   let requestedDepartment = params.get('rayon');
@@ -61,7 +135,7 @@
         ? (multilingual.productCategories[product.id] ?? []).flatMap(id=>multilingual.supplierCategories[id] ?? [])
         : [];
       searchText.set(product, normalize([product.id,product.sku,product.name,names[product.supplier],
-        product.category,departmentName,...(labels[product.category] ?? []),...(labels[departmentName] ?? []),
+        product.category,departmentName,...(locationFor(product) ?? []),...(labels[product.category] ?? []),...(labels[departmentName] ?? []),
         ...supplierLabels].join(' ')));
     }
     const text = searchText.get(product);
@@ -113,6 +187,7 @@
   function updateDepartments(initialDepartment) {
     const source = catalogue === 'all' ? 'lean' : catalogue;
     const categories = catalogue === 'lean' ? [] : lists[source].map(p=>departments[source](p.category));
+    if (catalogue === 'all') categories.push(...sharedDepartments);
     presentation.populateDepartments(department,categories);
     if (categories.includes(initialDepartment)) department.value = initialDepartment;
     updateLeanSubdepartments();
@@ -122,7 +197,7 @@
   function addCategory(label, product) {
     if (!label) return;
     if (!categoryChoices.has(label)) categoryChoices.set(label,new Set());
-    categoryChoices.get(label).add(product.id);
+    categoryChoices.get(label).add(categoryKey(product));
   }
 
   function showOptionButtons(container, options, onClick) {
@@ -145,10 +220,12 @@
     byId('categories-rayon').hidden = !active;
     categoryChoices.clear();
     if (active) {
-      const products = lists.lean.filter(product=>departments.lean(product.category) === selected);
-      for (const product of products) addCategory(leanSubdepartment(product.category),product);
+      const shared = catalogue === 'all' && sharedDepartments.has(selected);
+      const products = (shared ? suppliers.flatMap(supplier=>lists[supplier]) : lists.lean)
+        .filter(product=>productMatchesDepartment(product,selected));
+      for (const product of products) addCategory(shared ? locationFor(product)?.[1] : leanSubdepartment(product.category),product);
       const nativeLabels = new Map([...categoryChoices.keys()].map(label=>[normalize(label),label]));
-      for (const product of products) {
+      for (const product of shared ? [] : products) {
         for (const id of multilingual.productCategories[product.id] ?? []) {
           const label = multilingual.supplierFilterNames?.[id];
           if (!label || normalize(label) === normalize(selected) ||
@@ -204,7 +281,7 @@
     if (selected !== toyDepartment && selected !== rideOnDepartment) return;
     const compatible = subdepartment.value !== rideOnParts && lists.lean.some(product =>
       departments.lean(product.category) === selected &&
-      categoryChoices.get(subdepartment.value)?.has(product.id) &&
+      categoryChoices.get(subdepartment.value)?.has(categoryKey(product)) &&
       matchesAge(product.age));
     if (!compatible) resetFilter(ageFilter);
   }
@@ -227,13 +304,13 @@
       if (ageFilter.selectedOptions[0]?.disabled) resetFilter(ageFilter);
     } else if (ageFilter.value) resetFilter(ageFilter);
     results.dataset.rayon = selected;
-    const included = catalogue === 'all' ? (selected ? ['lean'] : suppliers) : [catalogue];
+    const included = catalogue === 'all' ? (selected && !sharedDepartments.has(selected) ? ['lean'] : suppliers) : [catalogue];
     byId('mention-prix').hidden = included.length === 1 && included[0] === 'lean';
     const matching = included.map(supplier => lists[supplier].filter(p=>
-      (!selected || departments[supplier](p.category) === selected) &&
+      productMatchesDepartment(p,selected) &&
       (selected !== rideOnDepartment || subdepartment.value === rideOnParts || leanSubdepartment(p.category) !== rideOnParts) &&
       (!showAge || !ageFilter.value || (leanSubdepartment(p.category) !== rideOnParts && matchesAge(p.age))) &&
-      (supplier !== 'lean' || !subdepartment.value || categoryChoices.get(subdepartment.value)?.has(p.id)) &&
+      (!subdepartment.value || categoryChoices.get(subdepartment.value)?.has(categoryKey(p))) &&
       matchesSearch(p,search)));
     const items = [];
     if (matching.length === 1) {
@@ -250,7 +327,7 @@
     results.replaceChildren();
     for (const item of items.slice(start,start + pageSize)) {
       const card = window.corvianePilotPresentation.card({
-        ...item, ageLabel:item.age?.[1], category:item.supplier === 'lean' ? item.category :
+        ...item, ageLabel:item.age?.[1], category:sharedDepartments.has(selected) ? locationFor(item).join(' / ') : item.supplier === 'lean' ? item.category :
           [names[item.supplier],departments[item.supplier](item.category)].filter(Boolean).join(' · ')
       });
       card.querySelector('a').href = item.supplier + '/?' + new URLSearchParams({reference:item.id});
