@@ -18,6 +18,19 @@
     clp:presentation.clpDepartment,lean:category=>category.split(' / ')[0]};
   const params = new URLSearchParams(location.search);
   const toyDepartment = 'Jeux et jouets';
+  const toyGroups = new Map([
+    ['Éveil et premiers jeux',['Jouets d’éveil','Jeux sensoriels','Jouets de bain','Chevaux à bascule','Balles pour piscines à balles']],
+    ['Poupées et peluches',['Poupées','Peluches','Mobilier pour poupées','Poussettes pour poupées','Animaux interactifs']],
+    ['Véhicules et drones',['Drones','Modèles radiocommandés','Avions et hélicoptères','Bateaux miniatures','Coffrets de véhicules','Motos miniatures','Tracteurs miniatures','Trains et circuits','Voitures miniatures']],
+    ['Construction et découvertes',['Jeux de construction','Jouets en bois','Espace','Dinosaures','Figurines','Tableaux pour enfants']],
+    ['Jeux de société et puzzles',['Jeux de société et d’adresse','Jeux de cartes','Puzzles']],
+    ['Imitation et déguisements',['Cuisines et appareils d’imitation','Meubles et jeux d’imitation','Jeux de beauté','Jeux de docteur','Jeux de marchande','Déguisements et accessoires']],
+    ['Plein air',['Jeux de plein air','Jeux de sable','Bulles de savon','Moulins à vent et ventilateurs pour enfants','Pistolets-jouets']],
+    ['Musique et électronique',['Jeux et instruments musicaux','Tapis de danse','Projecteurs pour enfants','Robots']],
+    ['Autres jouets',['Autres jouets','Gadgets et petits jeux']]
+  ]);
+  let activeToyGroup = '';
+
   const homeDepartment = 'Maison & Déco';
   const gardenDepartment = 'Jardin & Extérieur';
   const giftsDepartment = 'Bien-être & Cadeaux';
@@ -177,6 +190,10 @@
     const initialCategory = params.get('categorie');
     if (requestedDepartment === params.get('rayon') && categoryChoices.has(initialCategory)) {
       subdepartment.value = initialCategory;
+      if (catalogue === 'lean' || department.value === toyDepartment) {
+        activeToyGroup = [...toyGroups].find(([,labels])=>labels.includes(initialCategory))?.[0] ?? '';
+        showToyCategories();
+      }
       subdepartment.dispatchEvent(new Event('corviane-select-sync'));
     }
     showVisibleDepartments();
@@ -212,19 +229,32 @@
     container.replaceChildren(...buttons);
   }
 
+  function showToyCategories() {
+    const row = byId('liens-categories');
+    const categories = (toyGroups.get(activeToyGroup) ?? []).filter(label=>categoryChoices.has(label));
+    row.hidden = !categories.length;
+    showOptionButtons(row, [['','Toute la famille'],...categories.map(label=>[label,label])], value=>{
+      subdepartment.value = value;
+      subdepartment.dispatchEvent(new Event('change'));
+    });
+  }
+
   function updateLeanSubdepartments() {
     const selected = catalogue === 'lean' ? toyDepartment : department.value;
     const active = (catalogue === 'lean' || catalogue === 'all') && Boolean(selected);
     const supplierCategories = catalogue !== 'all' && catalogue !== 'lean';
     byId('categories-rayon').hidden = !active && !supplierCategories;
     categoryChoices.clear();
+    activeToyGroup = '';
+    byId('familles-jouets').hidden = selected !== toyDepartment;
+    byId('liens-categories').hidden = false;
     if (active) {
       const shared = catalogue === 'all' && sharedDepartments.has(selected);
       const products = (shared ? suppliers.flatMap(supplier=>lists[supplier]) : lists.lean)
         .filter(product=>productMatchesDepartment(product,selected));
       for (const product of products) addCategory(shared ? locationFor(product)?.[1] : leanSubdepartment(product.category),product);
       const nativeLabels = new Map([...categoryChoices.keys()].map(label=>[normalize(label),label]));
-      for (const product of shared ? [] : products) {
+      for (const product of shared || selected === toyDepartment ? [] : products) {
         for (const id of multilingual.productCategories[product.id] ?? []) {
           const label = multilingual.supplierFilterNames?.[id];
           if (!label || normalize(label) === normalize(selected) ||
@@ -233,11 +263,27 @@
         }
       }
       presentation.populateDepartments(subdepartment,[...categoryChoices.keys()]);
-      showOptionButtons(byId('liens-categories'),Array.from(subdepartment.options,option=>[option.value,option.text]),
-        value => {
-          subdepartment.value = value;
-          subdepartment.dispatchEvent(new Event('change'));
+      if (selected === toyDepartment) {
+        const mapped = new Set([...toyGroups.values()].flat());
+        const extra = [...categoryChoices.keys()].filter(label=>!mapped.has(label));
+        toyGroups.set('Autres jouets',[...new Set([...toyGroups.get('Autres jouets'),...extra])]);
+        const families = [...toyGroups].filter(([,categories])=>categories.some(label=>categoryChoices.has(label)));
+        showOptionButtons(byId('familles-jouets'),[['','Tous'],...families.map(([label])=>[label,label])],value=>{
+          activeToyGroup = value;
+          page = 0;
+          resetFilter(subdepartment);
+          resetFilter(ageFilter);
+          showToyCategories();
+          render();
         });
+        showToyCategories();
+      } else {
+        showOptionButtons(byId('liens-categories'),Array.from(subdepartment.options,option=>[option.value,option.text]),
+          value => {
+            subdepartment.value = value;
+            subdepartment.dispatchEvent(new Event('change'));
+          });
+      }
     } else if (supplierCategories) {
       showOptionButtons(byId('liens-categories'), Array.from(department.options, option=>
         [option.value,option.value ? option.text : 'Tous']), value=>{
@@ -298,7 +344,7 @@
     const selected = catalogue === 'lean' ? toyDepartment : department.value;
     const showAge = selected === toyDepartment ||
       (selected === rideOnDepartment && subdepartment.value !== rideOnParts);
-    byId('ages-jouets').hidden = !showAge;
+    byId('liens-ages').hidden = !showAge;
     if (showAge) {
       const products = lists.lean.filter(product =>
         departments.lean(product.category) === selected && leanSubdepartment(product.category) !== rideOnParts);
@@ -308,6 +354,21 @@
       });
       if (ageFilter.selectedOptions[0]?.disabled) resetFilter(ageFilter);
     } else if (ageFilter.value) resetFilter(ageFilter);
+    if (showAge) {
+      const row = byId('liens-ages');
+      const options = Array.from(ageFilter.options);
+      if (!row.children.length) {
+        showOptionButtons(row,options.map(option=>[option.value,option.text]),value=>{
+          ageFilter.value = value;
+          ageFilter.dispatchEvent(new Event('change'));
+        });
+      }
+      Array.from(row.children).forEach((button,index)=>{
+        button.disabled = options[index].disabled;
+        button.setAttribute('aria-pressed',String(options[index].value === ageFilter.value));
+      });
+    }
+    const familyCategories = selected === toyDepartment && activeToyGroup ? toyGroups.get(activeToyGroup) : null;
     results.dataset.rayon = selected;
     const included = catalogue === 'all' ? (selected && !sharedDepartments.has(selected) ? ['lean'] : suppliers) : [catalogue];
     byId('mention-prix').hidden = included.length === 1 && included[0] === 'lean';
@@ -315,6 +376,7 @@
       productMatchesDepartment(p,selected) &&
       (selected !== rideOnDepartment || subdepartment.value === rideOnParts || leanSubdepartment(p.category) !== rideOnParts) &&
       (!showAge || !ageFilter.value || (leanSubdepartment(p.category) !== rideOnParts && matchesAge(p.age))) &&
+      (!familyCategories || familyCategories.includes(leanSubdepartment(p.category))) &&
       (!subdepartment.value || categoryChoices.get(subdepartment.value)?.has(categoryKey(p))) &&
       matchesSearch(p,search)));
     const items = [];
@@ -342,6 +404,9 @@
     byId('compte').textContent = status + (unavailable.length ? ' Indisponible : ' + unavailable.join(', ') + '.' : '');
     byId('precedent').disabled = page === 0;
     byId('suivant').disabled = page + 1 >= pages;
+    for (const button of byId('familles-jouets').children) {
+      button.setAttribute('aria-pressed',String(button.dataset.optionValue === activeToyGroup));
+    }
     const activeCategory = catalogue !== 'all' && catalogue !== 'lean' ? department.value : subdepartment.value;
     for (const button of byId('liens-categories').children) {
       button.setAttribute('aria-pressed',String(button.dataset.optionValue === activeCategory));
@@ -372,6 +437,10 @@
     clearTimeout(searchTimer);
     page = 0;
     resetFilter(subdepartment);
+    if (activeToyGroup) {
+      activeToyGroup = '';
+      showToyCategories();
+    }
     query.value = '';
     render();
     requestAnimationFrame(() => {

@@ -10,10 +10,12 @@
 .catalogue-filters button:hover,#liens-rayons button:hover,.catalogue-filters button[aria-pressed=true],#liens-rayons button[aria-pressed=true]{background:var(--black);color:#f4c466}
 #rayons-visibles{margin:0 auto 1rem}
 #categories-rayon{background:var(--black);border-bottom:1px solid var(--gold);margin:1rem 0 1.3rem}
-#liens-categories{gap:0}
-#liens-categories button{display:block;background:transparent;color:#fff;border:0;border-radius:0;min-height:44px;padding:.65rem .75rem;cursor:pointer}
-#liens-categories button:hover,#liens-categories button[aria-pressed=true]{color:var(--gold)}
-#liens-categories button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+#liens-categories,#familles-jouets,#liens-ages{gap:0}
+#familles-jouets:not([hidden]) + #liens-categories:not([hidden]),#liens-ages:not([hidden]){border-top:1px solid #ffffff30}
+#categories-rayon .catalogue-options button{background:transparent;color:#fff;border:0;border-radius:0;min-height:44px;padding:.65rem .75rem;cursor:pointer}
+#categories-rayon .catalogue-options button:hover,#categories-rayon .catalogue-options button[aria-pressed=true]{color:var(--gold)}
+#categories-rayon .catalogue-options button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+#categories-rayon .catalogue-options button:disabled{opacity:.5;cursor:default}
 .catalogue-header{margin-bottom:1rem}.catalogue-header label{flex:none}.catalogue-header input{flex:1 1 15rem;width:auto}
 @media(min-width:640px){.catalogue-header{display:grid;grid-template-columns:minmax(0,1fr) auto;max-width:42rem}.catalogue-header label{grid-column:1 / -1}.catalogue-header input{width:100%}}
 .liste-nav{margin-top:1.2rem}
@@ -49,7 +51,11 @@
 </div>
 <div id="rayons-aw" class="tools" hidden><label for="rayon-aw">Rayon</label><select id="rayon-aw"><option value="">Tous les rayons</option></select></div>
 <div id="sous-rayons-lean" class="tools" hidden><label for="sous-rayon-lean">Catégorie</label><select id="sous-rayon-lean"><option value="">Tous</option></select></div>
-<nav id="categories-rayon" aria-label="Catégories du rayon" hidden><div id="liens-categories" class="catalogue-options"></div></nav>
+<nav id="categories-rayon" aria-label="Catégories du rayon" hidden>
+<div id="familles-jouets" class="catalogue-options" role="group" aria-label="Familles de jouets" hidden></div>
+<div id="liens-categories" class="catalogue-options" role="group" aria-label="Catégories"></div>
+<div id="liens-ages" class="catalogue-options" role="group" aria-label="Âge de départ recommandé" hidden></div>
+</nav>
 <div id="ages-jouets" class="tools" hidden><label for="age-jouet">Âge de départ recommandé</label><select id="age-jouet" data-reapply>
 <option value="">Tous les âges</option>
 <option value="0">Avant 3 ans</option>
