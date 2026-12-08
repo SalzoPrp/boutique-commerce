@@ -20,6 +20,8 @@
   const toyDepartment = 'Jeux et jouets';
   const childInstruments = 'Instruments pour enfants';
   const karaokeAudio = 'Karaoké et audio';
+  const tamaCategory = 'Tamagotchis';
+  let tamaType = '';
   const toyGroups = new Map([
     ['Éveil et premiers jeux',['Jouets d’éveil','Jeux sensoriels','Jouets de bain','Chevaux à bascule','Balles pour piscines à balles']],
     ['Poupées et peluches',['Poupées','Peluches','Mobilier pour poupées','Poussettes pour poupées','Animaux interactifs']],
@@ -29,7 +31,7 @@
     ['Imitation et déguisements',['Jeux d’imitation','Cuisines et appareils d’imitation','Meubles et jeux d’imitation','Jeux de beauté','Jeux de docteur','Jeux de marchande','Déguisements et accessoires']],
     ['Plein air',['Jeux de plein air','Jeux de sable','Bulles de savon','Moulins à vent et ventilateurs pour enfants','Pistolets-jouets']],
     ['Musique',[karaokeAudio,childInstruments,'Jouets musicaux']],
-    ['Jeux électroniques',['Tapis de danse','Projecteurs pour enfants','Robots']],
+    ['Jeux électroniques',[tamaCategory,'Tapis de danse','Projecteurs pour enfants','Robots']],
     ['Autres jouets',['Autres jouets','Gadgets et petits jeux']]
   ]);
   let activeFamily = '';
@@ -601,6 +603,20 @@
         button.setAttribute('aria-pressed',String(options[index].value === ageFilter.value));
       });
     }
+    const tamaOptions = byId('liens-tamagotchis');
+    const showTamaOptions = selected === toyDepartment && subdepartment.value === tamaCategory;
+    tamaOptions.hidden = !showTamaOptions;
+    if (!showTamaOptions) tamaType = '';
+    if (showTamaOptions && !tamaOptions.children.length) {
+      showOptionButtons(tamaOptions,[['','Tout voir'],['game','Jeux'],['case','Coques']],value=>{
+        tamaType = value;
+        page = 0;
+        render();
+      });
+    }
+    for (const button of tamaOptions.children) {
+      button.setAttribute('aria-pressed',String(button.dataset.optionValue === tamaType));
+    }
     const familyCategories = activeGroups.get(activeFamily);
     results.dataset.rayon = selected;
     const included = catalogue === 'all' ? (selected && !sharedDepartments.has(selected) ? ['lean'] : suppliers) : [catalogue];
@@ -611,6 +627,7 @@
       (!showAge || !ageFilter.value || (leanSubdepartment(p.category) !== rideOnParts && matchesAge(p.age))) &&
       (!familyCategories || familyCategories.includes(categoryFor(p,selected))) &&
       (!subdepartment.value || categoryChoices.get(subdepartment.value)?.has(categoryKey(p))) &&
+      (!tamaType || /\b(?:case|coque)\b/i.test(p.name) === (tamaType === 'case')) &&
       matchesSearch(p,search)));
     const items = [];
     if (matching.length === 1) {
