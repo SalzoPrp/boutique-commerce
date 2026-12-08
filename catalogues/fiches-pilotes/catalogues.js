@@ -84,6 +84,22 @@
     return age && age[0] >= minimum && (Number.isNaN(maximum) || age[0] < maximum);
   }
 
+  function resetFilter(select) {
+    select.value = '';
+    select.dispatchEvent(new Event('corviane-select-sync'));
+  }
+
+  function keepCompatibleFilters(lastChanged) {
+    if (!loaded || !ageFilter.value || !subdepartment.value) return;
+    const selected = catalogue === 'lean' ? toyDepartment : department.value;
+    if (selected !== toyDepartment && selected !== rideOnDepartment) return;
+    const compatible = subdepartment.value !== rideOnParts && lists.lean.some(product =>
+      departments.lean(product.category) === selected &&
+      leanSubdepartment(product.category) === subdepartment.value &&
+      matchesAge(product.age));
+    if (!compatible) resetFilter(lastChanged === ageFilter ? subdepartment : ageFilter);
+  }
+
   function render() {
     if (!loaded) return;
     const term = query.value.trim().toLocaleLowerCase('fr');
@@ -92,7 +108,7 @@
     const showAge = selected === toyDepartment ||
       (selected === rideOnDepartment && subdepartment.value !== rideOnParts);
     byId('ages-jouets').hidden = !showAge;
-    if (!showAge) ageFilter.value = '';
+    if (!showAge && ageFilter.value) resetFilter(ageFilter);
     results.dataset.rayon = selected;
     const included = catalogue === 'all' ? (selected ? ['lean'] : suppliers) : [catalogue];
     byId('mention-prix').hidden = included.length === 1 && included[0] === 'lean';
@@ -138,12 +154,21 @@
     catalogue = button.dataset.catalogue;
     page = 0;
     requestedDepartment = button.dataset.rayon;
+    if (catalogue === 'lean') {
+      resetFilter(ageFilter);
+      query.value = '';
+    }
     if (loaded) updateDepartments(requestedDepartment);
     render();
   });
   department.addEventListener('change',() => {page = 0; if (loaded) updateLeanSubdepartments(); render();});
-  ageFilter.addEventListener('change',() => {page = 0; render();});
-  subdepartment.addEventListener('change',() => {page = 0; render();});
+  for (const select of [ageFilter,subdepartment]) {
+    select.addEventListener('change', () => {
+      page = 0;
+      keepCompatibleFilters(select);
+      render();
+    });
+  }
   byId('recherche').addEventListener('submit',event => {event.preventDefault(); page = 0; render();});
   function changePage(step) {
     page += step;
