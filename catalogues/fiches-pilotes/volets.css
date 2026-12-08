@@ -48,3 +48,16 @@
 :is(#options,#taille) + .corviane-select .corviane-select__option:enabled:is(:hover,:focus-visible){
   background:#edcc83;color:var(--volet-text)
 }
+
+.variant-choice .corviane-select{
+  --volet-bg:#fffaf0;--volet-text:#332610;--volet-border:#aa8542
+}
+.variant-choice .corviane-select summary{background:#080808;color:#f4c466}
+.variant-choice .corviane-select summary::after{color:#efb13e}
+.variant-choice .corviane-select .corviane-select__option[aria-pressed=true]{
+  background:#f4dfaa;color:var(--volet-text)
+}
+.variant-choice .corviane-select .corviane-select__option:is(:hover,:focus-visible){
+  background:#edcc83;color:var(--volet-text)
+}
+article>.variant-choice .corviane-select__options{position:static}

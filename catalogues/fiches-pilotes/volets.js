@@ -2,7 +2,7 @@
   function replaceSelect(select) {
     if (select.multiple || select.size > 1 || select.classList.contains('corviane-native-control')) return;
     const label = select.labels?.[0];
-    const labelText = label?.textContent.trim() || select.getAttribute('aria-label') || 'Choisir une option';
+    const labelText = select.getAttribute('aria-label') || label?.textContent.trim() || 'Choisir une option';
     const control = document.createElement('details');
     control.className = 'corviane-select';
     const trigger = document.createElement('summary');
@@ -77,9 +77,6 @@
         : currentIndex < 0 ? available.length - 1 : Math.max(currentIndex - 1,0);
       available[next].focus();
     });
-    document.addEventListener('pointerdown',event => {
-      if (control.open && !control.contains(event.target)) close();
-    });
     control.addEventListener('focusout',event => {
       if (event.relatedTarget && !control.contains(event.relatedTarget)) close();
     });
@@ -94,9 +91,20 @@
       subtree:true,childList:true,characterData:true,attributes:true,
       attributeFilter:['disabled','hidden','label','selected']
     });
-    window.addEventListener('pageshow',sync);
     render();
   }
+
+  window.corvianeEnhanceSelect = replaceSelect;
+  document.addEventListener('pointerdown',event => {
+    for (const control of document.querySelectorAll('.corviane-select[open]')) {
+      if (!control.contains(event.target)) control.open = false;
+    }
+  });
+  window.addEventListener('pageshow',() => {
+    document.querySelectorAll('select.corviane-native-control').forEach(select=>{
+      select.dispatchEvent(new Event('corviane-select-sync'));
+    });
+  });
 
   function init() {
     document.querySelectorAll('main select, #checkoutForm select').forEach(replaceSelect);

@@ -285,9 +285,11 @@
 
   function awVariantSelect(product, variants, onChange) {
     const {family} = awVariant(product);
-    const label = document.createElement('label');
+    const label = document.createElement('div');
     label.className = 'variant-choice';
-    label.append(family.label);
+    const title = document.createElement('span');
+    title.textContent = family.label;
+    label.append(title);
     const select = document.createElement('select');
     select.setAttribute('aria-label',family.label);
     const ordered = [...variants].sort((a,b)=>awVariant(a).option.localeCompare(awVariant(b).option,'fr'));
@@ -302,6 +304,7 @@
       if (selected) onChange(selected);
     });
     label.append(select);
+    window.corvianeEnhanceSelect?.(select);
     return label;
   }
 
