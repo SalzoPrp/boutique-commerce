@@ -30,7 +30,7 @@
 </div>
 <div id="rayons-aw" class="tools" hidden><label for="rayon-aw">Rayon</label><select id="rayon-aw"><option value="">Tous les rayons</option></select></div>
 <div id="sous-rayons-lean" class="tools" hidden><label for="sous-rayon-lean">Catégorie</label><select id="sous-rayon-lean"><option value="">Tous</option></select></div>
-<div id="ages-jouets" class="tools" hidden><label for="age-jouet">Âge de départ recommandé</label><select id="age-jouet">
+<div id="ages-jouets" class="tools" hidden><label for="age-jouet">Âge de départ recommandé</label><select id="age-jouet" data-reapply>
 <option value="">Tous les âges</option>
 <option value="0">Avant 3 ans</option>
 <option value="36">De 3 à 5 ans</option>
@@ -41,7 +41,7 @@
 </select></div>
 <form id="recherche" class="tools catalogue-header"><label for="q">Nom ou référence</label><input id="q" name="q" type="search"><button>Rechercher</button></form>
 <p id="mention-prix">Prix TTC, hors frais de livraison.</p>
-<p id="compte" role="status" style="color:#754f16">Chargement des catalogues…</p>
+<p id="compte" role="status" tabindex="-1" style="color:#754f16">Chargement des catalogues…</p>
 <ul class="listing grid" id="resultats"></ul>
 <div class="actions liste-nav"><button id="precedent" type="button" disabled>Page précédente</button><button id="suivant" type="button" disabled>Page suivante</button></div>
 </main><script src="../panier-matterhorn.js" defer></script><script src="../panier-commun.js" defer></script>

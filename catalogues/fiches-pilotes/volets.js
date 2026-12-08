@@ -42,6 +42,8 @@
             select.selectedIndex = index;
             select.dispatchEvent(new Event('input',{bubbles:true}));
             select.dispatchEvent(new Event('change',{bubbles:true}));
+          } else if (select.hasAttribute('data-reapply')) {
+            select.dispatchEvent(new Event('change',{bubbles:true}));
           }
           sync();
           close(true);
