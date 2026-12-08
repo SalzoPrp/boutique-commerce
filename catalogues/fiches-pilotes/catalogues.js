@@ -52,15 +52,20 @@
     ['3704','Tapis de danse'],['7815','Jeux d’imitation'],['7816','Jeux d’imitation'],
     ['14378','Poupées'],['20181','Gadgets et petits jeux'],['23098','Jeux sensoriels']
   ]);
-  const stationeryDepartment = 'Papeterie';
+  const schoolDepartment = 'École & Bureau';
+  const schoolGroups = new Map([
+    ['Papeterie',['Écriture et dessin','Correction et taille-crayons','Cahiers, carnets et papier','Classement','Découpage et loisirs créatifs']],
+    ['Articles scolaires',['Cartables et sacs','Trousses','Sacs et boîtes repas','Calcul et géométrie']],
+    ['Fournitures de bureau',['Accessoires de bureau','Agrafage et perforation','Organisation du bureau','Tableaux et accessoires']]
+  ]);
   const giftSelection = 'Idées cadeaux';
   const departmentAliases = new Map([
     ['Bien-être & Cadeaux',wellnessDepartment],['Beauté & Santé',wellnessDepartment],
-    ['Loisirs créatifs et éducatifs',sportDepartment],[leisureFamily,sportDepartment],[musicDepartment,sportDepartment],[poolDepartment,sportDepartment],[poolFamily,sportDepartment],['Mode & chaussures',fashionDepartment],['Fournitures de bureau',stationeryDepartment],['Fêtes, décoration et emballage',seasonalDepartment]
+    ['Loisirs créatifs et éducatifs',sportDepartment],[leisureFamily,sportDepartment],[musicDepartment,sportDepartment],[poolDepartment,sportDepartment],[poolFamily,sportDepartment],['Mode & chaussures',fashionDepartment],...Array.from(schoolGroups.keys(),label=>[label,schoolDepartment]),['Fêtes, décoration et emballage',seasonalDepartment]
   ]);
   const sharedDepartments = new Set([
     homeDepartment,gardenDepartment,wellnessDepartment,fashionDepartment,seasonalDepartment,
-    electronicsDepartment,stationeryDepartment,giftSelection,'Animaux','Auto & Moto',sportDepartment
+    electronicsDepartment,schoolDepartment,giftSelection,'Animaux','Auto & Moto',sportDepartment
   ]);
   const giftCategories = ['Coffrets bien-être et soins','Bijoux et accessoires','Maison et décoration','Autres coffrets'];
   const giftSet = /\b(?:gift sets?|gift boxes? (?:with|of)|coffrets? cadeaux?|coffrets? (?:de|d’) (?:soins|bain)|cadeaux? à offrir|hamper)\b/i;
@@ -110,8 +115,8 @@
       }
       if (location[0] === 'Beauté & Santé') {
         location = [wellnessDepartment,hygiene.test(name) ? 'Hygiène et santé' : location[1]];
-      } else if (location[0] === 'Fournitures de bureau') {
-        location[0] = stationeryDepartment;
+      } else if (schoolGroups.has(location[0])) {
+        location[0] = schoolDepartment;
       } else if (location[0] === 'Fêtes, décoration et emballage') {
         location = [seasonalDepartment,['Accessoires d’emballage','Sacs cadeaux'].includes(location[1]) ? 'Sacs & emballages cadeaux' : location[1]];
       } else if (location[0] === poolDepartment || location[0] === 'Loisirs créatifs et éducatifs') {
@@ -216,12 +221,7 @@
   const poolGroupFor = category => [...poolGroups].find(([label,types])=>label === category || types.includes(category))?.[0];
   const groupDefinitions = new Map([
     [toyDepartment,toyGroups],
-    [stationeryDepartment,new Map([
-      ['Écriture et dessin',['Écriture et dessin','Correction et taille-crayons']],
-      ['Papier et classement',['Cahiers, carnets et papier','Classement']],
-      ['Découpage et loisirs créatifs',['Découpage et loisirs créatifs']],
-      ['Fournitures de bureau',['Accessoires de bureau','Agrafage et perforation','Organisation du bureau','Tableaux et accessoires']]
-    ])],
+    [schoolDepartment,schoolGroups],
     [fashionDepartment,new Map([
       ['Vêtements',fashionClothes],['Chaussures',fashionShoes],['Sacs & accessoires',fashionAccessories]
     ])],
@@ -390,7 +390,9 @@
       subdepartment.dispatchEvent(new Event('corviane-select-sync'));
     }
     if (!initialCategory) {
-      const family = fromPool ? poolFamily : [leisureFamily,'Loisirs créatifs et éducatifs'].includes(initialDepartment) ? leisureFamily : '';
+      const family = fromPool ? poolFamily
+        : [leisureFamily,'Loisirs créatifs et éducatifs'].includes(initialDepartment) ? leisureFamily
+        : schoolGroups.has(initialDepartment) ? initialDepartment : '';
       if (activeGroups.has(family)) activeFamily = family;
     }
     showVisibleDepartments();
