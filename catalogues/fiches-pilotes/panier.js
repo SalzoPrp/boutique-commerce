@@ -8,12 +8,18 @@
     return;
   }
 
+  const tariffs = await import('./tarifs-lean.js');
+  const table = await tariffs.priceTable();
+  const leanCountry = byId('pays-lean');
+
   function rowFor(ref,quantity,product) {
     const row = document.createElement('li');
     const link = document.createElement('a');
     link.href = 'lean/?' + new URLSearchParams({reference:ref});
     link.textContent = product?.name ?? ('Réf. '+ref);
-    row.append(link,' · Réf. ' + (product?.sku ?? ref) + ' · Prix à vérifier');
+    const unit = tariffs.unitPrice(table,ref,leanCountry.value);
+    row.append(link,' · Réf. ' + (product?.sku ?? ref) + ' · ' +
+      (unit === null ? 'Prix à vérifier' : money.format(unit * quantity / 100) + ' TTC'));
     const controls = document.createElement('span');
     controls.className = 'quantite';
     const count = document.createElement('span');
@@ -48,8 +54,16 @@
     const pending = lean.entries().size;
     byId('articles-lean').hidden = !pending;
     byId('statut-panier').textContent = pending
-      ? 'Les articles Lean Toys sont enregistrés pour vérification du prix et de la livraison.'
+      ? 'Les articles Lean Toys figurent dans ce récapitulatif.'
       : byId('articles-chiffres').hidden ? 'Votre panier est vide.' : '';
+    const quote = tariffs.quoteLean(table,lean.entries(),leanCountry.value);
+    const parts = [
+      quote.subtotal === null ? 'Sous-total à confirmer' : 'Articles · ' + tariffs.money(quote.subtotal) + ' TTC',
+      quote.delivery === null ? 'Livraison à confirmer' :
+        'Livraison estimée · ' + quote.carrier + ' · ' + tariffs.money(quote.delivery) + ' TTC',
+      quote.total === null ? '' : 'Total estimé · ' + tariffs.money(quote.total) + ' TTC'
+    ];
+    byId('statut-prix-lean').textContent = parts.filter(Boolean).join(' — ');
   }
 
   let version = 0;
@@ -64,6 +78,7 @@
   window.addEventListener('storage',event=>{
     if (event.key === lean.key || event.key === null) renderLean();
   });
+  tariffs.countryPicker(leanCountry,renderLean);
   renderLean();
 
   try {

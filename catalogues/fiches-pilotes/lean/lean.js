@@ -96,6 +96,20 @@
     window.corvianePilotPresentation.gallery(byId('photos'),product.photos,product.name);
     byId('message').hidden = true;
     byId('fiche').hidden = false;
+    import('../tarifs-lean.js').then(async tariffs=>{
+      const table = await tariffs.priceTable();
+      const country = byId('pays-lean');
+      const updatePrice = () => {
+        const cents = tariffs.unitPrice(table,ref,country.value);
+        byId('prix-lean').textContent = cents === null ? 'Prix à vérifier' : tariffs.money(cents) + ' TTC';
+        const quote = tariffs.quoteLean(table,[[ref,1]],country.value);
+        byId('livraison-lean').textContent = quote.delivery === null ? 'Livraison à confirmer' :
+          'Livraison estimée pour 1 article · ' + quote.carrier + ' · ' + tariffs.money(quote.delivery) + ' TTC';
+      };
+      tariffs.countryPicker(country,updatePrice);
+      updatePrice();
+      byId('destination-lean').hidden = false;
+    }).catch(()=>{});
   } catch {
     byId('message').textContent = 'La fiche est temporairement indisponible.';
   }

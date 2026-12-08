@@ -379,7 +379,15 @@
     return (!search.known && text.includes(search.phrase)) || search.patterns.every(group=>group.some(pattern=>pattern.test(text)));
   }
 
+  let leanTariffs;
+  let leanPrices = {};
+  const leanCountry = byId('pays-lean');
   async function load() {
+    const loadLeanPrices = import('./tarifs-lean.js').then(async tariffs=>{
+      leanPrices = await tariffs.priceTable();
+      leanTariffs = tariffs;
+      tariffs.countryPicker(leanCountry,render);
+    }).catch(()=>{});
     const vocabularyRequest = fetch('recherche-multilingue.json').then(response=>{
       if (!response.ok) throw new Error('Dictionnaire de recherche indisponible');
       return response.json();
@@ -405,6 +413,7 @@
       }).then(rows=>rows.map(([id,sku,name,category,[cover,...fallbackPhotos],age,originalName])=>
         ({id,sku,name,originalName,category,cover,fallbackPhotos,age,price:'Prix à vérifier',supplier:'lean'})))
     ]);
+    await loadLeanPrices;
     multilingual = await vocabularyRequest;
     registerSearchVocabulary();
     lists = Object.fromEntries(data.map((result,index)=>[suppliers[index],result.status === 'fulfilled' ? result.value : []]));
@@ -657,7 +666,7 @@
     const familyCategories = activeGroups.get(activeFamily);
     results.dataset.rayon = selected;
     const included = catalogue === 'all' ? (selected && !sharedDepartments.has(selected) ? ['lean'] : suppliers) : [catalogue];
-    byId('mention-prix').hidden = included.length === 1 && included[0] === 'lean';
+    byId('destination-lean').hidden = !leanTariffs || !included.includes('lean');
     const matching = included.map(supplier => lists[supplier].filter(p=>
       productMatchesDepartment(p,selected) &&
       (selected !== rideOnDepartment || showParts || leanSubdepartment(p.category) !== rideOnParts) &&
@@ -681,8 +690,10 @@
     const start = page * pageSize;
     results.replaceChildren();
     function renderCard(item,name = item.name) {
+      const cents = item.supplier === 'lean' ? leanTariffs?.unitPrice(leanPrices,item.id,leanCountry.value) : null;
+      const price = cents == null ? item.price : euros(cents);
       const card = window.corvianePilotPresentation.card({
-        ...item, name, ageLabel:item.age?.[1], category:(item.supplier === 'lean' || catalogue === 'all' && sharedDepartments.has(selected)) && locationFor(item) ? locationFor(item).join(' / ') :
+        ...item, name, price, ageLabel:item.age?.[1], category:(item.supplier === 'lean' || catalogue === 'all' && sharedDepartments.has(selected)) && locationFor(item) ? locationFor(item).join(' / ') :
           [names[item.supplier],departments[item.supplier](item.category)].filter(Boolean).join(' · ')
       });
       card.querySelector('a').href = item.supplier + '/?' + new URLSearchParams({reference:item.id});
