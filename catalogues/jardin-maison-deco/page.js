@@ -198,7 +198,11 @@ function showVariant(product,gallery,info) {
   add.disabled = price===null || quantity>=Math.min(product.stock,99);
   info.append(node('p','Réf. '+product.id,'category'),node('h2',product.name));
   if (price===null) info.append(node('p','Indisponible pour ce pays','stock-status'));
-  else info.append(node('p',euros.format(price/100),'price'),node('small','TVAC hors livraison'));
+  else info.append(
+    node('p',euros.format(price/100),'price'),
+    node('small','TVAC hors livraison'),
+    node('small','Rétractation : retour pris en charge par CLP, hors îles. Contactez CORVIANE pour organiser le renvoi.')
+  );
   info.append(description(product));
   if (!product.stock) info.append(node('p','Rupture de stock','stock-status'));
   info.append(add);
