@@ -201,7 +201,7 @@ function showVariant(product,gallery,info) {
   else info.append(
     node('p',euros.format(price/100),'price'),
     node('small','TVAC hors livraison'),
-    node('small','Rétractation : retour pris en charge par CLP, hors îles. Contactez CORVIANE pour organiser le renvoi.')
+    node('small','Rétractation : contactez CORVIANE pour organiser votre retour sans frais, hors îles.')
   );
   info.append(description(product));
   if (!product.stock) info.append(node('p','Rupture de stock','stock-status'));
