@@ -79,7 +79,10 @@
 [hidden]{display:none!important}
 @media(min-width:55.01rem){.catalogue-nav details:nth-last-child(-n+3) .volet{left:auto;right:0}}
 @media(max-width:55rem){.catalogue-nav details[open]{flex:0 0 100%}.catalogue-nav .volet{position:static;width:100%;max-width:none}}
-</style><header class="catalogue-brand"><a href="../../index.html" style="color:inherit;text-decoration:none" aria-label="Retour à l’accueil CORVIANE">CORVIANE</a></header><p class="offer"><strong>10 % de remise</strong> dès 299 € TTC d’achat, hors livraison</p><main><h1 class="catalogue-title">Électronique</h1>
+ .catalogue-return{display:flex;flex-wrap:wrap;justify-content:center;gap:1rem;margin:0 0 .85rem;font:700 1rem/1.35 Arial,sans-serif;letter-spacing:normal}
+.catalogue-return a{color:inherit;text-decoration:none}
+.catalogue-return a:is(:hover,:focus-visible){text-decoration:underline}
+</style><header class="catalogue-brand"><nav class="catalogue-return" aria-label="Retour"><a class="home-link" data-catalogue-back href="../../index.html">← Page précédente</a><a class="home-link" href="../../index.html">← Accueil</a></nav><a href="../../index.html" style="color:inherit;text-decoration:none" aria-label="Retour à l’accueil CORVIANE">CORVIANE</a></header><p class="offer"><strong>10 % de remise</strong> dès 299 € TTC d’achat, hors livraison</p><main><h1 class="catalogue-title">Électronique</h1>
 <nav class="catalogue-links" aria-label="Catalogues"><a href="../mode-de-lux/index.html">Mode de Lux</a><a href="../Catalogue_CORVIANE_FR.html#rayons">Mode &amp; chaussures</a><a href="../catalogue-aw/boutique.html#catalogue-filters">Maison, bien-être &amp; cadeaux</a><a href="../jardin-maison-deco/index.html">Jardin, maison &amp; déco</a><a href="../fiches-pilotes/index.html?catalogue=lean">Jeux et jouets</a><a href="./" aria-current="page">Électronique</a></nav>
 <nav id="category-nav" class="catalogue-nav" aria-label="Rubriques du catalogue"></nav>
 <a id="back" class="fiche-link" href="#" hidden>Retour au catalogue</a>
@@ -415,4 +418,14 @@ prev.onclick=()=>go(page-1);next.onclick=()=>go(page+1);window.addEventListener(
   if(event.key===basketKey||event.key==='corviane_clp_country'||event.key===null)refreshSelection();
  });
  }catch{status.textContent='Impossible de charger le catalogue dans ce navigateur.';}})();
+</script><script>
+document.querySelector('[data-catalogue-back]').addEventListener('click', event => {
+  if (location.hash) {
+    event.preventDefault();
+    location.hash = '';
+  } else if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) {
+    event.preventDefault();
+    history.back();
+  }
+});
 </script></html>
