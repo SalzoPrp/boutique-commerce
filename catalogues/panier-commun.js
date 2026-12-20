@@ -140,7 +140,7 @@
     const name=document.createElement('strong');
     name.textContent=label;
     const amount=document.createElement('p');
-    amount.textContent=quantity+' × '+euro.format(price/100);
+    amount.textContent=quantity+' × '+(price===null?'Prix à confirmer':euro.format(price/100));
     info.append(name,amount);
     const buttons=document.createElement('div');
     for(const [delta,text] of [[-1,'−'],[1,'+']]){

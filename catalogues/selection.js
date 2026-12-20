@@ -1,4 +1,5 @@
 import {calculate} from './devis-public.js';
+import {extraQuotes} from './devis-catalogues.js';
 import {standardVat} from './tva-panier.js';
 import * as electronicsBasket from './mediamax/panier.js';
 const $ = id => document.getElementById(id);
@@ -34,28 +35,6 @@ function addRow(container, label, amount) {
 
 const modeBasket = window.corvianeModeBasket;
 const leanBasket = window.corvianeLeanBasket;
-
-async function extraQuotes(country) {
-  const selectedMode = modeBasket.entries();
-  const selectedLean = leanBasket.entries();
-  const mode = Object.keys(selectedMode).length
-    ? modeBasket.quote(await modeBasket.load(),selectedMode,country)
-    : {rows:[],subtotal:0,discount:0,port:0,total:0};
-  let lean = {rows:[],subtotal:0,delivery:0,total:0};
-  if (selectedLean.size) {
-    const tariffs = await import('./fiches-pilotes/tarifs-lean.js');
-    const table = await tariffs.priceTable();
-    const rows = await Promise.all([...selectedLean].map(async ([ref,quantity])=>{
-      const product = await leanBasket.product(ref);
-      const unit = tariffs.unitPrice(table,ref,country);
-      if (!product || quantity>leanBasket.limit(product)) throw Error('Quantité indisponible');
-      return {ref,name:product.name,quantity,amount:unit===null?null:unit*quantity};
-    }));
-    lean = {...tariffs.quoteLean(table,selectedLean,country),rows};
-  }
-  const electronics=electronicsBasket.quoteSelection(electronicsBasket.readSelection(localStorage).lines,country);
-  return {mode,lean,electronics};
-}
 
 function emptyBase(country) {
   return {rate:standardVat[country],aw:[],matterhorn:[],garden:[],awPrices:[],matterhornPrices:[],

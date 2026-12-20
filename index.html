@@ -99,6 +99,10 @@ nav[aria-label="Catalogues fournisseurs"] > a:focus-visible {outline:2px solid #
 <div class="backdrop" id="backdrop"></div><aside aria-label="Votre panier" aria-modal="true" class="drawer" id="drawer" role="dialog"><div class="drawer-head"><h2>Votre panier</h2><button aria-label="Fermer" id="closeCart">✕</button></div><div id="cartItems"></div><p class="cart-total">Total : <span id="cartTotal">0,00 €</span></p><button class="gold" id="checkout">Vérifier ma commande</button><p class="demo">Retrouvez les articles et les montants de votre sélection.</p></aside>
 <footer><strong>CORVIANE</strong><p>Votre univers, vos envies.</p><p>© 2026 CORVIANE — Tous droits réservés.</p><p>Informations légales, confidentialité, livraison, retours et CGV accessibles ci-dessous.</p></footer>
 <script src="catalogues/fiches-pilotes/presentation.js"></script><script src="catalogues/panier-matterhorn.js"></script><script src="catalogues/panier-commun.js"></script>
+<script src="catalogues/mode-de-lux/poids-mode.js"></script>
+<script src="catalogues/mode-de-lux/panier-mode.js?v=bons-plans-20261216"></script>
+<script src="catalogues/fiches-pilotes/disponibilite-lean.js"></script>
+<script src="catalogues/fiches-pilotes/panier-lean.js"></script>
 <link rel="stylesheet" href="catalogues/loupe-photo.css?v=tactile">
 <script src="catalogues/loupe-photo.js?v=tactile"></script>
 <script src="basket-notice.js"></script>
@@ -607,8 +611,11 @@ let awCartReady=false, matterhornCartReady=false;
 let cartRenderVersion=0;
 let cartQuoteModule;
 let electronicsCartModule;
-let electronicsCartCount=0;
+let extraCartModule;
+let displayedCartCount=0;
 const electronicsCartKey='corviane_mediamax_preview_basket_v1';
+const modeBasket=window.corvianeModeBasket;
+const leanBasket=window.corvianeLeanBasket;
 const cartCountryKey='corviane_clp_country';
 const cartCountries={BE:'Belgique',FR:'France',DE:'Allemagne',NL:'Pays-Bas',LU:'Luxembourg'};
 function cartCountry(){
@@ -627,25 +634,28 @@ async function renderCart(){
   const garden=window.corvianeClp;
   const gardenLines=garden?.lines()??[];
   const country=cartCountry();
-  let electronicRows=[];
+  let extra={
+    mode:{rows:[],total:0},
+    lean:{rows:[],total:0},
+    electronics:{rows:[],total:0}
+  };
   try {
-    if(localStorage.getItem(electronicsCartKey)){
-      electronicsCartModule??=import('./catalogues/mediamax/panier.js').catch(error=>{electronicsCartModule=undefined;throw error;});
-      const adapter=await electronicsCartModule;
-      electronicRows=adapter.quoteSelection(adapter.readSelection(localStorage).lines,country).rows;
+    if(modeBasket.hasSelection() || leanBasket.entries().size || localStorage.getItem(electronicsCartKey)){
+      extraCartModule??=import('./catalogues/devis-catalogues.js').catch(error=>{extraCartModule=undefined;throw error;});
+      extra=await (await extraCartModule).extraQuotes(country);
     }
   } catch {
     if(version!==cartRenderVersion)return;
     $('cartTotal').textContent='À confirmer';
-    notice.textContent='Le panier Électronique est momentanément indisponible.';
+    notice.textContent='Une partie du panier est à vérifier dans le récapitulatif.';
     return;
   }
   if(version!==cartRenderVersion)return;
-  electronicsCartCount=electronicRows.reduce((sum,line)=>sum+line.quantity,0);
-  let count=awLines.reduce((sum,line)=>sum+line.qty,0);
-  count+=mixedLines.reduce((sum,line)=>sum+line.quantity,0);
-  count+=gardenLines.reduce((sum,line)=>sum+line.quantity,0);
-  count+=electronicsCartCount;
+  const electronicRows=extra.electronics.rows;
+  const count=awLines.reduce((sum,line)=>sum+line.qty,0)
+    +[mixedLines,gardenLines,extra.mode.rows,extra.lean.rows,electronicRows]
+      .reduce((sum,rows)=>sum+rows.reduce((units,line)=>units+line.quantity,0),0);
+  displayedCartCount=count;
   $('cartCount').textContent=count;
   if(corvianeBasket.hasGardenSelection()&&!garden){
     $('cartTotal').textContent='Calcul en cours…';
@@ -711,9 +721,24 @@ async function renderCart(){
       },true);
   });
   corvianeBasket.gardenCartRows(box,{drawer:true});
+  for(const line of extra.mode.rows){
+    const label=[line.item.name,line.item.color,line.variant.size].filter(Boolean).join(' · ');
+    corvianeBasket.quantityRow(box,label,line.price,line.quantity,line.variant.stock,async delta=>{
+      try {
+        if(modeBasket.setQuantity(line.variant.id,line.quantity+delta,await modeBasket.load())) renderCart();
+      } catch {notice.textContent='Impossible de mettre à jour le panier Mode de Lux.';}
+    },true);
+  }
+  for(const line of extra.lean.rows){
+    corvianeBasket.quantityRow(box,line.name,line.unit,line.quantity,line.stock,delta=>{
+      if(leanBasket.setQuantity(line.ref,line.quantity+delta))renderCart();
+      else notice.textContent='Impossible de mettre à jour le panier Jeux et jouets.';
+    },true);
+  }
   electronicRows.forEach(line=>{
     corvianeBasket.quantityRow(box,line.name,line.unit,line.quantity,line.stock,async delta=>{
       try {
+        electronicsCartModule??=import('./catalogues/mediamax/panier.js');
         const adapter=await electronicsCartModule;
         adapter.changeQuantity(localStorage,line.id,delta);
         renderCart();
@@ -722,16 +747,20 @@ async function renderCart(){
       }
     },true);
   });
-  $('cartTotal').textContent=electronicsCartCount||quote.total===null?'À confirmer':money(quote.total/100);
+  const totals=[quote.total,extra.mode.total,extra.lean.total,extra.electronics.total];
+  $('cartTotal').textContent=totals.some(total=>total===null)
+    ?'À confirmer':money(totals.reduce((sum,total)=>sum+total,0)/100);
   notice.textContent=awLines.length>=250?'Le panier accepte 250 références AW différentes au maximum.'
-    :electronicsCartCount?'Livraison Électronique à confirmer. Voir le récapitulatif.':'Pays : '+cartCountries[country]+'. Total TTC avec remises et frais applicables.';
+    :electronicRows.length?'Livraison Électronique à confirmer. Voir le récapitulatif.':'Pays : '+cartCountries[country]+'. Total TTC avec remises et frais applicables.';
 }
 window.addEventListener('storage',event=>{
-  if(event.key===cartCountryKey||event.key===electronicsCartKey||event.key===null)renderCart();
+  if([cartCountryKey,electronicsCartKey,modeBasket.key,leanBasket.key,null].includes(event.key))renderCart();
 });
 $('checkout').onclick=()=>{
   if(!awCartReady || !matterhornCartReady) return;
-  if((electronicsCartCount || cart.length || readMatterhornCart(matterhornRows,corvianeBasket.matterhornHash()).length || corvianeBasket.hasGardenSelection()) && saveStore()) location.href='catalogues/checkout.html';
+  const hasSelection=displayedCartCount||cart.length||corvianeBasket.matterhornHash()||corvianeBasket.hasGardenSelection()
+    ||modeBasket.hasSelection()||leanBasket.entries().size||localStorage.getItem(electronicsCartKey);
+  if(hasSelection&&saveStore()) location.href='catalogues/checkout.html';
 };
 drawSlide();
 renderCart();
