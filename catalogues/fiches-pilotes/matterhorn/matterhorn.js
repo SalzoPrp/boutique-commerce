@@ -68,6 +68,8 @@
     document.title = name + ' | CORVIANE';
     byId('nom').textContent = name;
     byId('reference').textContent = 'Référence ' + id;
+    byId('titre-description').textContent = 'Informations produit';
+    showText('description', [name, product[6], sizes.length && 'Tailles : ' + sizes.join(', ')].filter(Boolean).join(' · '));
     byId('prix').textContent = euros(price) + ' TTC';
     if (sizes.length) {
       size.append(new Option('Choisir une taille', ''));
@@ -124,7 +126,10 @@
       }),
       read('fiches-matterhorn/' + id.slice(0, -3) + '.json').then(rows => {
         const [description, detail] = rows[id] ?? [];
-        showText('description', description);
+        if (description?.trim()) {
+          byId('titre-description').textContent = 'Description du fabricant';
+          showText('description', description);
+        }
         const materials = Object.entries(detail?.[0] ?? {}).map(([name, value]) => name + ' ' + value).join(', ');
         showText('materiaux', materials && 'Matières : ' + materials);
       })

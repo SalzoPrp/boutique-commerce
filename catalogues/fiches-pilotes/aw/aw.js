@@ -81,8 +81,11 @@
     }
     const details = await window.corvianePilotPresentation.awFrenchDetails(product).catch(()=>null);
     const [description,materials,dimensions] = details ?? [];
-    showText('description', description || (details
-      ? 'Description indisponible chez le fournisseur.' : 'La description française est temporairement indisponible.'));
+    if (description?.trim()) showText('description', description);
+    else {
+      byId('titre-description').textContent = 'Informations produit';
+      showText('description', product.name + ' · Référence ' + product.sku);
+    }
     showText('materiaux', materials && 'Matières : ' + materials);
     showText('dimensions', dimensions && 'Dimensions : ' + dimensions);
     renderPhotos(product);

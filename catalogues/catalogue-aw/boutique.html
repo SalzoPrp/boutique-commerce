@@ -456,6 +456,7 @@ function render() {
         const [text, materials, dimensions] = description ?? [];
         waiting.remove();
         if (text?.trim()) details.append(node('p', text));
+        else if (lang() === 'fr') details.append(node('p', displayName(product)+' · Référence '+product.sku));
         const detailLabels = {
           fr:['Matière / ingrédients','Dimensions'],nl:['Materiaal / ingrediënten','Afmetingen'],
           en:['Material / ingredients','Dimensions']

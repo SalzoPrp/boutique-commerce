@@ -48,10 +48,17 @@
   try {
     const response = await fetch('data/' + Math.floor(Number(ref) / 200) + '.json');
     if (!response.ok && response.status !== 404) throw new Error('Fiche indisponible');
-    const product = response.ok ? (await response.json())[ref] : null;
+    let product = response.ok ? (await response.json())[ref] : null;
     if (!product) {
-      byId('message').textContent = 'Référence introuvable.';
-      return;
+      const indexResponse = await fetch('data/index.json');
+      if (!indexResponse.ok) throw new Error('Index indisponible');
+      const row = (await indexResponse.json()).find(([id]) => id === ref);
+      if (!row) {
+        byId('message').textContent = 'Référence introuvable.';
+        return;
+      }
+      const [id,sku,name,category,photos,age] = row;
+      product = {id,sku,name,category,photos,age,variants:[],specs:[]};
     }
     document.title = product.name + ' | CORVIANE';
     byId('nom').textContent = product.name;
@@ -81,7 +88,11 @@
     window.addEventListener('pageshow',syncBasket);
     const description = byId('description');
     description.lang = {fre:'fr',eng:'en',ger:'de',pol:'pl'}[product.language] || 'fr';
-    description.textContent = product.description || 'Description indisponible chez le fournisseur.';
+    if (product.description?.trim()) description.textContent = product.description;
+    else {
+      byId('titre-description').textContent = 'Informations produit';
+      description.textContent = [product.name,product.category,product.age?.[1]].filter(Boolean).join(' · ');
+    }
     const specs = product.age
       ? [['Âge recommandé', product.age[1]], ...product.specs.filter(([label])=>!['wiek','wiek dziecka','age','âge','âge de l’enfant'].includes(label.toLowerCase()))]
       : product.specs;

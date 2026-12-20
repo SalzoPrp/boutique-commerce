@@ -345,6 +345,9 @@ function card(item,position){
   if(description){
    add(section,'strong','Description');
    for(const line of description.split('\n'))add(section,'p',line);
+  }else{
+   add(section,'strong','Informations produit');
+   add(section,'p',[name,category,color&&'Coloris : '+color,sizes.length&&'Tailles : '+sizes.join(', ')].filter(Boolean).join(' · '));
   }
   const [composition,properties,measurements]=detail||[{},{},{}];
   const materials=Object.entries(composition).map(([fiber,percent])=>percent+' '+fiber.toLowerCase());
