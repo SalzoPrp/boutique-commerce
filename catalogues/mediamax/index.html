@@ -54,10 +54,44 @@
 .catalogue-toolbar .catalogue-field{width:min(100%,13rem)}
 .catalogue-field .corviane-select{--volet-bg:#fffaf0;--volet-text:#332610;--volet-border:#aa8542;--volet-gold:#f4dfaa}
 .catalogue-toolbar .cart-button{min-height:2.6rem;display:inline-flex;align-items:center;justify-content:center}
+
+.catalogue-title{gap:1rem;margin-bottom:1.65rem}
+.catalogue-title::before,.catalogue-title::after{flex-basis:clamp(1.7rem,8vw,5rem)}
+.catalogue-links{display:flex;justify-content:center;flex-wrap:wrap;gap:.45rem;margin:0 auto 1rem}
+.catalogue-links a{padding:.45rem .8rem;border:1px solid #a87a31;border-radius:.3rem;color:#211608;text-decoration:none;font-weight:700}
+.catalogue-links a:hover,.catalogue-links a[aria-current=page]{background:#080808;color:#f4c466}
+.catalogue-nav{background:#080808;display:flex;justify-content:center;flex-wrap:wrap;border-bottom:1px solid var(--gold);margin-bottom:1.3rem}
+.catalogue-nav details{position:relative}
+.catalogue-nav :is(summary,button){font:inherit;display:block;padding:.65rem .75rem;cursor:pointer;color:#fff;background:transparent;border:0;border-radius:0}
+.catalogue-nav summary{list-style:none}
+.catalogue-nav summary::-webkit-details-marker{display:none}
+.catalogue-nav summary::after{content:" ▾";color:var(--gold)}
+.catalogue-nav :is(summary[data-active=true],summary:hover,button[aria-pressed=true],button:hover){color:var(--gold)}
+.catalogue-nav .volet{z-index:25;position:absolute;top:100%;left:0;min-width:100%;width:max-content;max-width:min(20rem,90vw);max-height:18rem;overflow:auto;background:#fff;border:1px solid #aa8542;box-shadow:0 6px 15px #1a130933}
+.catalogue-nav .volet button{width:100%;text-align:left;color:#332610}
+.catalogue-nav .volet button[aria-pressed=true]{background:#fff2d7}
+.catalogue-filters{display:flex;gap:.7rem;align-items:end;flex-wrap:wrap}
+.catalogue-filters .catalogue-field{flex:1 1 9rem;font-size:.85rem}
+.catalogue-filters .catalogue-field:first-child{flex-basis:13rem}
+.catalogue-filters :is(input[type=search],.corviane-select summary){width:100%;min-height:2.6rem;border-color:#d5d5d5;background:#fff}
+.catalogue-stock{display:flex;align-items:center;gap:.45rem;min-height:2.6rem}
+.catalogue-results{display:flex;justify-content:space-between;align-items:center;gap:.65rem;margin-bottom:.6rem}
+[hidden]{display:none!important}
+@media(min-width:55.01rem){.catalogue-nav details:nth-last-child(-n+3) .volet{left:auto;right:0}}
+@media(max-width:55rem){.catalogue-nav details[open]{flex:0 0 100%}.catalogue-nav .volet{position:static;width:100%;max-width:none}}
 </style><header class="catalogue-brand"><a href="../../index.html" style="color:inherit;text-decoration:none" aria-label="Retour à l’accueil CORVIANE">CORVIANE</a></header><p class="offer"><strong>10 % de remise</strong> dès 299 € TTC d’achat, hors livraison</p><main><h1 class="catalogue-title">Électronique</h1>
+<nav class="catalogue-links" aria-label="Catalogues"><a href="../mode-de-lux/index.html">Mode de Lux</a><a href="../Catalogue_CORVIANE_FR.html#rayons">Mode &amp; chaussures</a><a href="../catalogue-aw/boutique.html#catalogue-filters">Maison, bien-être &amp; cadeaux</a><a href="../jardin-maison-deco/index.html">Jardin, maison &amp; déco</a><a href="../fiches-pilotes/index.html?catalogue=lean">Jeux et jouets</a><a href="./" aria-current="page">Électronique</a></nav>
+<nav id="category-nav" class="catalogue-nav" aria-label="Rubriques du catalogue"></nav>
+<a id="back" class="fiche-link" href="#" hidden>Retour au catalogue</a>
+<div class="filters catalogue-filters">
+ <div class="catalogue-field"><label for="search">Rechercher</label><input id="search" type="search" placeholder="Article ou référence"></div>
+ <div class="catalogue-field"><label for="country">Pays de livraison</label><select id="country"><option value="BE">Belgique</option><option value="FR">France</option><option value="DE">Allemagne</option><option value="LU">Luxembourg</option><option value="NL">Pays-Bas</option></select></div>
+ <div class="catalogue-field"><label for="sort">Trier</label><select id="sort"><option value="">Ordre du catalogue</option><option value="low">Prix croissant</option><option value="high">Prix décroissant</option></select></div>
+ <div class="catalogue-field"><span>Disponibilité</span><label class="catalogue-stock"><input id="in-stock" type="checkbox"> En stock uniquement</label></div>
+</div>
+<select id="cats" class="corviane-native-control" hidden aria-label="Rubrique"><option value="">Tout voir</option></select>
 <p class="notice">Prix TVAC selon le pays de livraison. Frais de livraison en supplément.</p>
-<a id="back" class="fiche-link" href="#" hidden>Retour au catalogue</a><div class="controls catalogue-toolbar"><div class="catalogue-field"><label for="country">Pays de livraison</label><select id="country"><option value="BE">Belgique</option><option value="FR">France</option><option value="DE">Allemagne</option><option value="LU">Luxembourg</option><option value="NL">Pays-Bas</option></select></div><a class="cart-button" id="cart-top" href="#panier">Panier (0)</a></div><div class="filters"><label>Rechercher<input id="search" type="search" placeholder="Nom, marque, SKU ou EAN"></label><div class="catalogue-field"><label for="cats">Rubrique</label><select id="cats"><option value="">Toutes les rubriques</option></select></div><div class="catalogue-field"><label for="sort">Tri</label><select id="sort"><option value="">Ordre du catalogue</option><option value="low">Prix croissant</option><option value="high">Prix décroissant</option></select></div></div>
-<p id="status" role="status">Chargement…</p><div id="grid"></div><nav class="controls" aria-label="Pagination"><button id="prev" disabled>Page précédente</button><span id="pages"></span><button id="next" disabled>Page suivante</button></nav>
+<div class="catalogue-results"><p id="status" role="status">Chargement…</p><a class="cart-button" id="cart-top" href="#panier">Panier (0)</a></div><div id="grid"></div><nav class="controls" aria-label="Pagination"><button id="prev" disabled>Page précédente</button><span id="pages"></span><button id="next" disabled>Page suivante</button></nav>
 <div class="controls"><a class="cart-button" id="cart-bottom" href="#panier">Voir le panier (0)</a></div>
 <section id="panier" hidden tabindex="-1" aria-labelledby="cart-title">
 <h2 id="cart-title">Panier Électronique</h2><div id="cart-lines"></div><p id="cart-total" aria-live="polite"></p>
@@ -291,18 +325,39 @@ function card([id,ean,name,brand,cat,price,qty,available,images,short,desc,condi
 }
 function decodeHash(){try{return decodeURIComponent(location.hash.slice(1));}catch{return '';}}
 function go(pageIndex){page=pageIndex;render();status.scrollIntoView({block:'start'});}
-function volet(select){
- const menu=ele('details',undefined,'option-volet'), summary=ele('summary'), list=ele('div',undefined,'option-liste');
- const update=()=>{
-  summary.textContent=select.selectedOptions[0].textContent;
-  [...list.children].forEach(b=>b.setAttribute('aria-pressed',String(b.value===select.value)));
+function buildCategoryNav(families){
+ const nav=byId('category-nav');
+ const choice=(value,label)=>{
+  const button=ele('button',label);
+  button.type='button';
+  button.dataset.category=value;
+  button.onclick=()=>{
+   const menu=button.closest('details');
+   cats.value=value;
+   cats.dispatchEvent(new Event('change'));
+   if(menu){menu.open=false;menu.querySelector('summary').focus();}
+  };
+  return button;
  };
- for(const option of select.options){const b=ele('button',option.textContent);b.value=option.value;b.onclick=()=>{
-  select.value=b.value;select.dispatchEvent(new Event('change'));update();menu.open=false;summary.focus();
- };list.append(b);}
- menu.append(summary,list);select.hidden=true;select.parentNode.after(menu);select.parentNode.hidden=true;update();
- menu.addEventListener('keydown',e=>{if(e.key==='Escape'){menu.open=false;summary.focus();}});
- menu.addEventListener('toggle',()=>{if(menu.open)document.querySelectorAll('.option-volet[open]').forEach(other=>{if(other!==menu)other.open=false;});});
+ nav.append(choice('','Tout voir'));
+ for(const family of families){
+  const options=[...cats.options].filter(option=>option.value.startsWith(family+'|'));
+  if(![...cats.options].some(option=>option.value===family))continue;
+  if(!options.length){nav.append(choice(family,family));continue;}
+  const menu=ele('details'), summary=ele('summary',family), optionsBox=ele('div',undefined,'volet');
+  summary.dataset.family=family;
+  optionsBox.append(choice(family,'Tout voir'),...options.map(option=>choice(option.value,option.value.split('|')[1])));
+  menu.append(summary,optionsBox);
+  menu.addEventListener('toggle',()=>{if(menu.open)for(const other of nav.querySelectorAll('details[open]'))if(other!==menu)other.open=false;});
+  menu.addEventListener('keydown',event=>{if(event.key==='Escape'){menu.open=false;summary.focus();}});
+  nav.append(menu);
+ }
+ nav.append(choice('@reconditionne','Tous les reconditionnés'));
+ document.addEventListener('pointerdown',event=>{if(!nav.contains(event.target))for(const menu of nav.querySelectorAll('details[open]'))menu.open=false;});
+}
+function syncCategoryNav(){
+ for(const button of byId('category-nav').querySelectorAll('button[data-category]'))button.setAttribute('aria-pressed',String(button.dataset.category===cats.value));
+ for(const summary of byId('category-nav').querySelectorAll('summary[data-family]'))summary.dataset.active=String(cats.value.split('|')[0]===summary.dataset.family);
 }
 function matchesCategory(product,selection){
  if(!selection)return true;
@@ -317,11 +372,13 @@ function render(){
  status.hidden=grid.hidden=showingBasket;
  byId('back').hidden=!match;
  document.querySelector('.filters').hidden=showingBasket||Boolean(match);
- document.querySelector('nav').hidden=showingBasket||Boolean(match);
+ byId('category-nav').hidden=showingBasket||Boolean(match);
+ document.querySelector('nav[aria-label="Pagination"]').hidden=showingBasket||Boolean(match);
+ syncCategoryNav();
  if(showingBasket){renderBasket();return;}
  if(match){status.textContent='Référence '+id;grid.replaceChildren(card(match));renderBasket();return;}
  const q=normalize(search.value.trim()).split(/\s+/).filter(Boolean);
- const result=products.filter(p=>matchesCategory(p,cats.value)&&q.every(s=>normalize(p.slice(0,5).join(' ')).includes(s)));
+ const result=products.filter(p=>(!byId('in-stock').checked||(p[6]>0&&p[7]))&&matchesCategory(p,cats.value)&&q.every(s=>normalize(p.slice(0,5).join(' ')).includes(s)));
  if(sort.value)result.sort((a,b)=>(sort.value==='low'?1:-1)*(salePrice(a[5])-salePrice(b[5])));
  const pages=Math.max(1,Math.ceil(result.length/24));page=Math.min(page,pages-1);
  status.textContent=result.length.toLocaleString('fr-BE')+' références · page '+(page+1)+' sur '+pages;
@@ -330,7 +387,7 @@ function render(){
  byId('pages').replaceChildren(...[...numbers].sort((a,b)=>a-b).map(n=>{const b=ele('button',String(n+1));if(n===page)b.setAttribute('aria-current','page');b.onclick=()=>go(n);return b;}));
  renderBasket();
 }
-for(const input of [search,cats,sort])input.addEventListener(input===search?'input':'change',()=>{page=0;render();});
+for(const input of [search,cats,sort,byId('in-stock')])input.addEventListener(input===search?'input':'change',()=>{page=0;render();});
 prev.onclick=()=>go(page-1);next.onclick=()=>go(page+1);window.addEventListener('hashchange',()=>{
  render();
  const panel=decodeHash()==='panier'?byId('panier'):status;
@@ -351,7 +408,7 @@ prev.onclick=()=>go(page-1);next.onclick=()=>go(page+1);window.addEventListener(
  const requested=new URLSearchParams(location.search).get('categorie');
  if([...cats.options].some(o=>o.value===requested))cats.value=requested;
  for(const product of products)index.set(product[0],product);
- loadBasket();volet(cats);volet(sort);render();
+ loadBasket();buildCategoryNav(families);render();
  const refreshSelection=()=>{loadBasket();render();};
  window.addEventListener('pageshow',event=>{if(event.persisted)refreshSelection();});
  window.addEventListener('storage',event=>{
