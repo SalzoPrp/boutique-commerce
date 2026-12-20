@@ -30,7 +30,8 @@
         const [cover,...fallbackPhotos] = awPhotos(product);
         return card({
           id:product.sku, name, category:awDepartment(product.category),
-          cover, fallbackPhotos, price:euros(product.cents) + ' TTC'
+          cover, fallbackPhotos, price:euros(product.cents) + ' TTC',
+          purchase:window.corvianePilotPresentation.quickPurchase('aw',product.sku,{disabled:!product.active||product.stock<1})
         });
       }
       for (const {product,variants} of cards.slice(start, start + pageSize)) {

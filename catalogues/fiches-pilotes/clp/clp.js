@@ -29,7 +29,8 @@
         const price = garden.priceFor(product, country);
         results.append(window.corvianePilotPresentation.card({
           id:product.id,name:product.name,category:product.category,cover:product.photos[0],
-          price:price === null ? 'Indisponible pour ce pays' : euros(price) + ' TTC'
+          price:price === null ? 'Indisponible pour ce pays' : euros(price) + ' TTC',
+          purchase:window.corvianePilotPresentation.quickPurchase('clp',product.id,{disabled:price===null||product.stock<1,country:()=>country})
         }));
       }
       byId('compte').textContent = pages

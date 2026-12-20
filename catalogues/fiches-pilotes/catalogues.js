@@ -398,9 +398,9 @@
         return {id:p.sku,name:p.name,originalName:p.originalName,category:p.category,cover,fallbackPhotos,price:euros(p.cents),stock:p.stock,active:p.active,supplier:'aw'};
       })),
       Promise.all([basket.matterhorn(),window.corvianePilotPresentation.loadMatterhornPhotoReferences()]).then(([rows,references]) =>
-        presentation.spreadProducts(rows, row=>departments.matterhorn(row[6]), row=>row[3]>0).map(([id,name,cents,,,fashionType,category,source])=>{
+        presentation.spreadProducts(rows, row=>departments.matterhorn(row[6]), row=>row[3]>0).map(([id,name,cents,stock,sizes,fashionType,category,source])=>{
           const [cover,...fallbackPhotos] = window.corvianePilotPresentation.matterhornPhotos(id,[source],references)[0] ?? [];
-          return {id,name,category,fashionType,cover,fallbackPhotos,price:euros(cents),supplier:'matterhorn'};
+          return {id,name,category,fashionType,cover,fallbackPhotos,price:euros(cents),stock,sizes,supplier:'matterhorn'};
         })),
       basket.loadGarden().then(garden => presentation.spreadProducts(Object.values(window.corvianeClpCatalogue), p=>departments.clp(p.category), p=>p.stock>0 && garden.priceFor(p,'BE') !== null).map(p=>{
         const cents = garden.priceFor(p,'BE');
@@ -694,8 +694,16 @@
       const cents = item.supplier === 'lean' ? leanTariffs?.unitPrice(leanPrices,item.id,leanCountry.value) : null;
       const price = cents == null ? item.price :
         item.price === 'Rupture de stock' ? euros(cents) + ' · ' + item.price : euros(cents);
+      const destination=()=>included.includes('lean')?leanCountry.value:window.corvianeClp?.country()||'BE';
+      const purchase=presentation.quickPurchase(item.supplier,item.id,{
+        country:destination,
+        chooseSize:item.supplier==='matterhorn'&&item.sizes.length>1,
+        disabled:item.supplier==='aw'&&(!item.active||item.stock<1)
+          ||item.supplier==='lean'&&(cents==null||window.corvianeLeanAvailability.isSoldOut(item.id))
+          ||item.supplier==='clp'&&window.corvianeClp.priceFor(window.corvianeClpCatalogue[item.id],destination())===null
+      });
       const card = window.corvianePilotPresentation.card({
-        ...item, name, price, ageLabel:item.age?.[1], category:(item.supplier === 'lean' || catalogue === 'all' && sharedDepartments.has(selected)) && locationFor(item) ? locationFor(item).join(' / ') :
+        ...item, name, price, purchase, ageLabel:item.age?.[1], category:(item.supplier === 'lean' || catalogue === 'all' && sharedDepartments.has(selected)) && locationFor(item) ? locationFor(item).join(' / ') :
           [names[item.supplier],departments[item.supplier](item.category)].filter(Boolean).join(' · ')
       });
       card.querySelector('a').href = item.supplier + '/index.html?' + new URLSearchParams({reference:item.id});

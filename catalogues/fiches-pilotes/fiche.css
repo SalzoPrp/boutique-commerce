@@ -104,3 +104,10 @@ input,select{width:100%;min-width:0;background:white;color:var(--ink)}
 .variant-choice{display:grid;gap:.3rem;color:#211608;font-size:.9rem;font-weight:600}
 article>.variant-choice{padding:0 1.05rem 1rem}
 .variant-choice select{border-color:#a87a31;background:white;color:#211608;font-weight:400}
+
+.listing .card-quick-purchase{padding:0 1rem 1rem}
+.listing .card-quick-purchase button{display:block;width:100%;min-height:44px;background:#efb13e;color:var(--black);border:1px solid #efb13e;font-weight:700;cursor:pointer}
+.listing .card-quick-purchase button:hover:not(:disabled){background:#f4c466;border-color:#f4c466}
+.listing .card-quick-purchase button:disabled{opacity:.55;cursor:default}
+.listing .card-purchase-status{margin:.35rem 0 0;font-size:.875rem}
+.listing .card-purchase-status:empty{margin:0}

@@ -45,7 +45,7 @@ nav[aria-label="Catalogues fournisseurs"].catalogue-links a:hover,nav[aria-label
 <script src="../navigation-catalogue.js" defer data-grid="#resultats" data-menus="#categories-rayon, #liens-rayons, .catalogue-filters" data-page-buttons="#precedent, #suivant" data-search-form="#recherche"></script></head><body>
 <header><div class="catalogue-return"><a class="home-link" data-catalogue-back href="../../index.html">← Page précédente</a><a class="home-link" href="../../index.html">← Accueil</a></div><div class="brand"><a href="../../index.html">CORVIANE</a></div></header>
 <main>
-<nav class="catalogue-links" aria-label="Panier"><a class="order-review" href="panier.html">Vérifier ma commande</a></nav>
+<nav class="catalogue-links" aria-label="Panier"><a class="order-review" href="../checkout.html">Vérifier ma commande</a></nav>
 <h1 id="titre-catalogues" tabindex="-1">Catalogue</h1>
 <nav class="catalogue-links" aria-label="Catalogues fournisseurs"><a href="../mode-de-lux/index.html">Mode de Lux</a><a href="../Catalogue_CORVIANE_FR.html#rayons">Mode &amp; chaussures</a><a href="../catalogue-aw/boutique.html#catalogue-filters">Maison, bien-être &amp; cadeaux</a><a href="../jardin-maison-deco/index.html">Jardin, maison &amp; déco</a><a href="../fiches-pilotes/index.html?catalogue=lean" aria-current="page">Jeux et jouets</a><a href="../mediamax/index.html">Électronique</a></nav>
 <div class="tools catalogue-filters" role="group" aria-label="Catalogues">
@@ -92,7 +92,7 @@ Plusieurs jouets dans le même panier, un seul calcul des frais de livraison. Le
 <ul class="listing grid" id="resultats"></ul>
 <div class="actions liste-nav"><button id="precedent" type="button" disabled>Page précédente</button><button id="suivant" type="button" disabled>Page suivante</button></div>
 </main><script src="../panier-matterhorn.js" defer></script><script src="../panier-commun.js" defer></script>
-<script src="../loupe-photo.js" defer></script><script src="presentation.js" defer></script><script src="disponibilite-lean.js" defer></script><script src="catalogues.js" defer></script><script src="volets.js" defer></script><script>
+<script src="../loupe-photo.js" defer></script><script src="presentation.js" defer></script><script src="disponibilite-lean.js" defer></script><script src="panier-lean.js" defer></script><script src="catalogues.js" defer></script><script src="volets.js" defer></script><script>
 document.querySelector('[data-catalogue-back]').addEventListener('click', event => {
   if (location.hash) {
     event.preventDefault();

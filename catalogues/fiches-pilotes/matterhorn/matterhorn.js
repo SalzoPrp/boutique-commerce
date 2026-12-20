@@ -27,10 +27,11 @@
         (!term || (id + ' ' + name).toLocaleLowerCase('fr').includes(term)));
       const pages = Math.ceil(matches.length / pageSize);
       results.replaceChildren();
-      for (const [id, name, price, , , , category, source] of matches.slice(page * pageSize, (page + 1) * pageSize)) {
+      for (const [id, name, price, stock, sizes, , category, source] of matches.slice(page * pageSize, (page + 1) * pageSize)) {
         const [cover,...fallbackPhotos] = window.corvianePilotPresentation.matterhornPhotos(id,[source],references)[0] ?? [];
         results.append(window.corvianePilotPresentation.card({
-          id,name,category,cover,fallbackPhotos,price:euros(price) + ' TTC'
+          id,name,category,cover,fallbackPhotos,price:euros(price) + ' TTC',
+          purchase:window.corvianePilotPresentation.quickPurchase('matterhorn',id,{disabled:stock<1,chooseSize:sizes.length>1})
         }));
       }
       byId('compte').textContent = pages

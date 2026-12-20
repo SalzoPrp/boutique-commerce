@@ -194,7 +194,37 @@
     show();
   }
 
-  function card({id,name,category,cover,price,ageLabel,fallbackPhotos=[]}) {
+  function quickPurchase(supplier,id,{country,disabled=false,chooseSize=false}={}) {
+    return {disabled,chooseSize,async add() {
+      const basket=window.corvianeBasket;
+      const destination=country?.() || 'BE';
+      if(supplier==='aw'){
+        const products=await basket.aw();
+        const product=products.find(item=>item.sku===id);
+        const lines=basket.awLines(products);
+        const current=lines.find(line=>line.product.sku===id);
+        if(!product?.active || (current?.quantity??0)>=Math.min(product.stock,99) || (!current&&lines.length>=250))return false;
+        if(!current)lines.push({product,quantity:0});
+        basket.updateAw(lines,id,1);
+        return true;
+      }
+      if(supplier==='clp')return (await basket.loadGarden()).change(id,1,destination);
+      if(supplier==='matterhorn'){
+        const products=await basket.matterhorn();
+        const sizes=products.find(row=>row[0]===id)?.[4];
+        return Boolean(sizes&&sizes.length<=1&&basket.updateMatterhorn(products,id,sizes[0]??'',1));
+      }
+      const lean=window.corvianeLeanBasket;
+      const product=await lean.product(id);
+      const current=lean.entries().get(id)??0;
+      if(!product||current>=lean.limit(product))return false;
+      if(!lean.setQuantity(id,current+1))return false;
+      try{localStorage.setItem('corviane_clp_country',destination);}catch{}
+      return true;
+    }};
+  }
+
+  function card({id,name,category,cover,price,ageLabel,fallbackPhotos=[],purchase}) {
     const item = document.createElement('li');
     const article = document.createElement('article');
     const link = document.createElement('a');
@@ -249,6 +279,31 @@
     info.append(value,action);
     link.append(info);
     article.append(link);
+    if(purchase){
+      const controls=document.createElement('div');
+      controls.className='card-quick-purchase';
+      const button=document.createElement('button');
+      button.type='button';
+      button.className='add-to-cart';
+      button.textContent=purchase.chooseSize?'Choisir la taille':'Ajouter au panier';
+      button.disabled=purchase.disabled;
+      const status=document.createElement('p');
+      status.className='card-purchase-status';
+      status.setAttribute('role','status');
+      button.addEventListener('click',async()=>{
+        if(purchase.chooseSize){location.assign(link.href);return;}
+        button.disabled=true;
+        try{
+          status.textContent=await purchase.add()?'Ajouté au panier':'Stock ou quantité indisponible.';
+        }catch{
+          status.textContent='Impossible de mettre à jour le panier.';
+        }finally{
+          button.disabled=false;
+        }
+      });
+      controls.append(button,status);
+      article.append(controls);
+    }
     item.append(article);
     return item;
   }
@@ -355,8 +410,12 @@
     function show(selected) {
       const article = renderCard(selected,family.name + ' — ' + awVariant(selected).option).firstElementChild;
       const previous = item.firstElementChild;
-      if (previous) previous.replaceChild(article.firstElementChild,previous.firstElementChild);
-      else {
+      if (previous) {
+        previous.replaceChild(article.firstElementChild,previous.firstElementChild);
+        const controls=previous.querySelector('.card-quick-purchase');
+        const nextControls=article.querySelector('.card-quick-purchase');
+        if(controls&&nextControls)controls.replaceWith(nextControls);
+      } else {
         article.append(selector);
         item.append(article);
       }
@@ -365,7 +424,7 @@
     return item;
   }
 
-  window.corvianePilotPresentation = {gallery,card,awFrenchProducts,awFrenchDetails,awVariant,groupAwVariants,awVariantSelect,awVariantCard,awPhotos,awDepartment,clpDepartment,matterhornDepartment,populateDepartments,spreadProducts,loadMatterhornPhotoReferences,matterhornPhotos,orderAw};
+  window.corvianePilotPresentation = {gallery,card,quickPurchase,awFrenchProducts,awFrenchDetails,awVariant,groupAwVariants,awVariantSelect,awVariantCard,awPhotos,awDepartment,clpDepartment,matterhornDepartment,populateDepartments,spreadProducts,loadMatterhornPhotoReferences,matterhornPhotos,orderAw};
   for (const container of document.querySelectorAll('.photos[data-gallery]')) {
     const urls = Array.from(container.querySelectorAll('img'), image => image.getAttribute('src'));
     gallery(container, urls, document.querySelector('h1').textContent);
