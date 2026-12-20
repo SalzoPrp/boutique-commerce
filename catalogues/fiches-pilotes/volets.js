@@ -2,7 +2,8 @@
   function replaceSelect(select) {
     if (select.multiple || select.size > 1 || select.classList.contains('corviane-native-control')) return;
     const label = select.labels?.[0];
-    const labelText = select.getAttribute('aria-label') || label?.textContent.trim() || 'Choisir une option';
+    const labelText = select.getAttribute('aria-label') || (label && [...label.childNodes]
+      .filter(node => node !== select).map(node => node.textContent).join('').trim()) || 'Choisir une option';
     const control = document.createElement('details');
     control.className = 'corviane-select';
     const trigger = document.createElement('summary');
@@ -116,7 +117,7 @@
       if (event.relatedTarget && !control.contains(event.relatedTarget)) close();
     });
     label?.addEventListener('click',event => {
-      if (event.target !== label && event.target.closest('a,button,input')) return;
+      if (event.target !== label && event.target.closest('a,button,input,summary,.corviane-select')) return;
       if (!select.disabled && !select.hidden) {
         event.preventDefault();
         trigger.focus();
@@ -143,6 +144,15 @@
 
   function init() {
     document.querySelectorAll('main select, #checkoutForm select').forEach(replaceSelect);
+    const dynamicRoot = document.querySelector('[data-corviane-dynamic-selects]');
+    if (!dynamicRoot) return;
+    new MutationObserver(records => {
+      for (const record of records) for (const node of record.addedNodes) {
+        if (node.nodeType !== Node.ELEMENT_NODE) continue;
+        if (node.matches('select')) replaceSelect(node);
+        node.querySelectorAll('select').forEach(replaceSelect);
+      }
+    }).observe(dynamicRoot,{childList:true,subtree:true});
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',init,{once:true});
   else init();

@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="../loupe-photo.css?v=tactile">
 <script src="../loupe-photo.js?v=tactile-jardin" defer></script>
 <script src="page.js?v=loupe-tactile" defer></script>
-<link rel="stylesheet" href="../fiches-pilotes/product-link.css"><script src="../navigation-catalogue.js" defer data-grid="#products" data-menus="#categories" data-page-buttons="#prev-page, #next-page" data-search-form=""></script><link rel="stylesheet" href="../volets-survol.css"></head>
+<link rel="stylesheet" href="../fiches-pilotes/product-link.css"><script src="../navigation-catalogue.js" defer data-grid="#products" data-menus="#categories" data-page-buttons="#prev-page, #next-page" data-search-form=""></script><link rel="stylesheet" href="../volets-survol.css"><link rel="stylesheet" href="../fiches-pilotes/volets.css"><script src="../fiches-pilotes/volets.js?v=controle-general" defer></script></head>
 <body>
 <header>
 <nav class="catalogue-return" aria-label="Retour">
@@ -43,7 +43,7 @@
 <label>Trier <select id="sort"><option value="">Ordre du catalogue</option><option value="asc">Prix croissant</option><option value="desc">Prix décroissant</option></select></label><label>Disponibilité <span><input id="stock" type="checkbox" style="width:auto"> En stock uniquement</span></label>
 </div>
 <p class="count" id="results" role="status">Aucun article dans le catalogue.</p>
-<div id="products" class="grid"></div>
+<div id="products" data-corviane-dynamic-selects class="grid"></div>
 <nav id="pagination" class="pagination" aria-label="Pages du catalogue" hidden>
 <button type="button" id="prev-page">Précédent</button>
 <span id="page-number" aria-live="polite"></span>
