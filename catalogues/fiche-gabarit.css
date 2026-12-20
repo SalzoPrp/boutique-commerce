@@ -1,0 +1,37 @@
+/* Présentation des fiches Mode de Lux et Électronique, alignée sur fiche.css. */
+.detail-layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 1.15rem;
+}
+.detail-layout > section { min-width: 0; }
+.detail-layout .detail-title {
+  display: block;
+  margin: 0 0 .8rem;
+  font: 700 clamp(1.8rem, 4vw, 2.6rem)/1.15 Arial, sans-serif;
+}
+.detail-layout .detail-title::before, .detail-layout .detail-title::after { display: none; }
+.detail-layout .card-text p { overflow-wrap: anywhere; white-space: pre-line; }
+.detail-layout .photos .photo-zoom { width: 100%; }
+.detail-layout .photo-zoom img { width: 100%; aspect-ratio: 1; height: auto; object-fit: contain; background: #f5f5f5; }
+.detail-layout .actions { display: flex; align-items: center; flex-wrap: wrap; gap: .7rem; margin-top: .7rem; }
+.detail-layout .actions :is(button,a) {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: .5rem .7rem; border: 1px solid #efb13e; border-radius: 5px;
+  background: #efb13e; color: #080808; font-weight: 700; text-decoration: none; cursor: pointer;
+}
+.detail-layout .actions :is(button,a):hover:not(:disabled) { background: #f4c466; border-color: #f4c466; }
+.detail-layout .actions button:disabled { opacity: .55; cursor: default; }
+.detail-layout .description-panel {
+  margin: 1.35rem 0 0; padding: clamp(1rem, 3vw, 1.65rem);
+  border: 1px solid #a87a31; border-top-width: 3px; border-radius: .55rem;
+  background: #fcf8ef; overflow-wrap: anywhere;
+}
+.detail-layout .description-panel h2 {
+  margin: 0; padding-bottom: .65rem; border-bottom: 1px solid #dbc297;
+  color: #754f16; font: 600 clamp(1.25rem, 3vw, 1.5rem)/1.25 Georgia, serif;
+}
+.detail-layout .description-panel p { margin: .85rem 0 0; line-height: 1.65; }
+.detail-layout .description-panel section:not([hidden]) { margin-top: 1.3rem; }
+@media (max-width: 55rem) { .detail-layout { grid-template-columns: 1fr; } }

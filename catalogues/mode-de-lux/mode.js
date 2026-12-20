@@ -665,9 +665,11 @@ if (linkedCatalogue) {
   home.href = '../../index.html';
   byId('catalogues-prives').hidden = false;
   byId('panier-commun').hidden = false;
-  byId('panier-commun').addEventListener('click',()=>{
-    try { localStorage.setItem('corviane_clp_country', country.value); } catch {}
-  });
+  for(const id of ['panier-commun','fiche-panier-commun']){
+    byId(id)?.addEventListener('click',()=>{
+      try { localStorage.setItem('corviane_clp_country', country.value); } catch {}
+    });
+  }
 }
 byId('page-precedente').addEventListener('click', () => {
   if (document.referrer && new URL(document.referrer).origin === location.origin) history.back();

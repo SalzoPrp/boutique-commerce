@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>CORVIANE — Électronique</title>
 <link rel="stylesheet" href="../fiches-pilotes/volets.css">
+<link rel="stylesheet" href="../fiche-gabarit.css">
 <script src="../fiches-pilotes/volets.js" defer></script>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#171410;background:#fff;font:1rem/1.5 system-ui,sans-serif}header{background:#090909;color:#f4c466;border-bottom:3px solid #efb13e;padding:1.35rem max(1rem,calc((100vw - 1200px)/2));font:1.65rem Georgia,serif}main{max-width:1200px;margin:auto;padding:1rem}h1{margin:.5rem 0}h2{font-size:1.06rem;margin:.5rem 0}.notice{background:#fff8e6;border-left:4px solid #efb13e;padding:.65rem 1rem}.filters,.controls{display:flex;gap:.7rem;align-items:end;flex-wrap:wrap}label{display:grid;gap:.2rem}input,select,button{font:inherit;padding:.45rem .7rem;border:1px solid #ad883f;border-radius:.35rem}button{background:#efb13e;color:#171410;font-weight:650;cursor:pointer}button:hover,select:hover{background:#fff2d7}button:disabled{opacity:.55;cursor:default}:focus-visible{outline:2px solid #986300;outline-offset:2px}#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:1rem}article{border:1px solid #e4dccf;border-radius:.5rem;padding:.85rem;min-width:0}figure{position:relative;overflow:hidden;height:210px;margin:0}img{width:100%;height:100%;object-fit:contain;display:block}.gallery{justify-content:center;align-items:center;margin-top:.35rem}.price{font-weight:bold;font-size:1.2rem}details{margin:.5rem 0}summary{cursor:pointer;color:#614917;font-weight:650}.desc{white-space:pre-line;overflow-wrap:anywhere}.controls{margin:.7rem 0;align-items:center}small{display:block;color:#554b3d}
@@ -82,6 +83,10 @@
  .catalogue-return{display:flex;flex-wrap:wrap;justify-content:center;gap:1rem;margin:0 0 .85rem;font:700 1rem/1.35 Arial,sans-serif;letter-spacing:normal}
 .catalogue-return a{color:inherit;text-decoration:none}
 .catalogue-return a:is(:hover,:focus-visible){text-decoration:underline}
+#grid.product-detail-grid{display:block}
+#grid .detail-layout{padding:0;border:0;background:transparent}
+#grid .detail-layout .gallery{justify-content:center}
+#grid .detail-layout .description-panel summary{cursor:pointer;color:#754f16;font:600 1.25rem Georgia,serif}
 </style><header class="catalogue-brand"><nav class="catalogue-return" aria-label="Retour"><a class="home-link" data-catalogue-back href="../../index.html">← Page précédente</a><a class="home-link" href="../../index.html">← Accueil</a></nav><a href="../../index.html" style="color:inherit;text-decoration:none" aria-label="Retour à l’accueil CORVIANE">CORVIANE</a></header><p class="offer"><strong>10 % de remise</strong> dès 299 € TTC d’achat, hors livraison</p><main><h1 class="catalogue-title">Électronique</h1>
 <nav class="catalogue-links" aria-label="Catalogues"><a href="../mode-de-lux/index.html">Mode de Lux</a><a href="../Catalogue_CORVIANE_FR.html#rayons">Mode &amp; chaussures</a><a href="../catalogue-aw/boutique.html#catalogue-filters">Maison, bien-être &amp; cadeaux</a><a href="../jardin-maison-deco/index.html">Jardin, maison &amp; déco</a><a href="../fiches-pilotes/index.html?catalogue=lean">Jeux et jouets</a><a href="./" aria-current="page">Électronique</a></nav>
 <nav id="category-nav" class="catalogue-nav" aria-label="Rubriques du catalogue"></nav>
@@ -279,20 +284,28 @@ for(const id of ['cart-top','cart-bottom'])byId(id).addEventListener('click',()=
  if(location.hash!=='#panier')returnHash=location.hash;
 });
 function card([id,ean,name,brand,cat,price,qty,available,images,short,desc,condition,source,note]){
- const c=ele('article'), frame=ele('figure'), img=ele('img');img.loading='lazy';magnifiablePhoto(img,frame);
+ const detail=decodeHash()===id;
+ const c=ele('article',undefined,detail?'fiche detail-layout':undefined);
+ const gallery=detail?ele('section',undefined,'photos'):c;
+ const info=detail?ele('section',undefined,'card-text'):c;
+ if(detail){gallery.setAttribute('aria-label','Photos du produit');c.append(gallery,info);}
+ const frame=ele('figure'), img=ele('img');img.loading='lazy';magnifiablePhoto(img,frame);
  const group=ele('div',undefined,'controls gallery'), counter=ele('span');let i=0;
  const show=()=>{img.src=images[i];img.alt=name+' · vue '+(i+1);counter.textContent=(i+1)+' / '+images.length;};
  function arrow(text,label,delta){const b=ele('button',text);b.setAttribute('aria-label',label);b.onclick=()=>{i=(i+delta+images.length)%images.length;show();};return b;}
  if(images.length>1)group.append(arrow('‹','Vue précédente',-1),counter,arrow('›','Vue suivante',1));
- if(images.length){show();c.append(frame,group);}else{c.append(ele("p","Photo à compléter"));}
- c.append(ele('small',[cat,brand,condition].filter(Boolean).join(' · ')),ele('h2',name),ele('p',money.format(salePrice(price)/100)+' TVAC · vente','price'),ele('small',[id,ean].filter(Boolean).join(' · ')));
+ if(images.length){show();gallery.append(frame,group);}else{gallery.append(ele("p","Photo à compléter"));}
+ info.append(ele('small',[cat,brand,condition].filter(Boolean).join(' · ')),
+  ele(detail?'h1':'h2',name,detail?'detail-title':undefined),
+  ele('p',money.format(salePrice(price)/100)+' TVAC · vente','price'),
+  ele('small',[id,ean].filter(Boolean).join(' · ')));
  const weight=weightBySku.get(id);
- if(weight!==undefined)c.append(ele('small','Poids · '+kg.format(weight/1000)));
+ if(weight!==undefined)info.append(ele('small','Poids · '+kg.format(weight/1000)));
  const url=new URL(location.href);url.hash=encodeURIComponent(id);
- const detail=decodeHash()===id;
  if(!detail){const link=ele('a','Voir la fiche','fiche-link');link.href=url.hash;c.append(link);}
+ let description;
  if(short||desc){
-  const details=ele('details');details.open=detail;details.className=detail?'product-description fiche-open':'product-description';
+  const details=ele('details');details.open=detail;details.className=detail?'description-panel':'product-description';
   details.append(ele('summary',note?'Description et informations':translatedDescriptions.has(id)?'Description du fabricant en français':'Description du fabricant (espagnol)'));
   if(note)details.append(ele('small',note));
   const parts=[...new Set([short,desc].filter(Boolean))].map(s=>ele('p',s,'desc'));
@@ -313,7 +326,8 @@ function card([id,ean,name,brand,cat,price,qty,available,images,short,desc,condi
    };
    details.append(translate,state);
   }
-  details.append(...parts);c.append(details);
+  details.append(...parts);description=details;
+  if(!detail)info.append(description);
  }
  const add=ele('button','Ajouter au panier');
  add.type='button';add.dataset.add=id;
@@ -323,7 +337,14 @@ function card([id,ean,name,brand,cat,price,qty,available,images,short,desc,condi
   const notice=byId('cart-notice');notice.textContent='Ajouté au panier';notice.hidden=false;
   clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>{notice.hidden=true;},2000);
  };
- c.append(add);
+ if(detail){
+  const actions=ele('div',undefined,'actions'), review=ele('a','Vérifier ma commande');
+  review.href='../checkout.html';
+  review.addEventListener('click',saveDeliveryCountry);
+  actions.append(add,review);
+  info.append(actions);
+  if(description)info.append(description);
+ }else info.append(add);
  return c;
 }
 function decodeHash(){try{return decodeURIComponent(location.hash.slice(1));}catch{return '';}}
@@ -373,6 +394,7 @@ function render(){
  byId('panier').hidden=!showingBasket;
  byId('cart-bottom').hidden=showingBasket;
  status.hidden=grid.hidden=showingBasket;
+ grid.classList.toggle('product-detail-grid',Boolean(match));
  byId('back').hidden=!match;
  document.querySelector('.filters').hidden=showingBasket||Boolean(match);
  byId('category-nav').hidden=showingBasket||Boolean(match);

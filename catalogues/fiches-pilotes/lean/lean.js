@@ -123,6 +123,9 @@
           'Livraison estimée pour 1 article · ' + quote.carrier + ' · ' + tariffs.money(quote.delivery) + ' TTC';
       };
       tariffs.countryPicker(country,updatePrice);
+      byId('fiche').querySelector('[data-order-review]')?.addEventListener('click',()=>{
+        try { localStorage.setItem('corviane_clp_country',country.value); } catch {}
+      });
       updatePrice();
       byId('destination-lean').hidden = soldOut && !table[ref];
     }).catch(()=>{});

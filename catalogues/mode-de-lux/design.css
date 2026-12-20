@@ -83,7 +83,6 @@ a{color:inherit}
 #items{margin-top:1.25rem}
 #items article a{display:block;text-decoration:none}
 #items article a:hover h2{text-decoration:underline}
-#fiche{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem;margin-top:1.6rem}
 #fiche h1{justify-content:start;margin-bottom:1rem}
 #fiche h1::before,#fiche h1::after{display:none}
 #fiche select{max-width:22rem}
@@ -96,7 +95,6 @@ a{color:inherit}
 button:disabled{opacity:.55;cursor:default}
 #basket li{margin:.65rem 0}
 #statut{min-height:1.5em}
-@media(max-width:700px){#fiche{grid-template-columns:1fr}}
 #fiche .photo-zoom{position:relative;display:block;width:100%;padding:0;border:0;background:transparent;cursor:auto}
 #zoom{max-width:min(94vw,76rem);max-height:94vh;border:1px solid #efb544;border-radius:.45rem;background:white}
 #zoom::backdrop{background:#080808db}

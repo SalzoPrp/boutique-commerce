@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>Mode de Lux | CORVIANE</title>
-  <link rel="stylesheet" href="design.css?v=alignement-volets">
+  <link rel="stylesheet" href="design.css?v=gabarit-commun">
+  <link rel="stylesheet" href="../fiche-gabarit.css">
   <script defer src="data-0.js?v=bons-plans-20261216"></script>
   <script defer src="data-1.js?v=bons-plans-20261216"></script>
   <script defer src="data-2.js?v=bons-plans-20261216"></script>
@@ -49,28 +50,30 @@
       <p><button id="precedent" type="button">Page précédente</button> <button id="suivant" type="button">Page suivante</button></p>
     </section>
     <p id="retour" hidden><a href="?">← Retour à Mode de Lux</a></p>
-    <section id="fiche" hidden>
-      <div>
+    <section id="fiche" class="fiche detail-layout" hidden>
+      <section class="photos" aria-label="Photos du produit">
         <button id="ouvrir-zoom" class="photo-zoom" type="button" aria-label="Agrandir la photo">
           <img id="photo" class="photo" alt="">
         </button>
         <div id="vues" aria-label="Autres vues"></div>
-      </div>
-      <div>
+      </section>
+      <section class="card-text">
         <p id="identite" class="category"></p>
-        <h1 id="titre"></h1>
+        <h1 id="titre" class="detail-title"></h1>
         <p id="reference"></p>
+        <p id="prix" class="price"></p>
         <div id="coloris"></div>
         <div id="taille-volet"><select id="taille"></select></div>
+        <div class="actions"><button id="ajouter" type="button">Ajouter au panier</button><a id="fiche-panier-commun" href="../checkout.html">Vérifier ma commande</a></div>
         <p id="stock" aria-live="polite"></p>
-        <p id="prix" class="price"></p>
-        <p><button class="action" id="ajouter" type="button">Ajouter au panier</button></p>
         <p>Retours sous 14 jours · Gestion offerte · Port retour à votre charge en cas de rétractation.</p>
         <div id="livraison-retours-fiche"></div>
-        <h2>Description</h2>
-        <p id="texte"></p>
-        <section id="caracteristiques" hidden><h2>Caractéristiques</h2><dl id="details"></dl></section>
-      </div>
+        <section class="description-panel" aria-labelledby="titre-description">
+          <h2 id="titre-description">Description du fabricant</h2>
+          <p id="texte"></p>
+          <section id="caracteristiques" hidden><h3>Caractéristiques</h3><dl id="details"></dl></section>
+        </section>
+      </section>
     </section>
         <dialog id="zoom" aria-label="Photo agrandie">
           <form method="dialog"><button class="action">Fermer</button></form>
