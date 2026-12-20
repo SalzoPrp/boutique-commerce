@@ -200,7 +200,10 @@
   window.corvianeBasket = {
     gardenKey,hasGardenSelection,loadGarden,bindGarden,gardenCartRows,awKey,matterhornKey,matterhornHash,saveMatterhorn,updateMatterhorn,bindChanges,quantityRow,catalogueCartRow,
     matterhorn:()=>load('catalogue-matterhorn-index.json'),
-    aw:()=>load('catalogue-aw/liste.json'),
+    aw:()=>load('catalogue-aw/liste.json').then(async products => {
+      const {applyAwPriceUpdates} = await import(new URL('prix-aw-corrections.js', script));
+      return applyAwPriceUpdates(products);
+    }),
     awLines(products){
       const bySku=new Map(products.map(product=>[product.sku,product]));
       try {

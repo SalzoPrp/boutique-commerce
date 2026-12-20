@@ -62,11 +62,11 @@ details img{width:100%;object-fit:contain;aspect-ratio:1}
 .catalogue-nav .volet a{display:block;padding:.65rem .75rem;color:var(--ink);text-decoration:none}
 .catalogue-nav .volet a:hover,.catalogue-nav .volet a:focus-visible{background:#fff2d7}
 .catalogue-nav .volet button{color:var(--ink)}
-.catalogue-nav .volet button:hover,.catalogue-nav .volet button[aria-pressed=true]{background:#fff2d7}
+.catalogue-nav .volet button[aria-pressed=true]{background:#fff2d7}
 @media(max-width:55rem){.catalogue-nav details[open]{flex:0 0 100%}.volet{position:static;transform:none;width:100%}}
 .home-link{display:inline-block;margin-bottom:.8rem;color:#f4c466;font-weight:700;text-decoration:underline;text-underline-offset:.2em}
 
-#checkout-link:not([hidden]), #shop-link, #matterhorn-link, #garden-link {
+#checkout-link:not([hidden]), #shop-link, #matterhorn-link, #garden-link, .basket-catalogue-link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -79,8 +79,8 @@ details img{width:100%;object-fit:contain;aspect-ratio:1}
   font-weight: 700;
   text-decoration: none;
 }
-#checkout-link:hover, #shop-link:hover, #matterhorn-link:hover, #garden-link:hover { background: #232323; }
-#checkout-link:focus-visible, #shop-link:focus-visible, #matterhorn-link:focus-visible, #garden-link:focus-visible {
+#checkout-link:hover, #shop-link:hover, #matterhorn-link:hover, #garden-link:hover, .basket-catalogue-link:hover { background: #232323; }
+#checkout-link:focus-visible, #shop-link:focus-visible, #matterhorn-link:focus-visible, #garden-link:focus-visible, .basket-catalogue-link:focus-visible {
   outline: 2px solid #a66c00;
   outline-offset: 3px;
 }
@@ -90,13 +90,13 @@ details img{width:100%;object-fit:contain;aspect-ratio:1}
 .catalogue-links{display:flex;justify-content:center;flex-wrap:wrap;gap:.45rem;margin:0 auto 1rem}
 .catalogue-links a{padding:.45rem .8rem;border:1px solid #a87a31;border-radius:.3rem;color:#211608;text-decoration:none;font-weight:700}
 .catalogue-links a:hover,.catalogue-links a[aria-current="page"]{background:#080808;color:#f4c466}
-</style><style>.catalogue-return{display:flex;justify-content:center;flex-wrap:wrap;gap:.8rem}.catalogue-return button{border:0;background:transparent;padding:0;font:inherit;font-weight:700;cursor:pointer}.catalogue-return button:disabled{opacity:.55;cursor:default}</style><link rel="preconnect" href="https://media.aiku.io"><link rel="preload" href="liste.json" as="fetch" crossorigin="anonymous"></head>
+</style><style>.catalogue-return{display:flex;justify-content:center;flex-wrap:wrap;gap:.8rem}.catalogue-return button{border:0;background:transparent;padding:0;font:inherit;font-weight:700;cursor:pointer}.catalogue-return button:disabled{opacity:.55;cursor:default}</style><link rel="preconnect" href="https://media.aiku.io"><link rel="preload" href="liste.json" as="fetch" crossorigin="anonymous"><link rel="stylesheet" href="../fiches-pilotes/product-link.css"><script src="../navigation-catalogue.js" defer data-grid="#products" data-menus="#catalogue-filters" data-page-buttons="" data-search-form=""></script><link rel="stylesheet" href="../volets-survol.css"></head>
 <body>
 <header><div class="catalogue-return"><button class="home-link" id="back-link" type="button" disabled>← Page précédente</button><a class="home-link" id="home-link" href="../../index.html">← Accueil</a></div><div class="brand">CORVIANE</div></header>
 <p class="offer" id="offer"><strong>10 % de remise</strong> dès 99 € TVAC d’achat, hors livraison</p>
 <main>
 <h1 data-t="title">Catalogue</h1>
-<nav class="catalogue-links" aria-label="Catalogues fournisseurs"><a href="../Catalogue_CORVIANE_FR.html#rayons">Mode &amp; chaussures</a><a href="boutique.html#catalogue-filters" aria-current="page">Maison, bien-être &amp; cadeaux</a><a href="../jardin-maison-deco/">Jardin, maison &amp; déco</a></nav>
+<nav class="catalogue-links" aria-label="Catalogues fournisseurs"><a href="../mode-de-lux/index.html">Mode de Lux</a><a href="../Catalogue_CORVIANE_FR.html#rayons">Mode &amp; chaussures</a><a href="../catalogue-aw/boutique.html#catalogue-filters" aria-current="page">Maison, bien-être &amp; cadeaux</a><a href="../jardin-maison-deco/index.html">Jardin, maison &amp; déco</a><a href="../fiches-pilotes/index.html?catalogue=lean">Jeux et jouets</a></nav>
 <nav id="catalogue-filters" class="filters catalogue-nav" aria-label="Catégories">
 <button type="button" data-filter="" aria-pressed="true">Tout voir</button>
 <button type="button" data-filter="Pet Accessories" aria-pressed="false">Accessoires pour animaux</button>
@@ -140,7 +140,7 @@ details img{width:100%;object-fit:contain;aspect-ratio:1}
 <div class="tools">
 <label><span data-t="search">Rechercher</span><input id="search" type="search"></label>
 <select id="category" hidden></select>
-<label><span data-t="language">Langue</span><select id="language"><option value="fr">Français</option><option value="nl">Nederlands</option><option value="en">English</option></select></label>
+<label><span data-t="language">Langue</span><select id="language" autocomplete="off"><option value="fr">Français</option><option value="nl">Nederlands</option><option value="en">English</option></select></label>
 </div>
 <p id="status" role="status"></p>
 <div class="grid" id="products"></div>
@@ -153,14 +153,16 @@ details img{width:100%;object-fit:contain;aspect-ratio:1}
 <p id="basket-error" role="status" hidden></p>
 <div class="basket-links">
 <a id="checkout-link" href="../checkout.html" hidden></a>
+<a class="basket-catalogue-link" href="../mode-de-lux/index.html">Mode de Lux</a>
 <a id="matterhorn-link" href="../Catalogue_CORVIANE_FR.html">Mode &amp; chaussures</a>
 <a id="garden-link" href="../jardin-maison-deco/">Jardin, maison &amp; déco</a>
+<a id="toys-link" class="basket-catalogue-link" href="../fiches-pilotes/index.html?catalogue=lean">Jeux et jouets</a>
 <a id="shop-link" href="../../index.html"></a>
 </div>
 </section>
 </main>
 <script defer src="../../basket-notice.js"></script>
-<script src="../panier-matterhorn.js"></script><script src="../panier-commun.js"></script>
+<script src="../fiches-pilotes/presentation.js"></script><script src="../panier-matterhorn.js"></script><script src="../panier-commun.js"></script>
 
 
 <script>
@@ -169,7 +171,7 @@ function belgianQuote(lines) {
   const subtotal = lines.reduce((total, line) => total + line.product.cents * line.quantity, 0);
   const grams = lines.reduce((total, line) => total + line.product.grams * line.quantity, 0);
   const purchase = lines.reduce(
-    (total, line) => total + Math.round(((line.product.shippingReferenceCents ?? line.product.cents) - 100) / 1.573) * line.quantity, 0
+    (total, line) => total + Math.round((line.product.cents - 100) / 1.573) * line.quantity, 0
   );
   if (lines.length === 0) return { subtotal: 0, shipping: 0, surcharge: 0, total: 0 };
   const band = [[1000, 600], [2000, 630], [3000, 1070], [30000, 1100]]
@@ -251,7 +253,10 @@ let clothingGroup = '';
 const pageSize = 24;
 let limit = pageSize;
 let failed = false;
+find('language').value = 'fr';
 const lang = () => find('language').value;
+const frenchNames = new Map();
+const displayName = product => lang() === 'fr' ? frenchNames.get(product.sku) ?? product.name : product.name;
 const t = key => labels[lang()][keys.indexOf(key)];
 const euro = cents => new Intl.NumberFormat(lang(), { style: 'currency', currency: 'EUR' }).format(cents / 100);
 
@@ -289,7 +294,7 @@ function renderBasket() {
   for(const {product,quantity} of lines){
     const max=Math.min(99,product.stock);
     corvianeBasket.catalogueCartRow(awItems,{
-      name:product.name,reference:product.sku,price:product.cents,quantity,max,lang:lang(),
+      name:displayName(product),reference:product.sku,price:product.cents,quantity,max,lang:lang(),
       change:delta=>{
         const next=quantity+delta;
         if(next>max||next<0)return;
@@ -379,7 +384,7 @@ function render() {
   const shown = products.filter(product =>
     (category ? displayCategory(product) === category : displayCategory(product) !== 'Clothing') &&
     (category !== 'Clothing' || ((!clothingGroup || clothingGroups[product.sku] === clothingGroup) && matchesClothingStyle(product))) &&
-    `${product.name} ${product.sku}`.toLowerCase().includes(query));
+    `${displayName(product)} ${product.name} ${product.sku}`.toLowerCase().includes(query));
   if (category === 'Fragrance') {
     const families = new Map();
     const oils = [];
@@ -434,12 +439,12 @@ function render() {
       photo.decoding = 'async';
       if (position < 4) photo.fetchPriority = 'high';
       photo.src = sources[index];
-      photo.alt = product.name;
+      photo.alt = displayName(product);
       card.append(magnifiablePhoto(photo));
     }
     const details = node('details');
-    details.lang = 'en';
-    details.append(node('summary', product.name));
+    details.lang = lang() === 'fr' ? 'fr' : 'en';
+    details.append(node('summary', displayName(product)));
     details.addEventListener('toggle', async () => {
       if (!details.open || details.dataset.gallery) return;
       details.dataset.gallery = 'loading';
@@ -447,17 +452,19 @@ function render() {
       details.append(waiting);
       try {
         const detail = await getDetails(product);
+        const description = lang() === 'fr' ? await window.corvianePilotPresentation.awFrenchDetails(product) : [detail.description, detail.materials, detail.dimensions];
+        const [text, materials, dimensions] = description ?? [];
         waiting.remove();
-        if (detail.description.trim()) details.append(node('p', detail.description));
+        if (text?.trim()) details.append(node('p', text));
         const detailLabels = {
           fr:['Matière / ingrédients','Dimensions'],nl:['Materiaal / ingrediënten','Afmetingen'],
           en:['Material / ingredients','Dimensions']
         }[lang()];
-        if (detail.materials) details.append(node('p', detailLabels[0]+' : '+detail.materials));
-        if (detail.dimensions) details.append(node('p', detailLabels[1]+' : '+detail.dimensions));
+        if (materials) details.append(node('p', detailLabels[0]+' : '+materials));
+        if (dimensions) details.append(node('p', detailLabels[1]+' : '+dimensions));
         for (const url of detail.photos.slice(1)) {
           const image = node('img');
-          image.alt = product.name;
+          image.alt = displayName(product);
           image.loading = 'lazy';
           image.src = url;
           details.append(magnifiablePhoto(image));
@@ -498,11 +505,15 @@ function render() {
     content.className = 'card-text';
     const caption = node('p', (lang() === 'fr' ? featuredLabels.get(cardCategory) : undefined) ?? categoryNames[cardCategory]?.[['fr','nl'].indexOf(lang())] ?? cardCategory);
     caption.className = 'category';
-    const name = node('h2', product.name);
-    name.lang = 'en';
+    const name = node('h2', displayName(product));
+    name.lang = lang() === 'fr' && frenchNames.has(product.sku) ? 'fr' : 'en';
     const price = node('p', euro(product.cents));
     price.className = 'price';
     price.append(' ', node('small', lang() === 'en' ? 'incl. VAT' : lang() === 'nl' ? 'incl. btw' : 'TVAC'));
+    const link = node('a', 'Voir le produit');
+    link.className = 'private-product-link';
+    link.href = '../fiches-pilotes/aw/?' + new URLSearchParams({reference:product.sku});
+    content.append(link);
     content.append(caption, name, price, node('p', product.sku), details, add);
     if (product.units > 1) price.append(' ', node('small', '× ' + product.units));
     card.append(content);
@@ -519,6 +530,7 @@ function localize() {
     fr: 'Vérifier ma commande', nl: 'Controleer mijn bestelling', en: 'Review my order'
   }[lang()];
   find('matterhorn-link').textContent = {fr:'Mode & chaussures',nl:'Mode & schoenen',en:'Fashion & shoes'}[lang()];
+  find('toys-link').textContent = {fr:'Jeux et jouets',nl:'Spellen & speelgoed',en:'Games & toys'}[lang()];
   find('shop-link').textContent = {
     fr: 'Retour à la boutique', nl: 'Terug naar de winkel', en: 'Back to the shop'
   }[lang()];
@@ -709,9 +721,9 @@ corvianeBasket.matterhorn().then(rows=>{
   renderBasket();
 });
 try {
-  const response = await fetch('liste.json');
-  if (!response.ok) throw Error();
-  products = await response.json();
+  products = await window.corvianeBasket.aw();
+  const translated = await window.corvianePilotPresentation.awFrenchProducts(products).catch(() => []);
+  for (const product of translated) frenchNames.set(product.sku, product.name);
   const productBySku = new Map(products.map(product => [product.sku, product]));
   products = [...Array.from(featured.keys(), sku => productBySku.get(sku)).filter(Boolean),
     ...products.filter(product => !featured.has(product.sku))];

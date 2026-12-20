@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Les catalogues | CORVIANE</title>
+<link rel="stylesheet" href="fiche.css"><link rel="stylesheet" href="../loupe-photo.css"><link rel="stylesheet" href="volets.css">
+<style>
+.toy-shipping-note{margin:0 0 1rem;padding:.75rem 1rem;border:1px solid #a87a31;border-left:.3rem solid var(--gold);border-radius:.3rem;background:#fff8e6;color:#211608}
+.toy-shipping-note strong{display:block;margin-bottom:.2rem}
+.catalogue-filters,.catalogue-options{display:flex;justify-content:center;flex-wrap:wrap;gap:.45rem}
+.catalogue-filters{margin:0 auto .45rem}
+.catalogue-filters button,#liens-rayons button{background:#fff;color:#211608;border:1px solid #a87a31;border-radius:.3rem;min-height:44px;padding:.45rem .8rem;font-weight:700;cursor:pointer}
+.catalogue-filters button:hover,#liens-rayons button:hover,.catalogue-filters button[aria-pressed=true],#liens-rayons button[aria-pressed=true]{background:var(--black);color:#f4c466}
+#rayons-visibles{margin:0 auto 1rem}
+#categories-rayon{background:var(--black);border-bottom:1px solid var(--gold);margin:1rem 0 1.3rem}
+#liens-categories,#familles-jouets,#liens-ages{gap:0}
+#categories-rayon{position:relative}
+#liens-ages:not([hidden]),#liens-tamagotchis:not([hidden]){border-top:1px solid #ffffff30}
+#familles-jouets button[aria-expanded]::after{content:"";display:inline-block;margin-left:.45em;vertical-align:middle;border:.23em solid transparent;border-top:.33em solid var(--gold);border-bottom:0}
+#familles-jouets button[aria-expanded="true"]::after{transform:rotate(180deg)}
+#categories-rayon #liens-categories.volet-famille{position:absolute;z-index:5;left:var(--volet-left,50%);transform:translateX(-50%);width:min(19rem,100%);max-height:55vh;overflow:auto;background:#fff;box-shadow:0 4px 14px #0003}
+#categories-rayon #liens-categories.volet-famille button{width:100%;text-align:left;color:#211608}
+#categories-rayon #liens-categories.volet-famille button[aria-pressed=true]{background:#fff2d7;color:#211608}
+#categories-rayon #liens-categories.volet-famille button:focus-visible{outline-color:#80530a}
+@media(max-width:55rem){
+  #categories-rayon #liens-categories.volet-famille{position:static;transform:none;width:100%;box-shadow:none}
+}
+#categories-rayon .catalogue-options button{background:transparent;color:#fff;border:0;border-radius:0;min-height:44px;padding:.65rem .75rem;cursor:pointer}
+#categories-rayon .catalogue-options button:hover,#categories-rayon .catalogue-options button[aria-pressed=true]{color:var(--gold)}
+#categories-rayon .catalogue-options button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+#categories-rayon .catalogue-options button:disabled{opacity:.5;cursor:default}
+.catalogue-header{margin-bottom:1rem}.catalogue-header label{flex:none}.catalogue-header input{flex:1 1 15rem;width:auto}
+@media(min-width:640px){.catalogue-header{display:grid;grid-template-columns:minmax(0,1fr) auto;max-width:42rem}.catalogue-header label{grid-column:1 / -1}.catalogue-header input{width:100%}}
+.liste-nav{margin-top:1.2rem}
+#resultats[data-rayon="École &amp; Bureau"] article{isolation:isolate;overflow:clip}
+#resultats[data-rayon="École &amp; Bureau"] .photo-zoom{isolation:isolate;overflow:clip}
+
+nav[aria-label="Catalogues fournisseurs"].catalogue-links{display:flex;justify-content:center;flex-wrap:wrap;gap:.45rem;margin:0 auto 1rem}
+nav[aria-label="Catalogues fournisseurs"].catalogue-links a{padding:.45rem .8rem;border:1px solid #a87a31;border-radius:.3rem;color:#211608;text-decoration:none;font-weight:700}
+nav[aria-label="Catalogues fournisseurs"].catalogue-links a:hover,nav[aria-label="Catalogues fournisseurs"].catalogue-links a[aria-current="page"]{background:#080808;color:#f4c466}
+.catalogue-links .order-review{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.65rem 1rem;background:#efb13e;color:#211c17;border:1px solid #aa8542;border-radius:6px;box-shadow:0 2px 6px #211c1726;font-weight:600;text-decoration:none}
+.catalogue-links .order-review:hover{background:#f4c466;border-color:#aa8542}
+.catalogue-links .order-review:focus-visible{outline:2px solid #a87a31;outline-offset:3px}
+#sous-rayons-lean label,#sous-rayons-lean select,#sous-rayons-lean .corviane-select summary,#sous-rayons-lean .corviane-select__option,#rayons-aw label,#rayons-aw select,#rayons-aw .corviane-select summary,#rayons-aw .corviane-select__options .corviane-select__option,#recherche label,#recherche input,#recherche + p{color:#754f16}
+</style>
+<script src="../navigation-catalogue.js" defer data-grid="#resultats" data-menus="#categories-rayon, #liens-rayons, .catalogue-filters" data-page-buttons="#precedent, #suivant" data-search-form="#recherche"></script></head><body>
+<header><div class="catalogue-return"><a class="home-link" href="../../index.html">← Accueil</a></div><div class="brand"><a href="../../index.html">CORVIANE</a></div></header>
+<main>
+<nav class="catalogue-links" aria-label="Panier"><a class="order-review" href="panier.html">Vérifier ma commande</a></nav>
+<h1 id="titre-catalogues" tabindex="-1">Catalogue</h1>
+<nav class="catalogue-links" aria-label="Catalogues fournisseurs"><a href="../mode-de-lux/index.html">Mode de Lux</a><a href="../Catalogue_CORVIANE_FR.html#rayons">Mode &amp; chaussures</a><a href="../catalogue-aw/boutique.html#catalogue-filters">Maison, bien-être &amp; cadeaux</a><a href="../jardin-maison-deco/index.html">Jardin, maison &amp; déco</a><a href="../fiches-pilotes/index.html?catalogue=lean" aria-current="page">Jeux et jouets</a></nav>
+<div class="tools catalogue-filters" role="group" aria-label="Catalogues">
+<button type="button" data-catalogue="all" aria-pressed="true">Tous</button>
+<button type="button" data-catalogue="all" data-rayon="Maison &amp; Déco" aria-pressed="false">Maison &amp; Déco</button>
+<button type="button" data-catalogue="all" data-rayon="Bien-être &amp; Beauté" aria-pressed="false">Bien-être &amp; Beauté</button>
+<button type="button" data-catalogue="all" data-rayon="Mode &amp; Accessoires" aria-pressed="false">Mode &amp; Accessoires</button>
+<button type="button" data-catalogue="lean" aria-pressed="false">Jeux et jouets</button>
+<button type="button" data-catalogue="all" data-rayon="École &amp; Bureau" aria-pressed="false">École &amp; Bureau</button>
+<button type="button" data-catalogue="all" data-rayon="Véhicules électriques et pièces" aria-pressed="false">Véhicules électriques</button>
+<button type="button" data-catalogue="all" data-rayon="Jardin &amp; Extérieur" aria-pressed="false">Jardin &amp; Extérieur</button>
+<button type="button" data-catalogue="all" data-rayon="Sport &amp; Loisirs" aria-pressed="false">Sport &amp; Loisirs</button>
+<button type="button" data-catalogue="all" data-rayon="Idées cadeaux" aria-pressed="false">Idées cadeaux</button>
+<button type="button" data-catalogue="all" data-rayon="Auto &amp; Moto" aria-pressed="false">Auto &amp; Moto</button>
+</div>
+<div id="rayons-visibles" class="catalogue-options" role="group" aria-label="Rayons" hidden>
+<div id="liens-rayons" class="catalogue-options"></div>
+</div>
+<div id="rayons-aw" class="tools" hidden><label for="rayon-aw">Rayon</label><select id="rayon-aw"><option value="">Tous les rayons</option></select></div>
+<div id="sous-rayons-lean" class="tools" hidden><label for="sous-rayon-lean">Catégorie</label><select id="sous-rayon-lean"><option value="">Tous</option></select></div>
+<nav id="categories-rayon" aria-label="Catégories du rayon" hidden>
+<div id="familles-jouets" class="catalogue-options" role="group" aria-label="Familles de jouets" hidden></div>
+<div id="liens-categories" class="catalogue-options" role="group" aria-label="Catégories"></div>
+<div id="liens-tamagotchis" class="catalogue-options" role="group" aria-label="Type de Tamagotchi" hidden></div>
+<div id="liens-ages" class="catalogue-options" role="group" aria-label="Âge de départ recommandé" hidden></div>
+</nav>
+<div id="ages-jouets" class="tools" hidden><label for="age-jouet">Âge de départ recommandé</label><select id="age-jouet" data-reapply>
+<option value="">Tous les âges</option>
+<option value="0">Avant 3 ans</option>
+<option value="36">De 3 à 5 ans</option>
+<option value="72">De 6 à 8 ans</option>
+<option value="108">De 9 à 13 ans</option>
+<option value="168">14 ans et plus</option>
+<option value="unknown">Âge non renseigné</option>
+</select></div>
+<form id="recherche" class="tools catalogue-header"><label for="q">Nom ou référence</label><input id="q" name="q" type="search"><button>Rechercher</button></form>
+<div class="tools" id="destination-lean" hidden><label for="pays-lean">Pays de livraison Lean Toys</label><select id="pays-lean"></select></div>
+<p id="mention-prix">Prix TTC, hors frais de livraison.</p>
+<p id="livraison-jouets" class="toy-shipping-note" hidden>
+<strong>Achetez malin, regroupez vos jouets !</strong>
+Plusieurs jouets dans le même panier, un seul calcul des frais de livraison. Le montant dépend du poids total et s’affiche dans le panier.
+</p>
+<p id="compte" role="status" tabindex="-1" style="color:#754f16">Chargement des catalogues…</p>
+<ul class="listing grid" id="resultats"></ul>
+<div class="actions liste-nav"><button id="precedent" type="button" disabled>Page précédente</button><button id="suivant" type="button" disabled>Page suivante</button></div>
+</main><script src="../panier-matterhorn.js" defer></script><script src="../panier-commun.js" defer></script>
+<script src="../loupe-photo.js" defer></script><script src="presentation.js" defer></script><script src="disponibilite-lean.js" defer></script><script src="catalogues.js" defer></script><script src="volets.js" defer></script></body></html>

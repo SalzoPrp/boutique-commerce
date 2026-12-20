@@ -1,0 +1,24 @@
+/* Le pointeur met en évidence un seul choix dans le volet qu’il parcourt. */
+@media (hover: hover) {
+  :is(.volet, .option-liste, .volet-famille) { --fond-choix-au-repos: #fff; --texte-choix-au-repos: #332610; }
+  .marques-menu .volet { --fond-choix-au-repos: #080808; --texte-choix-au-repos: #f4c466; }
+  .corviane-select__options { --fond-choix-au-repos: transparent; --texte-choix-au-repos: var(--volet-text); }
+
+  :is(.volet, .option-liste, .volet-famille, .corviane-select__options):has(> :is(button:enabled,a[href]):hover, > li > :is(button:enabled,a[href]):hover)
+    > button[aria-pressed=true]:not(:hover),
+  :is(.volet, .option-liste, .volet-famille, .corviane-select__options):has(> :is(button:enabled,a[href]):hover, > li > :is(button:enabled,a[href]):hover)
+    > li > button[aria-pressed=true]:not(:hover) {
+    background: var(--fond-choix-au-repos) !important;
+    color: var(--texte-choix-au-repos) !important;
+  }
+
+  :is(.volet, .option-liste, .volet-famille, .corviane-select__options)
+    > :is(button:enabled, a[href]):hover,
+  :is(.volet, .option-liste, .volet-famille, .corviane-select__options)
+    > li > :is(button:enabled, a[href]):hover,
+  :is(#rayons, #catalogue-filters, #categories, .option-volet, .corviane-select)
+    summary:hover:not([aria-disabled=true]) {
+    background: #fff2d7 !important;
+    color: #332610 !important;
+  }
+}

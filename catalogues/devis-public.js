@@ -1,3 +1,4 @@
+import {applyAwPriceUpdates} from './prix-aw-corrections.js';
 import {quoteBasket, standardVat} from './tva-panier.js';
 const read = async path => {
   const response = await fetch(new URL(path, import.meta.url));
@@ -9,7 +10,7 @@ const [awData, matterhornData, matterhornPrices] = await Promise.all([
   read('catalogue-matterhorn-index.json').then(JSON.parse),
   read('prix-matterhorn-pays.json').then(JSON.parse)
 ]);
-const awBySku = new Map(awData.map(product => [product.sku, product]));
+const awBySku = new Map(applyAwPriceUpdates(awData).map(product => [product.sku, product]));
 const matterhornById = new Map(matterhornData.map(row => [row[0], row]));
 const validQuantity = value => Number.isSafeInteger(value) && value >= 1 && value <= 99;
 

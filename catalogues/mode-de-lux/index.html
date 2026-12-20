@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Mode de Lux | CORVIANE</title>
+  <link rel="stylesheet" href="design.css?v=alignement-volets">
+  <script defer src="data-0.js?v=bons-plans-20261216"></script>
+  <script defer src="data-1.js?v=bons-plans-20261216"></script>
+  <script defer src="data-2.js?v=bons-plans-20261216"></script>
+  <script defer src="data-3.js?v=bons-plans-20261216"></script>
+  <script defer src="data-4.js?v=bons-plans-20261216"></script>
+  <script defer src="data-5.js?v=bons-plans-20261216"></script>
+  <script defer src="catalogue.js"></script>
+  <script defer src="poids-mode.js"></script>
+  <script defer src="panier-mode.js?v=bons-plans-20261216"></script>
+  <script defer src="mode.js?v=liens-catalogues-20261216"></script>
+<script src="../pagination-corviane.js"></script><script src="../navigation-catalogue.js" defer data-grid="#items" data-menus="#rayons" data-page-buttons="#precedent, #suivant" data-search-form=""></script><link rel="stylesheet" href="../volets-survol.css"></head>
+<body>
+  <header>
+    <div class="catalogue-return"><button id="page-precedente" type="button">← Page précédente</button><a id="accueil" href="?">← Accueil</a></div>
+    <div class="brand">CORVIANE</div>
+    <small>Catalogue · Prix TVAC hors livraison</small>
+  </header>
+  <p class="offer"><strong>10 % de remise</strong> dès 99 € TTC d’achat, hors livraison</p>
+  <main>
+    <div id="pays-volet" class="country-choice">
+      <select id="pays">
+        <option value="BE">Belgique</option><option value="FR">France</option><option value="DE">Allemagne</option>
+        <option value="NL">Pays-Bas</option><option value="LU">Luxembourg</option>
+      </select>
+    </div>
+    <section id="catalogue">
+      <h1>Mode de Lux</h1>
+      <nav id="catalogues-prives" class="catalogue-links" aria-label="Catalogues" hidden>
+        <a href="?" aria-current="page">Mode de Lux</a>
+        <a href="../Catalogue_CORVIANE_FR.html">Mode &amp; chaussures</a>
+        <a href="../catalogue-aw/boutique.html">Maison, bien-être &amp; cadeaux</a>
+        <a href="../jardin-maison-deco/index.html">Jardin, maison &amp; déco</a>
+        <a href="../fiches-pilotes/index.html?catalogue=lean">Jeux et jouets</a>
+      </nav>
+      <nav class="catalogue-nav" aria-label="Rayons" id="rayons"></nav>
+      <div class="tools">
+        <label>Rechercher<input id="recherche" type="search" placeholder="Marque, type d’article ou référence"></label>
+      </div>
+      <p id="resultats" aria-live="polite"></p>
+      <div id="items" class="grid"></div>
+      <p><button id="precedent" type="button">Page précédente</button> <button id="suivant" type="button">Page suivante</button></p>
+    </section>
+    <p id="retour" hidden><a href="?">← Retour à Mode de Lux</a></p>
+    <section id="fiche" hidden>
+      <div>
+        <button id="ouvrir-zoom" class="photo-zoom" type="button" aria-label="Agrandir la photo">
+          <img id="photo" class="photo" alt="">
+        </button>
+        <div id="vues" aria-label="Autres vues"></div>
+      </div>
+      <div>
+        <p id="identite" class="category"></p>
+        <h1 id="titre"></h1>
+        <p id="reference"></p>
+        <div id="coloris"></div>
+        <div id="taille-volet"><select id="taille"></select></div>
+        <p id="stock" aria-live="polite"></p>
+        <p id="prix" class="price"></p>
+        <p><button class="action" id="ajouter" type="button">Ajouter au panier</button></p>
+        <p>Retours sous 14 jours · Gestion offerte · Port retour à votre charge en cas de rétractation.</p>
+        <div id="livraison-retours-fiche"></div>
+        <h2>Description</h2>
+        <p id="texte"></p>
+        <section id="caracteristiques" hidden><h2>Caractéristiques</h2><dl id="details"></dl></section>
+      </div>
+    </section>
+        <dialog id="zoom" aria-label="Photo agrandie">
+          <form method="dialog"><button class="action">Fermer</button></form>
+          <img id="photo-agrandie" alt="">
+        </dialog>
+    <section id="basket">
+      <h2>Panier d’aperçu</h2>
+      <ul id="lignes"></ul>
+      <p id="totaux" aria-live="polite"></p>
+      <p id="port-mode" aria-live="polite"></p>
+      <p>Retours sous 14 jours · Gestion offerte · Port retour à votre charge en cas de rétractation.</p>
+      <p>Frais de livraison estimés selon le poids de l’export. Le poids volumétrique final reste à confirmer.</p>
+      <a id="panier-commun" class="action" href="../checkout.html" hidden>Vérifier ma commande</a>
+    </section>
+    <details id="retours-mode-de-lux"><summary>Livraison et retours – Mode de Lux</summary><p>Frais de livraison estimés selon le poids de l’export. Le poids volumétrique final reste à confirmer.</p><p>CORVIANE prend en charge les frais de gestion des retours. En cas de rétractation, notamment de changement d’avis ou d’erreur de taille du client, les frais directs de transport retour restent à sa charge. En cas de produit défectueux ou non conforme à la commande, CORVIANE prend intégralement en charge les frais de retour nécessaires.</p><p>Pour exercer votre droit de rétractation, contactez <a href="mailto:retours@corviane.eu">retours@corviane.eu</a> pour recevoir les instructions de retour.</p></details>
+    <p class="category" id="stock-date"></p>
+    <p id="statut" role="status" aria-live="polite"></p>
+  </main>
+</body>
+</html>

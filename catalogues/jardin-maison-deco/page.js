@@ -198,13 +198,12 @@ function showVariant(product,gallery,info) {
   add.disabled = price===null || quantity>=Math.min(product.stock,99);
   info.append(node('p','Réf. '+product.id,'category'),node('h2',product.name));
   if (price===null) info.append(node('p','Indisponible pour ce pays','stock-status'));
-  else info.append(
-    node('p',euros.format(price/100),'price'),
-    node('small','TVAC hors livraison'),
-    node('small','Rétractation : contactez CORVIANE pour organiser votre retour sans frais, hors îles.')
-  );
+  else info.append(node('p',euros.format(price/100),'price'),node('small','TVAC hors livraison'));
   info.append(description(product));
   if (!product.stock) info.append(node('p','Rupture de stock','stock-status'));
+  const link = node('a','Voir le produit','private-product-link');
+  link.href = '../fiches-pilotes/clp/?' + new URLSearchParams({reference:product.id});
+  info.append(link);
   info.append(add);
 }
 
@@ -374,7 +373,6 @@ for (const [id,delta] of [['prev-page',-1],['next-page',1]]) {
   document.getElementById(id).addEventListener('click',()=>{
     page += delta;
     render(false);
-    result.scrollIntoView();
   });
 }
 const savedCountry = corvianeClp.country();
