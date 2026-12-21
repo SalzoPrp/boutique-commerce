@@ -1,4 +1,4 @@
-import * as electronicsBasket from './mediamax/panier.js';
+import * as electronicsBasket from './mediamax/panier.js?v=port-electronique';
 
 export async function extraQuotes(country) {
   const modeBasket = window.corvianeModeBasket;
@@ -22,4 +22,18 @@ export async function extraQuotes(country) {
   }
   const electronics=electronicsBasket.quoteSelection(electronicsBasket.readSelection(localStorage).lines,country);
   return {mode,lean,electronics};
+}
+
+export function totalConfirmed(amounts) {
+  if (amounts.some(amount => !Number.isSafeInteger(amount) || amount < 0)) return null;
+  const total = amounts.reduce((sum, amount) => sum + amount, 0);
+  return Number.isSafeInteger(total) ? total : null;
+}
+
+export function combineQuotes(base, {mode, lean, electronics}) {
+  return {
+    ...base, mode, lean, electronics,
+    subtotal: totalConfirmed([base.subtotal, mode.subtotal, lean.subtotal, electronics.subtotal]),
+    total: totalConfirmed([base.total, mode.total, lean.total, electronics.total])
+  };
 }

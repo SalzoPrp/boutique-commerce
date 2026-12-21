@@ -641,7 +641,7 @@ async function renderCart(){
   };
   try {
     if(modeBasket.hasSelection() || leanBasket.entries().size || localStorage.getItem(electronicsCartKey)){
-      extraCartModule??=import('./catalogues/devis-catalogues.js').catch(error=>{extraCartModule=undefined;throw error;});
+      extraCartModule??=import('./catalogues/devis-catalogues.js?v=port-electronique').catch(error=>{extraCartModule=undefined;throw error;});
       extra=await (await extraCartModule).extraQuotes(country);
     }
   } catch {
@@ -751,7 +751,7 @@ async function renderCart(){
   $('cartTotal').textContent=totals.some(total=>total===null)
     ?'À confirmer':money(totals.reduce((sum,total)=>sum+total,0)/100);
   notice.textContent=awLines.length>=250?'Le panier accepte 250 références AW différentes au maximum.'
-    :electronicRows.length?'Livraison Électronique à confirmer. Voir le récapitulatif.':'Pays : '+cartCountries[country]+'. Total TTC avec remises et frais applicables.';
+    :'Pays : '+cartCountries[country]+'. Total TTC avec remises et frais applicables.';
 }
 window.addEventListener('storage',event=>{
   if([cartCountryKey,electronicsCartKey,modeBasket.key,leanBasket.key,null].includes(event.key))renderCart();

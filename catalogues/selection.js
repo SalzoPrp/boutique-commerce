@@ -1,5 +1,5 @@
 import {calculate} from './devis-public.js';
-import {extraQuotes} from './devis-catalogues.js';
+import {combineQuotes, extraQuotes} from './devis-catalogues.js?v=port-electronique';
 import {standardVat} from './tva-panier.js';
 import * as electronicsBasket from './mediamax/panier.js';
 const $ = id => document.getElementById(id);
@@ -87,9 +87,7 @@ async function refresh() {
       return;
     }
     const base=hasBase?calculate({...basket,garden,country}):emptyBase(country);
-    quote={...base,...extra,
-      subtotal:extra.lean.subtotal===null?null:base.subtotal+extra.mode.subtotal+extra.lean.subtotal+extra.electronics.subtotal,
-      total:[base.total,extra.mode.total,extra.lean.total,extra.electronics.total].some(value=>value===null)?null:base.total+extra.mode.total+extra.lean.total};
+    quote=combineQuotes(base,extra);
   } catch {
     if(version!==refreshVersion) return;
     $('checkoutMessage').textContent = 'Vérifiez les références, les tailles et les quantités du panier.';
@@ -143,8 +141,7 @@ async function refresh() {
   }
   if(quote.electronics.discount) addRow($('livraisons'),'Remise Électronique de 10 %','−'+euros(quote.electronics.discount));
   if(quote.electronics.rows.length){
-    addRow($('livraisons'),'Livraison Électronique','À confirmer');
-    $('checkoutMessage').textContent='Le montant de la livraison Électronique doit être confirmé avant validation.';
+    addRow($('livraisons'),'Livraison Électronique',euros(quote.electronics.delivery));
   }
   $('sousTotal').textContent = quote.subtotal===null?'À confirmer':euros(quote.subtotal);
   $('tauxTVA').textContent = 'TVA comprise · ' + quote.rate + ' %';
