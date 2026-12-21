@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Suivi du paiement | CORVIANE</title>
+<style>
+body{margin:0;background:#f9f4e8;color:#211b13;font:1rem system-ui;line-height:1.55}
+header{background:#0b0b0b;color:#f0bb55;text-align:center;padding:1.5rem;font:2rem Georgia,serif}
+main{width:min(37rem,calc(100% - 5rem));margin:3rem auto;padding:1.5rem;background:white;border:1px solid #eadabb;border-radius:.75rem}
+nav{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.5rem}
+a,button{display:inline-block;background:#efb544;color:#171109;border:1px solid #b98222;padding:.55rem .85rem;border-radius:.45rem;font:inherit;font-weight:650;text-decoration:none}
+button:disabled{opacity:.6}
+</style>
+<script type="module" src="confirmation-commande.js"></script>
+</head>
+<body>
+<header>CORVIANE</header>
+<main>
+<h1>Suivi du paiement</h1>
+<p id="statut" role="status">Vérification de votre paiement en cours…</p>
+<p id="reference" hidden></p>
+<nav aria-label="Navigation">
+<button type="button" id="actualiser" hidden>Actualiser le statut</button>
+<a href="checkout.html" id="panier" hidden>Retour au panier</a>
+<a href="/">Retour à l’accueil</a>
+</nav>
+</main>
+</body>
+</html>

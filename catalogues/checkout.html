@@ -109,7 +109,7 @@ body{background:radial-gradient(ellipse at 85% 0%,#302416 0%,#111 48%,#080808 10
 </div>
 <div class="checkout-field"><label for="pays">Pays de livraison *</label><select id="pays" name="pays" required=""><option value="BE">Belgique</option><option value="FR">France</option><option value="NL">Pays-Bas</option><option value="DE">Allemagne</option><option value="LU">Luxembourg</option></select></div>
 <div class="checkout-field"><label for="livraison">Mode de livraison</label><select id="livraison" name="livraison"><option value="standard">Livraison standard</option></select></div>
-<div class="checkout-payment-info">Paiement en ligne indisponible pour le moment.</div>
+<div class="checkout-payment-info" id="paiement-info">Paiement en ligne indisponible pour le moment.</div>
 <div class="checkout-field"><label class="checkout-consent"><input id="conditions" required="" type="checkbox"/><span>J’ai lu et j’accepte les <a href="#legal-cgv">conditions générales de vente</a> *</span></label></div>
 <button class="checkout-button" disabled="" id="commander" type="submit">Voir le récapitulatif</button>
 <p aria-live="polite" id="checkoutMessage" role="status"></p><div class="checkout-preview" hidden="" id="preview"></div>
@@ -153,7 +153,7 @@ window.addEventListener('hashchange', () => openLegalSection(location.hash));
 openLegalSection(location.hash);
 </script>
 <script src="panier-matterhorn.js"></script>
-<script src="panier-commun.js"></script><script src="mode-de-lux/poids-mode.js"></script><script src="mode-de-lux/panier-mode.js?v=bons-plans-20261216"></script><script src="fiches-pilotes/disponibilite-lean.js"></script><script src="fiches-pilotes/panier-lean.js"></script><script type="module" src="selection.js?v=ports-20261221"></script>
+<script src="panier-commun.js"></script><script src="mode-de-lux/poids-mode.js"></script><script src="mode-de-lux/panier-mode.js?v=bons-plans-20261216"></script><script src="fiches-pilotes/disponibilite-lean.js"></script><script src="fiches-pilotes/panier-lean.js"></script><script type="module" src="selection.js?v=paiement-commun-20261222"></script>
 <script src="/defilement-clavier.js" defer></script>
 <script src="/boutique-hors-ligne.js" defer></script>
 <script src="fiches-pilotes/volets.js" defer></script></body>

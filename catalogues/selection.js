@@ -8,6 +8,10 @@ const form = $('checkoutForm');
 const confirmation = $('preview');
 const deliveryCountry = $('pays');
 const deliveryCountryKey = 'corviane_clp_country';
+const endpoint = 'https://corviane-commandes-production.vercel.app/api/checkout-mixte';
+let paymentAvailable = false;
+let paymentPending = false;
+let paymentAttempt;
 let quote;
 let refreshVersion=0;
 let linkedMatterhorn = location.hash.startsWith('#matterhorn=') ? location.hash : '';
@@ -162,7 +166,7 @@ async function refresh() {
 }
 
 function updateButton() {
-  $('commander').disabled = quote?.total == null || !form.checkValidity()
+  $('commander').disabled = paymentPending || quote?.total == null || !form.checkValidity()
     || [...form.querySelectorAll('input[required]:not([type=checkbox])')].some(input => !input.value.trim());
 }
 
@@ -180,11 +184,15 @@ form.addEventListener('change', event => {
   }
   updateForm();
 });
-form.addEventListener('submit', event => {
+form.addEventListener('submit', async event => {
   event.preventDefault();
   updateButton();
   if ($('commander').disabled) return;
 
+  if (paymentAvailable) {
+    await startPayment();
+    return;
+  }
   const name = [$('prenom').value.trim(), $('nom').value.trim()].join(' ');
   const country = $('pays').selectedOptions[0].textContent;
   confirmation.textContent = `${name} · ${country} · Total estimé : ${euros(quote.total)}. Récapitulatif vérifié.`;
@@ -222,3 +230,81 @@ try {
   }
 } catch { /* Keep the default country if storage is unavailable. */ }
 loadGardenBasket();
+
+async function startPayment() {
+  paymentPending = true;
+  updateButton();
+  $('checkoutMessage').textContent = 'Ouverture du paiement sécurisé…';
+  let navigating = false;
+  try {
+    const country = deliveryCountry.value;
+    const field = id => $(id).value.trim();
+    const payload = {
+      mode: 'live',
+      conditionsAcceptees: $('conditions').checked,
+      totalAffiche: quote.total,
+      selection: {
+        ...selection(),
+        country,
+        clp: quote.garden.map(({product, quantity}) => [product.id, quantity]),
+        mode: quote.mode.rows.map(({variant, quantity}) => [variant.id, quantity]),
+        lean: quote.lean.rows.map(({ref, quantity}) => [ref, quantity]),
+        electronics: quote.electronics.rows.map(({id, quantity}) => [id, quantity])
+      },
+      client: {
+        email: field('email'),
+        phone: field('telephone'),
+        shipping: {
+          firstName: field('prenom'),
+          lastName: field('nom'),
+          street: field('adresse'),
+          postalCode: field('codePostal'),
+          city: field('ville'),
+          country
+        }
+      }
+    };
+    const fingerprint = JSON.stringify(payload);
+    if (paymentAttempt?.fingerprint !== fingerprint) {
+      paymentAttempt = {fingerprint, id: crypto.randomUUID()};
+    }
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({...payload, orderId: paymentAttempt.id})
+    });
+    if (!response.ok) throw new Error('Paiement indisponible');
+    const result = await response.json();
+    if (result.status === 'paid' && result.orderId === paymentAttempt.id) {
+      location.assign('confirmation-commande.html?commande=' + result.orderId);
+    } else {
+      const checkout = new URL(result.checkoutUrl);
+      if (checkout.protocol !== 'https:' || checkout.port || checkout.username || checkout.password
+          || (checkout.hostname !== 'mollie.com' && !checkout.hostname.endsWith('.mollie.com'))) throw new Error('Adresse de paiement invalide');
+      location.assign(checkout.href);
+    }
+    navigating = true;
+  } catch {
+    $('checkoutMessage').textContent = 'Le paiement n’a pas pu être ouvert. Vérifiez le panier puis réessayez.';
+  } finally {
+    if (!navigating) {
+      paymentPending = false;
+      updateButton();
+    }
+  }
+}
+
+fetch(endpoint, {cache: 'no-store'}).then(async response => {
+  if (!response.ok || (await response.json()).available !== true) return;
+  paymentAvailable = true;
+  $('paiement-info').textContent = 'Vous serez redirigé vers Mollie pour régler votre commande.';
+  $('commander').textContent = 'Commander et payer';
+  updateButton();
+}).catch(() => {});
+
+window.addEventListener('pageshow', event => {
+  if (event.persisted) {
+    paymentPending = false;
+    updateButton();
+  }
+});
