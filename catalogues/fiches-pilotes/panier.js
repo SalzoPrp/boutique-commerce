@@ -8,7 +8,7 @@
     return;
   }
 
-  const tariffs = await import('./tarifs-lean.js');
+  const tariffs = await import('./tarifs-lean.js?v=ports-20261221');
   const table = await tariffs.priceTable();
   const leanCountry = byId('pays-lean');
 

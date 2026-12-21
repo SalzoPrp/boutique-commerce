@@ -39,7 +39,7 @@ export function countryPicker(select,onChange) {
 }
 
 export function priceTable() {
-  prices ??= fetch(new URL('lean/data/tarifs.json',import.meta.url))
+  prices ??= fetch(new URL('lean/data/tarifs.json?v=ports-20261221',import.meta.url))
     .then(response => response.ok ? response.json() : {}).catch(()=>({}));
   return prices;
 }

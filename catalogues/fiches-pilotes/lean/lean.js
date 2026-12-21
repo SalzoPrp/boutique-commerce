@@ -115,7 +115,7 @@
     const soldOut = availability.isSoldOut(ref);
     byId('prix-lean').hidden = soldOut;
     byId('livraison-lean').hidden = soldOut;
-    import('../tarifs-lean.js').then(async tariffs=>{
+    import('../tarifs-lean.js?v=ports-20261221').then(async tariffs=>{
       const table = await tariffs.priceTable();
       const country = byId('pays-lean');
       canShip = quantity => {

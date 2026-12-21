@@ -97,7 +97,7 @@
     };
     byId('fiche').querySelector('[data-order-review]').addEventListener('click',rememberCountry);
     const stock = byId('stock');
-    const max = product.active ? Math.min(product.stock, 99) : 0;
+    const max = product.active && !(product.grams > 30000) ? Math.min(product.stock, 99) : 0;
     const currentQuantity = () => basket.awLines(products).find(line => line.product.sku === product.sku)?.quantity ?? 0;
     add.disabled = !max || currentQuantity() >= max;
     stock.textContent = max ? 'En stock' : 'Article indisponible';
