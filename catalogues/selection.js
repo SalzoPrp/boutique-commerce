@@ -108,25 +108,35 @@ async function refresh() {
     addRow(articles,label+' × '+quantity,price === null ? 'Indisponible pour ce pays' : euros(price));
   });
   if (quote.gardenDiscount) addRow($('livraisons'), 'Remise Jardin, maison & déco', '−'+euros(quote.gardenDiscount));
-  if (quote.garden.length) addRow($('livraisons'), 'Livraison Jardin, maison & déco', quote.gardenPort === null ? 'À confirmer' : euros(quote.gardenPort));
+  if (quote.garden.length) addRow($('livraisons'), 'Livraison Jardin, maison & déco', quote.gardenPort === null ? 'Indisponible pour cette destination' : euros(quote.gardenPort));
   if (quote.discount) addRow($('livraisons'), 'Remise de 10 % sur les articles', '−'+euros(quote.discount));
   if (aw.length) {
-    addRow($('livraisons'), 'Livraison AW', quote.awPort === null ? 'À confirmer' : euros(quote.awPort));
+    addRow($('livraisons'), 'Livraison AW', quote.awPort === null ? 'Hors barème de livraison' : euros(quote.awPort));
     if (quote.surcharge) addRow($('livraisons'), 'Supplément AW', euros(quote.surcharge));
   }
   if (matterhorn.length) {
     addRow($('livraisons'), 'Livraison Matterhorn (forfait 3 kg)', euros(quote.matterhornPort));
   }
   quote.mode.rows.forEach(line=>modeRow(articles,line));
-  quote.lean.rows.forEach(line=>addRow(articles,line.name+' · Réf. '+line.ref+' × '+line.quantity,
-    line.amount===null?'À confirmer':euros(line.amount)));
+  for (const line of quote.lean.rows) {
+    addRow(articles,line.name+' · Réf. '+line.ref+' × '+line.quantity,
+      line.amount===null?'Prix indisponible':euros(line.amount));
+    const remove=document.createElement('button');
+    remove.type='button';
+    remove.textContent='Retirer';
+    remove.className='checkout-button';
+    remove.onclick=()=>{
+      if (leanBasket.setQuantity(line.ref,0)) refreshBasket();
+      else $('checkoutMessage').textContent='Impossible de mettre à jour le panier.';
+    };
+    articles.lastElementChild.append(remove);
+  }
   if (quote.mode.rows.length) {
     $('retour-mode-recap').hidden=false;
     if (quote.mode.discount) addRow($('livraisons'),'Remise Mode de Lux','−'+euros(quote.mode.discount));
-    addRow($('livraisons'),'Livraison Mode de Lux (UPS, estimée)',quote.mode.port===null?'À confirmer':euros(quote.mode.port));
-    $('checkoutMessage').textContent='Le poids volumétrique final de Mode de Lux reste à confirmer.';
+    addRow($('livraisons'),'Livraison Mode de Lux (UPS, estimée)',quote.mode.port===null?'Hors barème de livraison':euros(quote.mode.port));
   }
-  if (quote.lean.rows.length) addRow($('livraisons'),'Livraison Jeux et jouets (estimée)',quote.lean.delivery===null?'À confirmer':euros(quote.lean.delivery));
+  if (quote.lean.rows.length) addRow($('livraisons'),'Livraison Jeux et jouets (estimée)',quote.lean.delivery===null?'Livraison indisponible pour cette sélection':euros(quote.lean.delivery));
   for(const line of quote.electronics.rows){
     addRow(articles,line.name+' · Réf. '+line.id+' × '+line.quantity,euros(line.amount));
     const remove=document.createElement('button');
@@ -145,7 +155,10 @@ async function refresh() {
   }
   $('sousTotal').textContent = quote.subtotal===null?'À confirmer':euros(quote.subtotal);
   $('tauxTVA').textContent = 'TVA comprise · ' + quote.rate + ' %';
-  $('total').textContent = quote.total === null ? 'À confirmer' : euros(quote.total);
+  $('total').textContent = quote.total === null ? 'Commande indisponible' : euros(quote.total);
+  if (quote.total === null) {
+    $('checkoutMessage').textContent='Vérifiez les lignes de livraison ci-dessus. Retirez les articles indisponibles ou réduisez les quantités qui dépassent le barème.';
+  }
 }
 
 function updateButton() {

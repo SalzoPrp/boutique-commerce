@@ -31,15 +31,18 @@
       button.type = 'button';
       button.textContent = label;
       button.setAttribute('aria-label',(delta<0 ? 'Diminuer ' : 'Augmenter ') + link.textContent);
-      button.disabled = delta>0 && quantity>=lean.limit(product);
+      const canAdd = next => {
+        const entries = lean.entries();
+        entries.set(ref,next);
+        return next <= lean.limit(product) && tariffs.quoteLean(table,entries,leanCountry.value).total !== null;
+      };
+      button.disabled = delta>0 && !canAdd(quantity+1);
       button.addEventListener('click',()=>{
         const current = lean.entries().get(ref) ?? 0;
         const next = Math.max(0,current+delta);
-        if (delta>0 && next>lean.limit(product)) return;
+        if (delta>0 && !canAdd(next)) return;
         if (lean.setQuantity(ref,next)) {
-          if (next) row.replaceWith(rowFor(ref,next,product));
-          else row.remove();
-          updateStatus();
+          renderLean();
         } else {
           byId('statut-panier').textContent = 'Le panier n’a pas pu être mis à jour.';
         }
@@ -57,6 +60,10 @@
     byId('statut-panier').textContent = pending
       ? 'Les articles Lean Toys figurent dans ce récapitulatif.'
       : byId('articles-chiffres').hidden ? 'Votre panier est vide.' : '';
+    if (!pending) {
+      byId('statut-prix-lean').textContent = '';
+      return;
+    }
     const entries = lean.entries();
     if ([...entries.keys()].some(window.corvianeLeanAvailability.isSoldOut)) {
       byId('statut-prix-lean').textContent = 'Retirez les articles en rupture pour calculer le total et la livraison.';
@@ -65,7 +72,7 @@
     const quote = tariffs.quoteLean(table,entries,leanCountry.value);
     const parts = [
       quote.subtotal === null ? 'Sous-total à confirmer' : 'Articles · ' + tariffs.money(quote.subtotal) + ' TTC',
-      quote.delivery === null ? 'Livraison à confirmer' :
+      quote.delivery === null ? 'Retirez les articles sans tarif de livraison ou réduisez les quantités' :
         'Livraison estimée · ' + quote.carrier + ' · ' + tariffs.money(quote.delivery) + ' TTC',
       quote.total === null ? '' : 'Total estimé · ' + tariffs.money(quote.total) + ' TTC'
     ];

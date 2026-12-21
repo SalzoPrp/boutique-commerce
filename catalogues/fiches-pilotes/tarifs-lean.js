@@ -25,8 +25,7 @@ const euro = new Intl.NumberFormat('fr-BE',{style:'currency',currency:'EUR'});
 const regions = new Intl.DisplayNames('fr',{type:'region'});
 const countries = Object.keys(leanVat).sort((a,b)=>regions.of(a).localeCompare(regions.of(b),'fr'));
 const key = 'corviane_lean_country';
-const prices = fetch(new URL('lean/data/tarifs.json',import.meta.url))
-  .then(response => response.ok ? response.json() : {}).catch(()=>({}));
+let prices;
 
 export function countryPicker(select,onChange) {
   select.replaceChildren(...countries.map(code=>new Option(regions.of(code),code)));
@@ -39,13 +38,18 @@ export function countryPicker(select,onChange) {
   });
 }
 
-export const priceTable = ()=>prices;
+export function priceTable() {
+  prices ??= fetch(new URL('lean/data/tarifs.json',import.meta.url))
+    .then(response => response.ok ? response.json() : {}).catch(()=>({}));
+  return prices;
+}
 export const money = cents=>euro.format(cents / 100);
 const taxed = (net,rate)=>Math.round(net * (1000 + rate * 10) / 1000);
 
 export function unitPrice(table,ref,country) {
   const net = table[ref]?.[0];
-  return net ? taxed(net,leanVat[country]) : null;
+  return Number.isSafeInteger(net) && net > 0 && Object.hasOwn(leanVat,country)
+    ? taxed(net,leanVat[country]) : null;
 }
 
 export function quoteLean(table,entries,country) {
@@ -58,10 +62,13 @@ export function quoteLean(table,entries,country) {
     const weight = table[ref]?.[1];
     if (unit === null) missingPrice = true;
     else subtotal += unit * quantity;
-    if (!weight) missingWeight = true;
+    if (!Number.isSafeInteger(weight) || weight <= 0) missingWeight = true;
     else grams += weight * quantity;
   }
-  const rates = shipping[country];
+  if (!missingPrice && !missingWeight && grams === 0) {
+    return {grams:0,delivery:0,carrier:null,subtotal:0,total:0};
+  }
+  const rates = Object.hasOwn(shipping,country) ? shipping[country] : null;
   let band = null;
   if (rates && !missingWeight && grams > 0) {
     if (grams <= 5000 && rates[0] !== null) band = 0;
@@ -75,7 +82,7 @@ export function quoteLean(table,entries,country) {
   return {
     grams:missingWeight ? null : grams,
     delivery,
-    carrier:band === 0 ? 'UPS' : band < 3 && band !== null ? 'GLS' : 'Raben (palette)',
+    carrier:netShipping === null ? null : band === 0 ? 'UPS' : band < 3 ? 'GLS' : 'Raben (palette)',
     subtotal:missingPrice ? null : subtotal,
     total:missingPrice || delivery === null ? null : subtotal + delivery
   };

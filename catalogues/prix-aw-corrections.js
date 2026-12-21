@@ -104,7 +104,8 @@ const prices = {
 };
 
 export function applyAwPriceUpdates(products) {
-  return products.map(product => {
+  return products.map(source => {
+    const product = source.active && source.grams > 30000 ? {...source,active:false} : source;
     if (!Object.hasOwn(prices, product.sku)) return product;
     const countryCents = prices[product.sku];
     return {...product, cents: countryCents.BE, countryCents};

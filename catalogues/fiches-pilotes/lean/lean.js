@@ -74,10 +74,14 @@
       stock.some(quantity=>quantity>0) ? 'En stock selon le dernier relevé fournisseur' : 'Épuisé selon le dernier relevé fournisseur';
     const basket = window.corvianeLeanBasket;
     const add = byId('ajouter');
-    const syncBasket = () => {add.disabled = (basket.entries().get(ref) ?? 0) >= basket.limit(product);};
+    let canShip = () => false;
+    const syncBasket = () => {
+      const next = (basket.entries().get(ref) ?? 0) + 1;
+      add.disabled = next > basket.limit(product) || !canShip(next);
+    };
     add.addEventListener('click',()=>{
       const next = (basket.entries().get(ref) ?? 0) + 1;
-      if (next > basket.limit(product)) return syncBasket();
+      if (next > basket.limit(product) || !canShip(next)) return syncBasket();
       byId('panier-message').hidden = basket.setQuantity(ref,next);
       if (byId('panier-message').hidden) window.showCorvianeBasketNotice('Ajouté au panier');
       else byId('panier-message').textContent = 'Le panier n’a pas pu être mis à jour.';
@@ -114,13 +118,19 @@
     import('../tarifs-lean.js').then(async tariffs=>{
       const table = await tariffs.priceTable();
       const country = byId('pays-lean');
+      canShip = quantity => {
+        const entries = basket.entries();
+        entries.set(ref,quantity);
+        return tariffs.quoteLean(table,entries,country.value).total !== null;
+      };
       const updatePrice = () => {
         const cents = tariffs.unitPrice(table,ref,country.value);
         byId('prix-lean').hidden = soldOut && cents === null;
         byId('prix-lean').textContent = cents === null ? 'Prix à vérifier' : tariffs.money(cents) + ' TTC';
         const quote = tariffs.quoteLean(table,[[ref,1]],country.value);
-        byId('livraison-lean').textContent = quote.delivery === null ? 'Livraison à confirmer' :
+        byId('livraison-lean').textContent = quote.delivery === null ? 'Article indisponible à la livraison pour ce pays' :
           'Livraison estimée pour 1 article · ' + quote.carrier + ' · ' + tariffs.money(quote.delivery) + ' TTC';
+        syncBasket();
       };
       tariffs.countryPicker(country,updatePrice);
       byId('fiche').querySelector('[data-order-review]')?.addEventListener('click',()=>{

@@ -119,6 +119,18 @@
     byId('fiche').hidden = false;
 
     const country = byId('pays-fiche');
+    if (product.grams > 30000 && product.stock > 0) {
+      stock.textContent = 'Livraison sur palette sur devis';
+      import('./bareme-palette-be.js').then(({referencePaletteBelgique})=>{
+        // Use the Namur reference as the same estimate for every shop destination.
+        const quote = referencePaletteBelgique('5000',product.grams);
+        if (!quote) return;
+        const estimate = document.createElement('p');
+        estimate.textContent = 'Transport sur palette estimé : ' + euros(quote.cents)
+          + ' hors suppléments. Le prix final dépend du devis AW.';
+        country.parentElement.after(estimate);
+      }).catch(()=>{ /* The pallet shipping status remains available. */ });
+    }
     try {
       let prices = product.countryCents;
       if (!prices) {
@@ -130,7 +142,10 @@
       if (!prices || options.some(option => !Number.isSafeInteger(prices[option.value]))) {
         throw new Error('Tarif manquant');
       }
-      const showPrice = () => {byId('prix').textContent = euros(prices[country.value]) + ' TTC';};
+      const showPrice = () => {
+        const cents = prices[country.value];
+        byId('prix').textContent = euros(cents) + ' TTC';
+      };
       try {
         const saved = localStorage.getItem('corviane_clp_country');
         if (Array.from(country.options).some(option => option.value === saved)) country.value = saved;
