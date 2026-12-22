@@ -103,6 +103,10 @@ body{background:radial-gradient(ellipse at 85% 0%,#302416 0%,#111 48%,#080808 10
 <div class="checkout-field"><label for="email">Adresse e-mail *</label><input autocomplete="email" id="email" name="email" required="" type="email"/></div>
 <div class="checkout-field"><label for="telephone">Téléphone *</label><input autocomplete="tel" id="telephone" name="telephone" required="" type="tel"/></div>
 <div class="checkout-field"><label for="adresse">Rue et numéro *</label><input autocomplete="street-address" id="adresse" name="adresse" required=""/></div>
+<div class="checkout-row" id="adresse-griffati" hidden style="display:none">
+<div class="checkout-field"><label for="griffati-numero">Numéro de rue et boîte *</label><input id="griffati-numero" autocomplete="address-line2" maxlength="24"/></div>
+<div class="checkout-field"><label for="griffati-region">Province, département ou région *</label><input id="griffati-region" autocomplete="address-level1" maxlength="100"/></div>
+</div>
 <div class="checkout-row">
 <div class="checkout-field"><label for="codePostal">Code postal *</label><input autocomplete="postal-code" id="codePostal" name="codePostal" required=""/></div>
 <div class="checkout-field"><label for="ville">Ville *</label><input autocomplete="address-level2" id="ville" name="ville" required=""/></div>
@@ -153,7 +157,7 @@ window.addEventListener('hashchange', () => openLegalSection(location.hash));
 openLegalSection(location.hash);
 </script>
 <script src="panier-matterhorn.js"></script>
-<script src="panier-commun.js"></script><script src="mode-de-lux/poids-mode.js"></script><script src="mode-de-lux/panier-mode.js?v=bons-plans-20261216"></script><script src="fiches-pilotes/disponibilite-lean.js"></script><script src="fiches-pilotes/panier-lean.js"></script><script src="mode-de-lux/stock-live.js"></script><script type="module" src="selection.js?v=stock-griffati-20261222"></script>
+<script src="panier-commun.js"></script><script src="mode-de-lux/poids-mode.js"></script><script src="mode-de-lux/panier-mode.js?v=bons-plans-20261216"></script><script src="fiches-pilotes/disponibilite-lean.js"></script><script src="fiches-pilotes/panier-lean.js"></script><script src="mode-de-lux/stock-live.js"></script><script type="module" src="selection.js?v=adresse-mode-20261222"></script>
 <script src="/defilement-clavier.js" defer></script>
 <script src="/boutique-hors-ligne.js" defer></script>
 <script src="fiches-pilotes/volets.js" defer></script></body>

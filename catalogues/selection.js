@@ -182,6 +182,13 @@ async function refresh() {
 }
 
 function updateButton() {
+  const hasMode = Boolean(quote?.mode?.rows.length);
+  const fields = $('adresse-griffati');
+  fields.hidden = !hasMode;
+  fields.style.display = hasMode ? '' : 'none';
+  $('griffati-numero').required = hasMode && paymentAvailable;
+  $('griffati-region').required = hasMode && paymentAvailable;
+  $('adresse').labels[0].textContent = hasMode ? 'Nom de la rue *' : 'Rue et numéro *';
   $('commander').disabled = paymentPending || (paymentAvailable && modeStockBlocked) || quote?.total == null || !form.checkValidity()
     || [...form.querySelectorAll('input[required]:not([type=checkbox])')].some(input => !input.value.trim());
 }
@@ -255,6 +262,11 @@ async function startPayment() {
   try {
     const country = deliveryCountry.value;
     const field = id => $(id).value.trim();
+    const modeDelivery = quote.mode.rows.length ? {
+      streetName: field('adresse'),
+      houseNumber: field('griffati-numero'),
+      province: field('griffati-region')
+    } : undefined;
     const payload = {
       mode: 'live',
       conditionsAcceptees: $('conditions').checked,
@@ -270,10 +282,11 @@ async function startPayment() {
       client: {
         email: field('email'),
         phone: field('telephone'),
+        ...(modeDelivery ? {griffati:modeDelivery} : {}),
         shipping: {
           firstName: field('prenom'),
           lastName: field('nom'),
-          street: field('adresse'),
+          street: modeDelivery ? modeDelivery.streetName+' '+modeDelivery.houseNumber : field('adresse'),
           postalCode: field('codePostal'),
           city: field('ville'),
           country
