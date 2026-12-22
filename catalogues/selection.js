@@ -10,6 +10,7 @@ const deliveryCountry = $('pays');
 const deliveryCountryKey = 'corviane_clp_country';
 const endpoint = 'https://corviane-commandes-production.vercel.app/api/checkout-mixte';
 let paymentAvailable = false;
+let modeStockBlocked = false;
 let paymentPending = false;
 let paymentAttempt;
 let quote;
@@ -67,6 +68,7 @@ async function refresh() {
   $('retour-mode-recap').hidden=true;
   const articles = $('checkoutArticles');
   quote = undefined;
+  modeStockBlocked = false;
   articles.replaceChildren();
   $('livraisons').replaceChildren();
   $('tauxTVA').textContent = '';
@@ -122,6 +124,20 @@ async function refresh() {
     addRow($('livraisons'), 'Livraison Matterhorn (forfait 3 kg)', euros(quote.matterhornPort));
   }
   quote.mode.rows.forEach(line=>modeRow(articles,line));
+  if (quote.mode.rows.length && location.origin==='https://corviane.eu') {
+    modeStockBlocked=true;
+    const modeLines=quote.mode.rows;
+    window.corvianeGriffatiStock().then(({quantities})=>{
+      if (version!==refreshVersion) return;
+      modeStockBlocked=modeLines.some(({variant,quantity})=>quantity>(quantities[variant.id]??0));
+      if(modeStockBlocked) $('checkoutMessage').textContent='Une taille Mode de Lux n’est plus disponible à cette quantité. Retirez ou réduisez les articles concernés.';
+      updateButton();
+    }).catch(()=>{
+      if (version!==refreshVersion) return;
+      $('checkoutMessage').textContent='Le stock Mode de Lux ne peut pas être vérifié pour le moment.';
+      updateButton();
+    });
+  }
   for (const line of quote.lean.rows) {
     addRow(articles,line.name+' · Réf. '+line.ref+' × '+line.quantity,
       line.amount===null?'Prix indisponible':euros(line.amount));
@@ -166,7 +182,7 @@ async function refresh() {
 }
 
 function updateButton() {
-  $('commander').disabled = paymentPending || quote?.total == null || !form.checkValidity()
+  $('commander').disabled = paymentPending || (paymentAvailable && modeStockBlocked) || quote?.total == null || !form.checkValidity()
     || [...form.querySelectorAll('input[required]:not([type=checkbox])')].some(input => !input.value.trim());
 }
 

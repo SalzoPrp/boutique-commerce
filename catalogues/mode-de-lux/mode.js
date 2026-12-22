@@ -98,6 +98,11 @@ function magnifiablePhoto(img, container) {
 
 
 const {products, updated} = window.MODE_DE_LUX;
+const publicStock=location.origin==='https://corviane.eu';
+let liveQuantities;
+let stockReadFailed=false;
+const buyableStock=variant=>publicStock ? (liveQuantities?.[variant.id] ?? 0) : variant.stock;
+const stockLabel=variant=>publicStock&&!liveQuantities ? (stockReadFailed?'Stock à vérifier':'Stock en cours de vérification') : buyableStock(variant) ? 'En stock : '+buyableStock(variant) : 'Épuisé';
 const byId = id => document.getElementById(id);
 const currency = new Intl.NumberFormat('fr-BE', {style: 'currency', currency: 'EUR'});
 const money = cents => currency.format(cents / 100);
@@ -384,8 +389,8 @@ function productCard(item, preferredSize) {
   const update = () => {
     const variant = selected();
     price.textContent = money(variant.prices[country.value]);
-    status.textContent = variant.stock ? 'En stock : ' + variant.stock : 'Épuisé';
-    buy.disabled = (basket[variant.id] || 0) >= variant.stock;
+    status.textContent = stockLabel(variant);
+    buy.disabled = (basket[variant.id] || 0) >= buyableStock(variant);
   };
   size.addEventListener('change', update);
   buy.addEventListener('click', () => addToBasket(selected()));
@@ -466,6 +471,7 @@ function renderBasket() {
 }
 
 function addSizes(select, variants, preferredSize) {
+  select.replaceChildren();
   const sizeOrder = ['XXXS','XXS','XS','S','M','L','XL','XXL','XXXL','4XL','5XL','6XL'];
   const sizes = [...variants].sort((a, b) => {
     const first = sizeOrder.indexOf(a.size.toUpperCase());
@@ -473,9 +479,9 @@ function addSizes(select, variants, preferredSize) {
     return first >= 0 && second >= 0 ? first - second : collator.compare(a.size, b.size);
   });
   for (const variant of sizes) {
-    select.add(new Option(variant.size + (variant.stock ? '' : ' · Épuisé'), variant.id));
+    select.add(new Option(variant.size + ((!liveQuantities && publicStock) || buyableStock(variant) ? '' : ' · Épuisé'), variant.id));
   }
-  select.value = (sizes.find(variant => variant.size === preferredSize && variant.stock) ?? sizes.find(variant => variant.stock) ?? sizes[0]).id;
+  select.value = (sizes.find(variant => variant.size === preferredSize) ?? sizes.find(variant => buyableStock(variant)) ?? sizes[0]).id;
 }
 
 function refreshCartControls() {
@@ -485,7 +491,7 @@ function refreshCartControls() {
 
 function addToBasket(variant) {
   const quantity = basket[variant.id] || 0;
-  if (quantity >= variant.stock) return;
+  if (quantity >= buyableStock(variant)) return;
   basket[variant.id] = quantity + 1;
   storageWrite('panier', JSON.stringify(basket));
   renderBasket();
@@ -506,9 +512,9 @@ function selectedVariant() {
 
 function renderVariant() {
   const variant = selectedVariant();
-  byId('stock').textContent = variant.stock ? variant.stock + ' en stock' : 'Épuisé';
+  byId('stock').textContent = stockLabel(variant);
   byId('prix').textContent = money(variant.prices[country.value]) + ' TTC';
-  byId('ajouter').disabled = (basket[variant.id] || 0) >= variant.stock;
+  byId('ajouter').disabled = (basket[variant.id] || 0) >= buyableStock(variant);
 }
 
 function renderProduct(preferredSize) {
@@ -694,6 +700,40 @@ if (product) {
   renderProduct();
 } else initializeCatalogue();
 renderBasket();
+
+async function refreshLiveStock() {
+  if (!publicStock || document.hidden) return;
+  const previous=liveQuantities;
+  const previousFailure=stockReadFailed;
+  try {
+    const {quantities,checkedAt}=await window.corvianeGriffatiStock();
+    liveQuantities=quantities;
+    stockReadFailed=false;
+    byId('stock-date').textContent='Stock vérifié le '+new Intl.DateTimeFormat('fr-BE',{
+      timeZone:'Europe/Brussels',dateStyle:'medium',timeStyle:'short'
+    }).format(new Date(checkedAt))+' (heure de Bruxelles).';
+  } catch {
+    liveQuantities=undefined;
+    stockReadFailed=true;
+    byId('stock-date').textContent='Le stock fournisseur est momentanément indisponible.';
+  }
+  if (previous!==liveQuantities || previousFailure!==stockReadFailed) {
+    if (product) {
+      const current=selectedVariant();
+      if (current && previous!==liveQuantities) {
+        const size=byId('taille');
+        addSizes(size,product.variants,current.size);
+        byId('taille-volet').replaceChildren(optionVolet(size,'Taille'));
+      }
+      renderVariant();
+    } else renderCatalogue();
+  }
+}
+if(publicStock) {
+  refreshLiveStock();
+  window.setInterval(refreshLiveStock,60000);
+  document.addEventListener('visibilitychange',refreshLiveStock);
+}
 
 function syncModeSelection() {
   try { basket=window.corvianeModeBasket.entries(); } catch { return; }
