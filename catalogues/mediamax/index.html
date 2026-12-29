@@ -2,8 +2,6 @@
 <html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>CORVIANE — Électronique</title>
 <link rel="stylesheet" href="../fiches-pilotes/volets.css">
 <link rel="stylesheet" href="../fiche-gabarit.css">
-<link rel="stylesheet" href="../description-dialog.css">
-<script src="../description-dialog.js" defer></script>
 <script src="../fiches-pilotes/volets.js" defer></script>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#171410;background:#fff;font:1rem/1.5 system-ui,sans-serif}header{background:#090909;color:#f4c466;border-bottom:3px solid #efb13e;padding:1.35rem max(1rem,calc((100vw - 1200px)/2));font:1.65rem Georgia,serif}main{max-width:1200px;margin:auto;padding:1rem}h1{margin:.5rem 0}h2{font-size:1.06rem;margin:.5rem 0}.notice{background:#fff8e6;border-left:4px solid #efb13e;padding:.65rem 1rem}.filters,.controls{display:flex;gap:.7rem;align-items:end;flex-wrap:wrap}label{display:grid;gap:.2rem}input,select,button{font:inherit;padding:.45rem .7rem;border:1px solid #ad883f;border-radius:.35rem}button{background:#efb13e;color:#171410;font-weight:650;cursor:pointer}button:hover,select:hover{background:#fff2d7}button:disabled{opacity:.55;cursor:default}:focus-visible{outline:2px solid #986300;outline-offset:2px}#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:1rem}article{border:1px solid #e4dccf;border-radius:.5rem;padding:.85rem;min-width:0}figure{position:relative;overflow:hidden;height:210px;margin:0}img{width:100%;height:100%;object-fit:contain;display:block}.gallery{justify-content:center;align-items:center;margin-top:.35rem}.price{font-weight:bold;font-size:1.2rem}details{margin:.5rem 0}summary{cursor:pointer;color:#614917;font-weight:650}.desc{white-space:pre-line;overflow-wrap:anywhere}.controls{margin:.7rem 0;align-items:center}small{display:block;color:#554b3d}
@@ -43,6 +41,13 @@
 .offer strong{font-size:1.3em}
 .catalogue-brand{background:var(--black);text-align:center;padding:1.4rem 1rem 2rem;border:0;font:clamp(2.5rem,8vw,5.25rem)/1 Georgia,serif;letter-spacing:.08em;color:#f4c466}
 /* Présentation des fiches produit CORVIANE. */
+.product-description{border:1px solid #a87a31;border-top:3px solid #a87a31;border-radius:.55rem;background:#fcf8ef;overflow-wrap:anywhere}
+.product-description>summary{padding:.65rem .85rem;color:#754f16}
+.product-description>summary:hover,.product-description>summary:focus-visible{background:#fff2d7}
+.product-description[open]{padding:clamp(.85rem,2vw,1.65rem)}
+.product-description[open]>summary{padding:0 0 .65rem;border-bottom:1px solid #dbc297;font:600 clamp(1.05rem,2vw,1.5rem)/1.25 Georgia,serif}
+.product-description>p{margin:.85rem 0 0;line-height:1.65}
+.product-description>small{margin-top:.65rem}
 .catalogue-title{display:flex;align-items:center;justify-content:center;gap:clamp(.65rem,2vw,1.25rem);margin:0 0 1.25rem;text-align:center;font-size:clamp(1.8rem,4vw,2.6rem);line-height:1.15}
 .catalogue-title::before,.catalogue-title::after{content:"";flex:0 1 4.5rem;height:2px;background:var(--gold)}
 .catalogue-toolbar{align-items:flex-end;gap:.65rem}
@@ -299,8 +304,8 @@ function card([id,ean,name,brand,cat,price,qty,available,images,short,desc,condi
  if(!detail){const link=ele('a','Voir la fiche','fiche-link');link.href=url.hash;c.append(link);}
  let description;
  if(short||desc){
-  const details=ele('div');
-  const title=ele('strong',note?'Description et informations':translatedDescriptions.has(id)?'Description du fabricant en français':'Description du fabricant (espagnol)','description-dialog-title');
+  const details=ele('details');details.open=detail;details.className=detail?'description-panel':'product-description';
+  details.append(ele('summary',note?'Description et informations':translatedDescriptions.has(id)?'Description du fabricant en français':'Description du fabricant (espagnol)'));
   if(note)details.append(ele('small',note));
   const parts=[...new Set([short,desc].filter(Boolean))].map(s=>ele('p',s,'desc'));
   if(!note&&!translatedDescriptions.has(id)){
@@ -313,16 +318,15 @@ function card([id,ean,name,brand,cat,price,qty,available,images,short,desc,condi
      try{
       const lines=await Promise.all(parts.map(async p=>(await Promise.all(p.textContent.split('\n').map(l=>l.trim()?translator.translate(l):''))).join('\n')));
       lines.forEach((value,i)=>{parts[i].textContent=value;});
-      title.textContent='Description du fabricant en français';
+      details.querySelector('summary').textContent='Description du fabricant en français';
       state.textContent='Traduction automatique. Vérifier les caractéristiques importantes.';translate.hidden=true;
      }finally{translator.destroy();}
     }catch{state.textContent='La traduction n’est pas disponible pour cette fiche.';translate.disabled=false;}
    };
    details.append(translate,state);
   }
-  details.append(...parts);
-  description=window.corvianeDescriptionDialog(details,title);
-
+  details.append(...parts);description=details;
+  if(!detail)info.append(description);
  }
  const add=ele('button','Ajouter au panier');
  add.type='button';add.dataset.add=id;
@@ -339,10 +343,7 @@ function card([id,ean,name,brand,cat,price,qty,available,images,short,desc,condi
   actions.append(add,review);
   info.append(actions);
   if(description)info.append(description);
- }else {
-  info.append(add);
-  if(description)info.append(description);
- }
+ }else info.append(add);
  return c;
 }
 function decodeHash(){try{return decodeURIComponent(location.hash.slice(1));}catch{return '';}}
