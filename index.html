@@ -539,7 +539,12 @@ function homeDescription(product) {
   });
   return panel;
 }
-function renderProducts(list=decorations(),title='Maison & Déco',limit=24){$('productsTitle').textContent=title;const grid=$('productGrid');grid.replaceChildren();if(!list.length){const p=document.createElement('p');p.textContent='Aucun article trouvé.';grid.append(p);return}list.slice(0,limit).forEach(p=>{const card=document.createElement('article');card.className='product';const picture=document.createElement('img');if(p.photos[0])picture.src=p.photos[0];else picture.hidden=true;picture.alt=p.nameFr??p.name;picture.loading='lazy';let photoIndex=0;picture.onerror=()=>{photoIndex++;if(p.photos[photoIndex])picture.src=p.photos[photoIndex];else picture.remove()};const photo=magnifiablePhoto(picture);const body=document.createElement('div');body.className='product-body';const name=document.createElement('h3');name.textContent=p.nameFr??p.name;const price=document.createElement('p');price.className='price';price.textContent=money(p.price)+' TVAC';const buttons=document.createElement('div');buttons.className='product-actions';const add=document.createElement('button');add.className='gold';add.textContent='Ajouter au panier';const supplier=p.garden?'clp':p.matterhorn?'matterhorn':'aw';const detail=document.createElement('a');detail.textContent='Voir le produit';detail.className='private-product-link';detail.href='catalogues/fiches-pilotes/'+supplier+'/?'+new URLSearchParams({reference:p.id});if(p.garden){
+function renderProducts(list=decorations(),title='Maison & Déco',limit=24){$('productsTitle').textContent=title;const grid=$('productGrid');grid.replaceChildren();if(!list.length){const p=document.createElement('p');p.textContent='Aucun article trouvé.';grid.append(p);return}list.slice(0,limit).forEach(p=>{const card=document.createElement('article');card.className='product';const picture=document.createElement('img');if(p.photos[0])picture.src=p.photos[0];else picture.hidden=true;picture.alt=p.nameFr??p.name;picture.loading='lazy';let photoIndex=0;picture.onerror=()=>{photoIndex++;if(p.photos[photoIndex])picture.src=p.photos[photoIndex];else picture.remove()};const photo=magnifiablePhoto(picture);const body=document.createElement('div');body.className='product-body';const name=document.createElement('h3');name.textContent=p.nameFr??p.name;const price=document.createElement('p');price.className='price';if(!p.searchHref)price.textContent=money(p.price)+' TVAC';const buttons=document.createElement('div');buttons.className='product-actions';const add=document.createElement('button');add.className='gold';add.textContent='Ajouter au panier';const supplier=p.garden?'clp':p.matterhorn?'matterhorn':'aw';const detail=document.createElement('a');detail.textContent='Voir le produit';detail.className='private-product-link';detail.href='catalogues/fiches-pilotes/'+supplier+'/?'+new URLSearchParams({reference:p.id});if(p.searchHref){
+ detail.href=p.searchHref;
+ buttons.append(detail);
+ const catalogue=document.createElement('p');catalogue.textContent=p.catalogueLabel;
+ body.append(name,catalogue,buttons);card.append(photo,body);grid.append(card);return;
+}if(p.garden){
  const catalogue=window.corvianeClp;
  add.disabled=p.stock<1;
  add.onclick=()=>{
@@ -574,15 +579,56 @@ if(list.length>limit){
 // Recherche : résultats en direct, sans distinction des accents ou majuscules.
 const searchForm=$('searchForm'),searchInput=$('searchInput');
 const normalizeSearch=text=>String(text??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr').trim();
-function searchProducts(scroll=false){
+const searchCatalogues = {
+  mode: ['Mode de Lux', 'catalogues/mode-de-lux/?reference='],
+  clp: ['Jardin, maison & déco', 'catalogues/fiches-pilotes/clp/?reference='],
+  lean: ['Jeux et jouets', 'catalogues/fiches-pilotes/lean/?reference='],
+  electronics: ['Électronique', 'catalogues/mediamax/#']
+};
+let extraSearchProducts = [];
+let extraSearchRequest;
+let searchIndexState = 'idle';
+function loadSearchCatalogue() {
+  if (extraSearchRequest) return;
+  searchIndexState = 'loading';
+  extraSearchRequest = fetch('catalogues/recherche-catalogues.txt').then(async response => {
+    if (!response.ok) throw new Error('Index indisponible');
+    const compressed = Uint8Array.from(atob(await response.text()), character => character.charCodeAt(0));
+    const groups = await new Response(new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
+    extraSearchProducts = Object.entries(searchCatalogues).map(([key,[catalogueLabel,path]]) =>
+      groups[key].map(([id,name,category,brand,sku,photo]) => ({
+        id,name,category,brand,sku,photos:photo?[photo]:[],catalogueLabel,searchHref:path+encodeURIComponent(id)
+      }))
+    );
+    searchIndexState = 'ready';
+  }).catch(() => {
+    searchIndexState = 'unavailable';
+    extraSearchRequest = undefined;
+  }).finally(() => {
+    if (!selectedCategory && searchInput.value.trim()) searchProducts(false,false);
+  });
+}
+function searchProducts(scroll=false,loadIndex=true){
   selectedCategory=undefined;
   const query=normalizeSearch(searchInput.value);
   const terms=query.split(/\s+/).filter(Boolean);
-  const matches=[...products,...matterhornProducts].filter(p=>{
-    const searchable=normalizeSearch([p.nameFr,p.name,p.id,p.category,p.brand].join(' '));
+  if(query && loadIndex) loadSearchCatalogue();
+  const groups = query ? [products,matterhornProducts,...extraSearchProducts].map(group=>group.filter(p=>{
+    const searchable=normalizeSearch([p.nameFr,p.name,p.id,p.category,p.brand,p.sku].join(' '));
     return terms.every(term=>searchable.includes(term));
-  });
+  })) : [];
+  const matches = [];
+  for(let i=0, size=Math.max(0,...groups.map(group=>group.length)); i<size; i++){
+    for(const group of groups) if(i<group.length) matches.push(group[i]);
+  }
   renderProducts(query?matches:decorations(),query?`Résultats de recherche : ${matches.length} article${matches.length>1?'s':''}`:'Maison & Déco');
+  if(query && searchIndexState!=='ready'){
+    const status=document.createElement('p');
+    status.setAttribute('role','status');
+    status.textContent=searchIndexState==='loading'?'Recherche dans les six catalogues…':'Certains catalogues sont momentanément indisponibles pour la recherche.';
+    if(!matches.length)$('productGrid').replaceChildren(status);
+    else $('productGrid').prepend(status);
+  }
   if(scroll)$('productsSection').scrollIntoView({behavior:'smooth',block:'start'});
 }
 searchForm.addEventListener('submit',e=>{e.preventDefault();searchProducts(true)});
