@@ -1,6 +1,83 @@
 (() => {
+  const sizesOnly = document.currentScript?.hasAttribute('data-tailles-seules');
+  const renderedSizes = new WeakMap();
+
+  function sizeButtons(select) {
+    if (renderedSizes.has(select)) return renderedSizes.get(select);
+    const group = document.createElement('div');
+    group.className = 'corviane-tailles';
+    group.setAttribute('role', 'group');
+    group.setAttribute('aria-label', 'Taille');
+    const message = document.createElement('small');
+    message.setAttribute('role', 'status');
+    select.classList.add('corviane-native-control');
+    select.style.display = 'none';
+    select.after(group);
+    group.after(message);
+
+    if (!document.getElementById('corviane-tailles-style')) {
+      const styles = document.createElement('style');
+      styles.id = 'corviane-tailles-style';
+      styles.textContent = `
+        .corviane-tailles{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center}
+        .corviane-tailles[hidden]{display:none}
+        .corviane-tailles button{font:inherit;width:auto;min-width:2.5rem;min-height:44px;padding:.3rem .6rem;border:1px solid #a87a31;border-radius:.3rem;background:#fffaf0;color:#332610;cursor:pointer}
+        .corviane-tailles button[aria-pressed=true]{background:#efb13e;color:#171410}
+        .corviane-tailles button:disabled{opacity:.55;cursor:default}
+      `;
+      document.head.append(styles);
+    }
+
+    function sync() {
+      group.hidden = select.hidden;
+      for (const button of group.children) {
+        const index = Number(button.dataset.index);
+        button.disabled = select.disabled || select.options[index]?.disabled;
+        button.setAttribute('aria-pressed', String(index === select.selectedIndex));
+      }
+      if (select.value || select.hidden) message.textContent = '';
+    }
+    function render() {
+      group.replaceChildren();
+      Array.from(select.options).forEach((option, index) => {
+        if (!option.value) return;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.index = index;
+        button.textContent = option.label;
+        button.addEventListener('click', () => {
+          select.selectedIndex = index;
+          select.dispatchEvent(new Event('input', {bubbles:true}));
+          select.dispatchEvent(new Event('change', {bubbles:true}));
+        });
+        group.append(button);
+      });
+      sync();
+    }
+    select.addEventListener('change', sync);
+    select.addEventListener('corviane-select-sync', sync);
+    select.addEventListener('invalid', event => {
+      event.preventDefault();
+      message.textContent = 'Choisissez une taille.';
+      group.querySelector('button:not(:disabled)')?.focus();
+    });
+    new MutationObserver(render).observe(select, {
+      subtree:true, childList:true, characterData:true, attributes:true,
+      attributeFilter:['disabled','hidden','label','selected']
+    });
+    renderedSizes.set(select, group);
+    render();
+    return group;
+  }
+
+  window.corvianeSizeButtons = sizeButtons;
+  if (sizesOnly) return;
   function replaceSelect(select) {
     if (select.multiple || select.size > 1 || select.classList.contains('corviane-native-control')) return;
+    if (select.matches('.size-selector, #taille')) {
+      sizeButtons(select);
+      return;
+    }
     const label = select.labels?.[0];
     const labelText = select.getAttribute('aria-label') || (label && [...label.childNodes]
       .filter(node => node !== select).map(node => node.textContent).join('').trim()) || 'Choisir une option';

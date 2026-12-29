@@ -308,6 +308,13 @@ function colorControl(item, onChange) {
   return optionVolet(select, 'Coloris');
 }
 
+function sizeChoices(select) {
+  const wrapper = element('div');
+  wrapper.append(select);
+  window.corvianeSizeButtons(select);
+  return wrapper;
+}
+
 function openPhoto(item, index) {
   const img = byId('photo-agrandie');
   img.src = item.zoomPhotos?.[index] || item.photos[index];
@@ -384,7 +391,7 @@ function productCard(item, preferredSize) {
   const buy = element('button', 'Ajouter au panier', 'add-to-cart');
   buy.type = 'button';
   addSizes(size, item.variants, preferredSize);
-  const sizeMenu = optionVolet(size, 'Taille');
+  const sizeMenu = sizeChoices(size);
   const selected = () => item.variants.find(entry => entry.id === size.value);
   const update = () => {
     const variant = selected();
@@ -579,7 +586,7 @@ function renderProduct(preferredSize) {
   size.id = 'taille';
   addSizes(size, product.variants, preferredSize);
   size.addEventListener('change', renderVariant);
-  byId('taille-volet').replaceChildren(optionVolet(size, 'Taille'));
+  byId('taille-volet').replaceChildren(sizeChoices(size));
   byId('ajouter').onclick = () => addToBasket(selectedVariant());
   renderVariant();
 }
@@ -723,7 +730,6 @@ async function refreshLiveStock() {
       if (current && previous!==liveQuantities) {
         const size=byId('taille');
         addSizes(size,product.variants,current.size);
-        byId('taille-volet').replaceChildren(optionVolet(size,'Taille'));
       }
       renderVariant();
     } else renderCatalogue();
