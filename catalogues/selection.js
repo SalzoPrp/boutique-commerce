@@ -1,3 +1,4 @@
+import {rememberPaidSelection} from './panier-paye.js';
 import {calculate} from './devis-public.js';
 import {combineQuotes, extraQuotes} from './devis-catalogues.js?v=port-electronique';
 import {standardVat} from './tva-panier.js';
@@ -304,6 +305,7 @@ async function startPayment() {
     });
     if (!response.ok) throw new Error('Paiement indisponible');
     const result = await response.json();
+    try { rememberPaidSelection(paymentAttempt.id, payload.selection); } catch { /* Payment can continue if browser storage is unavailable. */ }
     if (result.status === 'paid' && result.orderId === paymentAttempt.id) {
       location.assign('confirmation-commande.html?commande=' + result.orderId);
     } else {

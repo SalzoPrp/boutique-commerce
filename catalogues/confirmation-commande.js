@@ -1,3 +1,4 @@
+import {removePaidSelection} from './panier-paye.js';
 const endpoint = 'https://corviane-commandes-production.vercel.app/api/checkout-mixte';
 const reference = new URLSearchParams(location.search).get('commande');
 const valid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(reference ?? '');
@@ -18,6 +19,7 @@ async function update() {
     details.hidden = false;
     if (order.status === 'paid') {
       status.textContent = 'Paiement confirmé. Merci pour votre commande.';
+      try { await removePaidSelection(reference); } catch { /* The confirmed payment remains valid if the browser blocks storage. */ }
       retry.hidden = true;
     } else if (['failed', 'canceled', 'expired'].includes(order.status)) {
       status.textContent = 'Le paiement n’a pas abouti. Vous pouvez retourner à votre panier.';
