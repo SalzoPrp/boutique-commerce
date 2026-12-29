@@ -131,8 +131,22 @@
           byId('titre-description').textContent = 'Description du fabricant';
           showText('description', description);
         }
-        const materials = Object.entries(detail?.[0] ?? {}).map(([name, value]) => name + ' ' + value).join(', ');
+        const [composition, properties, measurements] = detail ?? [];
+        const materials = Object.entries(composition ?? {}).map(([name, value]) => name + ' ' + value).join(', ');
         showText('materiaux', materials && 'Matières : ' + materials);
+
+        function appendDetail(text) {
+          const paragraph = document.createElement('p');
+          paragraph.textContent = text;
+          byId('variante').before(paragraph);
+        }
+        for (const [label, value] of Object.entries(properties ?? {})) {
+          appendDetail(label + ' : ' + value);
+        }
+        for (const [size, entries] of Object.entries(measurements ?? {})) {
+          const values = Object.entries(entries).map(([label, value]) => label + ' : ' + value);
+          if (values.length) appendDetail('Taille ' + size + ' — ' + values.join(' · '));
+        }
       })
     ]);
   }
