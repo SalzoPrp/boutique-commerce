@@ -47,12 +47,13 @@ function control(text,label,action) {
 }
 
 function description(product) {
-  const panel = node('details');
-  const summary = node('summary','Description du fabricant');
+  const title = node('strong','Description du fabricant','description-dialog-title');
   const body = node('div');
-  panel.append(summary,body);
-  panel.addEventListener('toggle',async()=>{
-    if (!panel.open || body.textContent) return;
+  let loaded = false;
+  let loading = false;
+  return window.corvianeDescriptionDialog(body,title,async()=>{
+    if (loaded || loading) return;
+    loading = true;
     body.textContent = 'Chargement de la description…';
     const group = product.id.slice(0,2);
     try {
@@ -70,13 +71,14 @@ function description(product) {
         body.lang = 'fr';
         for (const paragraph of text.split('\n')) body.append(node('p',paragraph));
       } else body.textContent = 'Description non fournie.';
+      loaded = true;
     } catch {
       descriptions.delete(group);
       body.textContent = 'Description momentanément indisponible.';
-      panel.addEventListener('toggle',()=>{ if (!panel.open) body.textContent = ''; },{once:true});
+    } finally {
+      loading = false;
     }
   });
-  return panel;
 }
 
 const scalaFrames = [
