@@ -113,6 +113,8 @@
     byId('message').hidden = true;
     byId('fiche').hidden = false;
     const soldOut = availability.isSoldOut(ref);
+    const publishSeo=(cents,shippable)=>window.corvianeProductSeo?.set({catalogue:'lean',reference:ref,sku:product.sku,name:product.name,description:description.textContent,images:product.photos,brand:product.brand,category:product.category,gtin:product.ean??product.gtin,priceCents:cents,inStock:soldOut?false:stock.length?stock.some(quantity=>quantity>0):null,shippable});
+    publishSeo(null,false);
     byId('prix-lean').hidden = soldOut;
     byId('livraison-lean').hidden = soldOut;
     import('../tarifs-lean.js?v=ports-20261221').then(async tariffs=>{
@@ -131,6 +133,7 @@
         byId('livraison-lean').textContent = quote.delivery === null ? 'Article indisponible à la livraison pour ce pays' :
           'Livraison estimée pour 1 article · ' + quote.carrier + ' · ' + tariffs.money(quote.delivery) + ' TTC';
         syncBasket();
+        publishSeo(cents,Number.isSafeInteger(quote.delivery)&&quote.total!==null);
       };
       tariffs.countryPicker(country,updatePrice);
       byId('fiche').querySelector('[data-order-review]')?.addEventListener('click',()=>{

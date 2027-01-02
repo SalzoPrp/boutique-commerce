@@ -73,6 +73,7 @@
     const variants = products.filter(other => other.id !== id && (frameIds.includes(other.id) ||
       (product.colorGroup && product.colorGroup === other.colorGroup && dimension(other) === size)));
     const options = byId('options');
+    const publishSeo=(price,shipping)=>window.corvianeProductSeo?.set({catalogue:'clp',reference:id,sku:id,name:title,description:byId('description').hidden?'':byId('description').textContent,images:product.photos,brand:product.brand,category:product.category,color,gtin:product.ean??product.gtin,priceCents:price,inStock:Number.isFinite(stock)?stock>0:null,shippable:Number.isSafeInteger(shipping)});
     function update() {
       const code = country.value;
       const price = garden.priceFor(product, code);
@@ -82,6 +83,7 @@
       byId('fret').textContent = shipping === null ? 'Frais de livraison à confirmer' : 'Frais de livraison TTC pour cet article : ' + euros(shipping);
       status.textContent = price === null ? 'Article indisponible pour ce pays' : stock > 0 ? 'En stock' : 'Rupture de stock';
       add.disabled = price === null || quantity >= Math.min(stock,99);
+      publishSeo(price,shipping);
       options.replaceChildren();
       for (const variant of [product, ...variants]) {
         const label = [variant.color, dimension(variant), variant.id].filter(Boolean).join(' · ');
@@ -117,6 +119,7 @@
       if (!description) return;
       byId('description').textContent = description;
       byId('description').hidden = false;
+      publishSeo(garden.priceFor(product,country.value),garden.shippingFor([{product,quantity:1}],country.value));
     } catch { /* The other catalogue information remains available. */ }
   }
 

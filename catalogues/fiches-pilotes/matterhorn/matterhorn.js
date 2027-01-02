@@ -98,8 +98,12 @@
     byId('fiche').hidden = false;
 
     const photos = byId('photos');
+    let seoCents=price,seoImages=[];
+    const publishSeo=()=>window.corvianeProductSeo?.set({catalogue:'matterhorn',reference:id,sku:id,name,description:byId('description').textContent,images:seoImages,category:product[6],priceCents:seoCents,inStock:Number.isFinite(stock)?stock>0:null});
     function showPhotos(urls) {
-      window.corvianePilotPresentation.gallery(photos, window.corvianePilotPresentation.matterhornPhotos(id,urls,references), name);
+      const views=window.corvianePilotPresentation.matterhornPhotos(id,urls,references);
+      window.corvianePilotPresentation.gallery(photos,views,name);
+      seoImages=views.map(view=>view[0]);publishSeo();
     }
     showPhotos([cover]);
 
@@ -107,7 +111,7 @@
       read('prix-matterhorn-pays.json').then(table => {
         const prices = table[id];
         if (!prices || Array.from(country.options).some(option => !Number.isSafeInteger(prices[option.value]))) return;
-        const showPrice = () => {byId('prix').textContent = euros(prices[country.value]) + ' TTC';};
+        const showPrice = () => {byId('prix').textContent = euros(prices[country.value]) + ' TTC';seoCents=prices[country.value];publishSeo();};
         try {
         const saved = localStorage.getItem('corviane_clp_country');
         if (Array.from(country.options).some(option => option.value === saved)) country.value = saved;
@@ -149,6 +153,7 @@
         }
       })
     ]);
+    publishSeo();
   }
 
   Promise.all([basket.matterhorn(),window.corvianePilotPresentation.loadMatterhornPhotoReferences()]).then(([products,references]) => {

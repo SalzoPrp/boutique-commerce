@@ -98,6 +98,8 @@
     byId('fiche').querySelector('[data-order-review]').addEventListener('click',rememberCountry);
     const stock = byId('stock');
     const max = product.active && !(product.grams > 30000) ? Math.min(product.stock, 99) : 0;
+    let seoCents=product.cents,seoImages=window.corvianePilotPresentation.awPhotos(product);
+    const publishSeo=()=>window.corvianeProductSeo?.set({catalogue:'aw',reference:product.sku,sku:product.sku,name:product.name,description:byId('description').textContent,images:seoImages,brand:product.brand,category:product.category,gtin:product.ean??product.gtin,priceCents:seoCents,inStock:Number.isFinite(product.stock)?Boolean(product.active&&product.stock>0):null,shippable:Number.isFinite(product.grams)&&product.grams>0&&product.grams<=30000});
     const currentQuantity = () => basket.awLines(products).find(line => line.product.sku === product.sku)?.quantity ?? 0;
     add.disabled = !max || currentQuantity() >= max;
     stock.textContent = max ? 'En stock' : 'Article indisponible';
@@ -117,6 +119,7 @@
       }
     });
     byId('fiche').hidden = false;
+    publishSeo();
 
     const country = byId('pays-fiche');
     if (product.grams > 30000 && product.stock > 0) {
@@ -145,6 +148,7 @@
       const showPrice = () => {
         const cents = prices[country.value];
         byId('prix').textContent = euros(cents) + ' TTC';
+        seoCents=cents;publishSeo();
       };
       try {
         const saved = localStorage.getItem('corviane_clp_country');
@@ -169,6 +173,7 @@
       const detail = (await response.json())[product.sku];
       if (!detail) return;
       renderPhotos(product, detail);
+      seoImages=window.corvianePilotPresentation.awPhotos(product,detail);publishSeo();
     } catch { /* The catalogue photos and description remain available. */ }
   }
 

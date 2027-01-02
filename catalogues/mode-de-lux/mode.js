@@ -522,6 +522,8 @@ function renderVariant() {
   byId('stock').textContent = stockLabel(variant);
   byId('prix').textContent = money(variant.prices[country.value]) + ' TTC';
   byId('ajouter').disabled = (basket[variant.id] || 0) >= buyableStock(variant);
+  const knownStock=!publicStock||Boolean(liveQuantities)&&Object.hasOwn(liveQuantities,variant.id);
+  window.corvianeProductSeo?.set({catalogue:'mode',reference:product.id,sku:product.sku,name:product.name,description:product.description,images:product.photos,brand:product.brand,category:product.style,color:product.color,size:variant.size,gtin:variant.ean??variant.gtin,priceCents:variant.prices[country.value],inStock:knownStock?buyableStock(variant)>0:null});
 }
 
 function renderProduct(preferredSize) {
