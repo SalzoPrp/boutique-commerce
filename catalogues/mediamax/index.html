@@ -304,8 +304,9 @@ function card([id,ean,name,brand,cat,price,qty,available,images,short,desc,condi
   ele('small',[id,ean].filter(Boolean).join(' · ')));
  const weight=weightBySku.get(id);
  if(weight!==undefined)info.append(ele('small','Poids · '+kg.format(weight/1000)));
- const url=new URL(location.href);url.hash=encodeURIComponent(id);
- if(!detail){const link=ele('a','Voir la fiche','fiche-link');link.href=url.hash;c.append(link);}
+ const url=new URL(location.href);url.searchParams.set('reference',id);url.hash='';
+ if(!detail){const link=ele('a','Voir la fiche','fiche-link');link.href=url.pathname+url.search;
+  link.addEventListener('click',event=>{if(event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;event.preventDefault();history.pushState(null,'',link.href);render();status.scrollIntoView({block:'start'});});c.append(link);}
  let description;
  if(short||desc){
   const details=ele('details');details.open=detail;details.className=detail?'description-panel':'product-description';
@@ -350,7 +351,17 @@ function card([id,ean,name,brand,cat,price,qty,available,images,short,desc,condi
  }else info.append(add);
  return c;
 }
-function decodeHash(){try{return decodeURIComponent(location.hash.slice(1));}catch{return '';}}
+function decodeHash(){try{return location.hash.length>1?decodeURIComponent(location.hash.slice(1)):(new URLSearchParams(location.search).get('reference')||'');}catch{return '';}}
+function leaveQueryDetail(){const url=new URL(location.href);url.searchParams.delete('reference');url.hash='';history.pushState(null,'',url);render();status.scrollIntoView({block:'start'});}
+byId('back').addEventListener('click',event=>{if(!new URLSearchParams(location.search).has('reference'))return;event.preventDefault();leaveQueryDetail();});
+window.addEventListener('popstate',()=>{if(products.length)render();});
+const seoCanonical=document.querySelector('link[rel="canonical"]'),seoDescription=document.querySelector('meta[name="description"]');
+const seoTitleBase=document.title,seoDescriptionBase=seoDescription.content;
+function updateProductSeo(match){const canonical=new URL('https://corviane.eu/catalogues/mediamax/');
+ if(match){canonical.searchParams.set('reference',match[0]);document.title=match[2]+' | CORVIANE';seoDescription.content=[match[2],match[3],match[4]].filter(Boolean).join(' · ')+' — CORVIANE';}
+ else{document.title=seoTitleBase;seoDescription.content=seoDescriptionBase;}
+ seoCanonical.href=canonical.href;
+}
 function go(pageIndex){page=pageIndex;render();status.scrollIntoView({block:'start'});}
 function buildCategoryNav(families){
  const nav=byId('category-nav');
@@ -394,6 +405,7 @@ function matchesCategory(product,selection){
 }
 function render(){
  const id=decodeHash(), showingBasket=id==='panier', match=!showingBasket&&id&&index.get(id);
+ updateProductSeo(match||null);
  byId('panier').hidden=!showingBasket;
  byId('cart-bottom').hidden=showingBasket;
  status.hidden=grid.hidden=showingBasket;
@@ -448,7 +460,10 @@ document.querySelector('[data-catalogue-back]').addEventListener('click', event 
   if (location.hash) {
     event.preventDefault();
     location.hash = '';
-  } else if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) {
+   } else if (new URLSearchParams(location.search).has('reference')) {
+     event.preventDefault();
+     document.getElementById('back').click();
+   } else if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) {
     event.preventDefault();
     history.back();
   }
